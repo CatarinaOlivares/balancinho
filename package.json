@@ -1,0 +1,10 @@
+{
+  "name": "balancinho",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "atualizar": "node scripts/atualizar.mjs",
+    "teste": "node --test testes/*.test.mjs",
+    "servir": "node scripts/servir.mjs"
+  }
+}

@@ -1,0 +1,110 @@
+import { el } from "./formato.js";
+
+const L = 520, A = 230, M = { t: 22, d: 14, b: 26, e: 74 };
+
+function escala(min, max) {
+  const bruto = (max - min || 1) / 4;
+  const p = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].find((x) => x * p >= bruto) * p;
+  const marcas = [];
+  for (let k = Math.floor(min / passo + 1e-9); k <= Math.ceil(max / passo - 1e-9); k++) marcas.push(k * passo);
+  return marcas;
+}
+
+/** Coluna com a ponta de dados arredondada e a base reta. */
+function coluna(x, larg, y0, y1) {
+  const r = Math.min(4, larg / 2, Math.abs(y1 - y0));
+  const s = y1 < y0 ? 1 : -1;
+  return `M${x},${y0}V${y1 + s * r}Q${x},${y1} ${x + r},${y1}H${x + larg - r}Q${x + larg},${y1} ${x + larg},${y1 + s * r}V${y0}Z`;
+}
+
+const dica = document.querySelector("#dica");
+function mostrarDica(titulo, itens, caixa) {
+  dica.replaceChildren(el("span", {}, titulo), ...itens.map(([cor, valor, nome]) => el("div", {}, el("i", { style: `background:${cor}` }), el("b", {}, valor), el("span", {}, nome))));
+  dica.hidden = false;
+  const l = Math.min(innerWidth - dica.offsetWidth - 8, Math.max(8, caixa.left + caixa.width / 2 - dica.offsetWidth / 2));
+  dica.style.left = `${l}px`;
+  dica.style.top = `${Math.max(8, caixa.top - dica.offsetHeight - 6)}px`;
+}
+const esconderDica = () => (dica.hidden = true);
+addEventListener("scroll", esconderDica, { passive: true });
+addEventListener("hashchange", esconderDica);
+
+export function grafico({ titulo, cabeca, sub, tipo, f, rotulos, series }) {
+  const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
+  const marcas = escala(Math.min(0, ...todos), Math.max(0, ...todos));
+  const [min, max] = [marcas[0], marcas.at(-1)];
+  const y = (v) => M.t + (1 - (v - min) / (max - min || 1)) * (A - M.t - M.b);
+  const faixa = (L - M.e - M.d) / rotulos.length;
+  const cx = (i) => M.e + faixa * (i + 0.5);
+  const ult = rotulos.length - 1;
+
+  const svg = el("svg", { viewBox: `0 0 ${L} ${A}`, role: "img", tabindex: "0",
+    "aria-label": `${titulo}. ${series.map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : f(s.valores[i])}`).join(", ")}`).join(". ")}` });
+  for (const m of marcas) {
+    svg.append(el("line", { x1: M.e, x2: L - M.d, y1: y(m), y2: y(m), stroke: m === 0 ? "var(--eixo)" : "var(--grade)" }),
+      el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0(?=\D|$)/, "")));
+  }
+  const pula = Math.ceil(rotulos.length / 6);
+  rotulos.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: cx(i), y: A - 6, "text-anchor": "middle" }, r)));
+
+  const realce = tipo === "linha"
+    ? el("line", { y1: M.t, y2: A - M.b, stroke: "var(--eixo)", visibility: "hidden" })
+    : el("rect", { y: M.t, height: A - M.t - M.b, width: faixa, fill: "var(--lavado)", visibility: "hidden" });
+  svg.append(realce);
+
+  if (tipo === "barra") {
+    const larg = Math.min(24, (faixa * 0.7 - 2 * (series.length - 1)) / series.length);
+    const conjunto = larg * series.length + 2 * (series.length - 1);
+    series.forEach((s, k) => s.valores.forEach((v, i) => {
+      if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: s.cor }));
+    }));
+    const v = series[0].valores[ult];
+    if (series.length === 1 && v != null) {
+      svg.append(el("text", { class: "forte", x: Math.min(cx(ult), L - M.d - 28), y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle" }, f(v)));
+    }
+  } else {
+    for (const s of series) {
+      let d = "";
+      s.valores.forEach((v, i) => { if (v != null) d += `${d && s.valores[i - 1] != null ? "L" : "M"}${cx(i)},${y(v)}`; });
+      svg.append(el("path", { d, fill: "none", stroke: s.cor, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      // Pontos isolados (sem vizinhos) não formam linha; o marcador garante que apareçam.
+      s.valores.forEach((v, i) => {
+        if (v != null && (i === ult || (s.valores[i - 1] == null && s.valores[i + 1] == null))) {
+          svg.append(el("circle", { cx: cx(i), cy: y(v), r: 4, fill: s.cor, stroke: "var(--sup)", "stroke-width": 2 }));
+        }
+      });
+    }
+    const v = series[0].valores[ult];
+    if (series.length === 1 && v != null) svg.append(el("text", { class: "forte", x: Math.min(cx(ult), L - M.d - 20), y: y(v) - 9, "text-anchor": "middle" }, f(v)));
+  }
+
+  let atual = -1;
+  const apontar = (i) => {
+    atual = Math.max(0, Math.min(ult, i));
+    if (tipo === "linha") { realce.setAttribute("x1", cx(atual)); realce.setAttribute("x2", cx(atual)); }
+    else realce.setAttribute("x", cx(atual) - faixa / 2);
+    realce.setAttribute("visibility", "visible");
+    const c = svg.getBoundingClientRect();
+    const z = c.width / L;
+    mostrarDica(rotulos[atual], series.map((s) => [s.cor, s.valores[atual] == null ? "–" : f(s.valores[atual]), s.nome]), { left: c.left + cx(atual) * z, width: 0, top: c.top + M.t * z });
+  };
+  const sair = () => { realce.setAttribute("visibility", "hidden"); esconderDica(); };
+  const doPonteiro = (ev) => {
+    const c = svg.getBoundingClientRect();
+    apontar(Math.floor((((ev.clientX - c.left) * L) / c.width - M.e) / faixa));
+  };
+  svg.addEventListener("pointermove", doPonteiro);
+  svg.addEventListener("pointerdown", doPonteiro);
+  svg.addEventListener("pointerleave", sair);
+  svg.addEventListener("blur", sair);
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && apontar(ult));
+  svg.addEventListener("keydown", (ev) => {
+    const passo = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
+    if (passo) { ev.preventDefault(); apontar((atual < 0 ? ult : atual) + passo); }
+  });
+
+  return el("div", { class: "carta" }, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
+    series.length > 1 ? el("div", { class: "legenda" }, ...series.map((s) => el("span", {}, el("i", { class: tipo === "linha" ? "linha" : "", style: `background:${s.cor}` }), s.nome))) : null,
+    svg);
+}

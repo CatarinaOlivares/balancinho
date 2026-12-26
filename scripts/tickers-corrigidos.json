@@ -1,0 +1,77 @@
+{
+  "4030": {
+    "nome": "CIA SIDERURGICA NACIONAL",
+    "tickers": [
+      "CSNA3"
+    ]
+  },
+  "13366": {
+    "nome": "HAGA S.A. INDUSTRIA E COMERCIO",
+    "tickers": [
+      "HAGA3",
+      "HAGA4"
+    ]
+  },
+  "13471": {
+    "nome": "PLASCAR PARTICIPACOES INDUSTRIAIS S.A.",
+    "tickers": [
+      "PLAS3"
+    ]
+  },
+  "20788": {
+    "nome": "MARFRIG GLOBAL FOODS S.A.",
+    "tickers": [
+      "MBRF3"
+    ]
+  },
+  "22055": {
+    "nome": "MARISA LOJAS S.A.",
+    "tickers": [
+      "AMAR3"
+    ]
+  },
+  "22616": {
+    "nome": "BCO BTG PACTUAL S.A.",
+    "tickers": [
+      "BPAC11",
+      "BPAC3",
+      "BPAC5"
+    ]
+  },
+  "25585": {
+    "nome": "CSN MINERAÇÃO S.A.",
+    "tickers": [
+      "CMIN3"
+    ]
+  },
+  "25895": {
+    "nome": "LIVETECH DA BAHIA INDÚSTRIA E COMÉRCIO S.A.",
+    "tickers": [
+      "LVTC3"
+    ]
+  },
+  "27910": {
+    "nome": "ORANJEBTC S.A. - EDUCAÇÃO E INVESTIMENTO",
+    "tickers": [
+      "OBTC3"
+    ]
+  },
+  "80187": {
+    "nome": "AURA MINERALS INC.",
+    "tickers": [
+      "AURA33"
+    ]
+  },
+  "80195": {
+    "nome": "G2D Investments, Ltd.",
+    "tickers": [
+      "G2DI33"
+    ]
+  },
+  "80233": {
+    "nome": "JBS N.V.",
+    "tickers": [
+      "JBSS32"
+    ]
+  }
+}

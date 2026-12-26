@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Balanços das empresas da bolsa brasileira, fáceis de ler. Dados oficiais da CVM.">
+<title>Balancinho</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#/"><img src="icone.svg" alt="" width="24" height="24">Balancinho</a>
+  <div class="busca">
+    <input id="busca" type="search" placeholder="Buscar empresa ou código (ex.: WEGE3)" aria-label="Buscar empresa ou código" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sugestoes">
+    <ul id="sugestoes" role="listbox" hidden></ul>
+  </div>
+  <a class="atalho" href="#/glossario">Glossário</a>
+</header>
+<main id="tela" tabindex="-1"><p class="aviso">Carregando…</p></main>
+<footer class="rodape">
+  <p>Dados oficiais da <a href="https://dados.cvm.gov.br/" rel="noopener">CVM</a> e cotações da <a href="https://www.b3.com.br/" rel="noopener">B3</a><span id="gerado"></span>. Não é recomendação de investimento.</p>
+</footer>
+<dialog id="explica" aria-labelledby="explica-nome"></dialog>
+<div id="dica" role="status" hidden></div>
+</body>
+</html>

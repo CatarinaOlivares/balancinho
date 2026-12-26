@@ -1,0 +1,34 @@
+# Balancinho
+
+Balanços das empresas da bolsa brasileira, fáceis de ler. Os balanços vêm da [CVM](https://dados.cvm.gov.br/) e as cotações, da [B3](https://www.b3.com.br/).
+
+## Como funciona
+
+1. `scripts/atualizar.mjs` baixa os balanços trimestrais (ITR) e anuais (DFP) dos últimos anos e gera arquivos JSON em `site/dados/`.
+2. O site em `site/` é estático e lê esses arquivos.
+3. `scripts/cotacoes.mjs` busca o último fechamento de cada ação e calcula valor de mercado, P/L e P/VP.
+4. O GitHub Actions publica no GitHub Pages depois de cada pregão. Os balanços são baixados de novo uma vez por semana.
+
+Os verbetes do glossário ficam em `site/termos.js`.
+
+## Rodar no computador
+
+Precisa só do Node 22 ou mais novo.
+
+```
+npm run atualizar
+npm run teste
+npm run servir
+```
+
+Depois abra http://localhost:4173.
+
+## Publicar
+
+Em *Settings → Pages* do repositório, escolha **GitHub Actions** em *Source*. A partir daí, cada push na `main` publica o site.
+
+O GitHub pausa agendamentos em repositórios públicos após 60 dias sem commits. Se isso acontecer, reative na aba *Actions*.
+
+## Código de negociação errado ou ausente
+
+Algumas empresas preenchem o código errado no cadastro da CVM. A correção fica em `scripts/tickers-corrigidos.json`, pelo código CVM da empresa.

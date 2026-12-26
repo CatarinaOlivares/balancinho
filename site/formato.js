@@ -1,0 +1,33 @@
+const num = (v, min, max) => v.toLocaleString("pt-BR", { minimumFractionDigits: min, maximumFractionDigits: max });
+
+/** Recebe milhares de reais e devolve algo como "R$ 10,9 bi". */
+export function abreviado(mil) {
+  const a = Math.abs(mil);
+  const s = mil < 0 ? "–" : "";
+  const [v, un] = a >= 999.5e6 ? [a / 1e9, " tri"] : a >= 999.5e3 ? [a / 1e6, " bi"] : a >= 999.5 ? [a / 1e3, " mi"] : [a, a ? " mil" : ""];
+  const casas = v >= 100 || !v ? 0 : 1;
+  return `${s}R$ ${num(v, casas && un === " tri" ? 2 : casas, casas && un === " tri" ? 2 : casas)}${un}`;
+}
+export const pct = (v) => `${v < 0 ? "–" : ""}${num(Math.abs(v * 100), 1, 1)}%`;
+export const variacao = (v) => `${v > 0 ? "+" : ""}${pct(v)}`;
+export const reais = (v) => `R$ ${num(v, 2, 2)}`;
+export const multiplo = (v) => num(v, 2, 2);
+export const vezes = (v) => `${v < 0 ? "–" : ""}${num(Math.abs(v), 1, 1)}x`;
+
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** 2026-09-30 -> 3T26; meses que não fecham trimestre civil -> ago/26; anual -> 2025 ou mar/26. */
+export function periodo(data, anual = false) {
+  if (!data) return "–";
+  const [a, m] = data.split("-");
+  if (anual && +m === 12) return a;
+  return !anual && m % 3 === 0 ? `${m / 3}T${a.slice(2)}` : `${MESES[m - 1]}/${a.slice(2)}`;
+}
+
+/** Cria elementos sem innerHTML: os nomes vêm de arquivos externos. */
+export function el(tag, atributos = {}, ...filhos) {
+  const svg = ["svg", "g", "path", "line", "text", "circle", "rect"].includes(tag);
+  const n = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
+  n.append(...filhos.filter((f) => f != null));
+  return n;
+}

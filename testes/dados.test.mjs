@@ -1,0 +1,78 @@
+// Confere os JSON gerados (rode `npm run atualizar` antes).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const ler = (p) => JSON.parse(readFileSync(new URL(`../site/dados/${p}`, import.meta.url), "utf8"));
+const indice = ler("indice.json").empresas;
+const todas = indice.map((e) => ler(`empresas/${e.id}.json`));
+const porTicker = (t) => todas.find((e) => e.tickers.includes(t));
+
+test("WEG 3T26 confere com o balanço publicado", () => {
+  const { datas, valores } = porTicker("WEGE3").trimestral;
+  const i = datas.indexOf("2026-09-30");
+  assert.equal(valores.receita[i], 10860809);
+  assert.equal(valores.lucro[i], 1665222);
+});
+
+test("lucro é o dos acionistas da controladora, sem a parte dos minoritários", () => {
+  let conferidos = 0;
+  for (const e of todas) {
+    const linha = e.trimestral.linhas.dre.find((l) => /^Atribuído a(os)? Sócios da Empresa Controladora/i.test(l.d) && l.v.at(-1));
+    if (!linha) continue;
+    conferidos++;
+    assert.equal(e.trimestral.valores.lucro.at(-1), linha.v.at(-1), e.nome);
+  }
+  assert.ok(conferidos > 150, String(conferidos));
+});
+
+test("ativo total é igual a passivo total em quase todas as empresas", () => {
+  const erradas = todas.filter((e) => {
+    const total = (l) => e.trimestral.linhas[l].find((x) => x.c === (l === "ativo" ? "1" : "2"))?.v.at(-1);
+    return Math.abs(total("ativo") - total("passivo")) > 2;
+  });
+  assert.ok(erradas.length <= 3, erradas.map((e) => e.nome).join(", "));
+});
+
+test("soma dos quatro trimestres fecha com o ano", () => {
+  let conferidos = 0;
+  for (const e of todas) {
+    for (const [i, d] of (e.anual?.datas ?? []).entries()) {
+      const k = e.trimestral.datas.indexOf(d);
+      const soma = e.trimestral.valores.receita12[k];
+      const ano = e.anual.valores.receita[i];
+      if (soma == null || ano == null) continue;
+      conferidos++;
+      if (Math.abs(soma - ano) > Math.abs(ano) * 0.05) divergentes.push(`${e.nome} ${d}`);
+    }
+  }
+  assert.ok(conferidos > 1000);
+  assert.ok(divergentes.length < conferidos * 0.03, `${divergentes.length}/${conferidos}: ${divergentes.slice(0, 10).join("; ")}`);
+});
+const divergentes = [];
+
+test("EBITDA nunca sai igual ao EBIT por falta de depreciação", () => {
+  for (const e of todas.filter((x) => x.tipo === "geral")) {
+    const { ebit, ebitda } = e.trimestral.valores;
+    ebitda.forEach((x, i) => assert.ok(x == null || x !== ebit[i] || Math.abs(x) < 5000, `${e.nome} ${e.trimestral.datas[i]}`));
+  }
+});
+
+test("empresas grandes têm código e indicadores", () => {
+  for (const t of ["PETR4", "VALE3", "ITUB4", "BBAS3", "SANB11", "TIMS3", "BPAC11", "CSNA3", "ABEV3"]) {
+    const e = indice.find((x) => x.tickers.includes(t));
+    assert.ok(e, `${t} ausente`);
+    assert.ok(e.lucro12 != null && e.roe != null, `${t} sem indicadores`);
+  }
+});
+
+test("valor de mercado e múltiplos são plausíveis", (t) => {
+  if (!indice.some((e) => e.preco)) return t.skip("B3 indisponível nesta execução");
+  assert.ok(indice.filter((e) => e.preco).length > 230);
+  assert.ok(indice.filter((e) => e.valorMercado).length > 200);
+  for (const e of indice) if (e.valorMercado) assert.ok(e.valorMercado < 2e9, `${e.nome}: ${e.valorMercado}`);
+  for (const tk of ["ITUB4", "PETR4", "VALE3", "ABEV3", "BBAS3", "WEGE3"]) {
+    const e = indice.find((x) => x.tickers.includes(tk));
+    assert.ok(e.valorMercado > 5e7 && e.precoVp > 0.2 && e.precoVp < 30, `${tk}: ${e.valorMercado} ${e.precoVp}`);
+  }
+});

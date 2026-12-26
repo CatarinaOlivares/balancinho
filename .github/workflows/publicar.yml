@@ -1,0 +1,47 @@
+name: Atualizar dados e publicar
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 7 * * 2-6" # 4h em Brasília, depois de cada pregão
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # A cotação muda todo dia, os balanços não: os arquivos da CVM são baixados uma vez por semana.
+      - id: semana
+        run: echo "valor=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: cvm-${{ steps.semana.outputs.valor }}-${{ hashFiles('scripts/atualizar.mjs') }}
+      - run: npm run atualizar
+        env:
+          CACHE_HORAS: 168
+      - run: npm run teste
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
