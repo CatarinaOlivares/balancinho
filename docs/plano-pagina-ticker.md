@@ -1,6 +1,6 @@
 # Plano: página do ticker para leigos
 
-Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-ticker`; fase 2 pronta na `fase-2-ficha-itub4`, com a ficha do ITUB4 aguardando revisão.
+Piloto: ITUB4. Situação em 28/12/2026: fases 1, 2 e 3 prontas em branches locais, sem push. Próximo passo: teste com 3 leitores.
 
 ## Decisões tomadas
 
@@ -9,6 +9,7 @@ Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-
 | Repositório | `origin` é o fork `CatarinaOlivares/balancinho`; `upstream` é o original |
 | Fluxo | Uma branch por fase. Só o merge na `main` publica, e quem decide o merge é a dona do repositório |
 | Preço | De 3 meses a 10 anos, à escolha, ajustado por desdobramentos e bonificações, como no Google |
+| Navegação | Índice de texto fixo à esquerda, que destaca a seção em leitura; no celular, uma linha fina sob o topo |
 | Resultados | 1 e 2 anos por trimestre; 5 e 10 anos por ano |
 | Proventos | Total pago por ano, em reais, tirado do fluxo de caixa. Sem valor por ação |
 

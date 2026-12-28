@@ -24,6 +24,9 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/cotacoes.mjs`: preços da B3, valor de mercado, P/L e P/VP.
 - `scripts/historico.mjs`: preços de até 10 anos (por dia, semana ou mês, conforme a idade), ajustados por desdobramentos e bonificações.
 - `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
+- `scripts/fatos.mjs`: 3 últimos fatos relevantes de cada empresa em 12 meses (CVM, conjunto IPE, baixado a cada execução).
+- `scripts/capital.mjs`: Índice de Basileia (IF.data do Banco Central). `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial.
+- `scripts/proventos.mjs`: reconhece as contas de dividendos e JCP pagos no fluxo de caixa.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
 - `site/leitura.js`: frases e conclusões em português a partir dos números; funções puras, testáveis no Node.
@@ -48,5 +51,6 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - São 11 anos de arquivos da CVM. As demonstrações completas (`linhas`) guardam só os últimos 6 períodos, para o JSON ficar leve; os indicadores guardam todos.
 - Períodos à escolha ficam em `JANELAS_RESULTADO` e `JANELAS_PRECO` (`site/leitura.js`). De 5 anos em diante, os resultados são anuais.
 - Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
+- IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

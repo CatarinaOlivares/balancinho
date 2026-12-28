@@ -1,7 +1,7 @@
 import { grafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirPreco, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPreco, resumir } from "./leitura.js";
+import { concluir, concluirPreco, concluirProventos, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPreco, resumir } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -237,11 +237,12 @@ function graficosLeigos(d, n, anual) {
   const v = d.valores, r = d.razoes, i = d.datas.length - 1;
   const lucro = { pergunta: "O lucro está crescendo?", cabeca: fim("O lucro", v.lucro), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
   const roe = { pergunta: "O dinheiro dos sócios está rendendo?", cabeca: fim("O retorno", r.roe, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
+  const basileia = { pergunta: "O banco tem folga para perdas?", cabeca: fim("O capital", r.basileia, true), titulo: "Índice de Basileia", termo: "basileia", tipo: "linha", f: pct, series: [["Índice de Basileia", r.basileia]] };
   const receita = { pergunta: "Está vendendo mais?", cabeca: fim("A receita", v.receita), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
   const patrimonio = { pergunta: "O patrimônio está aumentando?", cabeca: fim("O patrimônio", v.plControl), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
   const dl = v.dividaLiquida?.[i];
   const itens = {
-    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, patrimonio],
+    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, basileia, patrimonio],
     seguradora: [receita, lucro, roe, patrimonio],
     geral: [receita, lucro,
       { pergunta: "Quanto das vendas vira lucro?", cabeca: fim("A margem líquida", r.margemLiquida, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
@@ -281,6 +282,15 @@ function evolucao(e) {
       anual ? el("p", { class: "sec" }, `Um ponto por ano completo, até ${periodo(d.datas.at(-1), true)}. Os valores não descontam a inflação.`) : null,
       el("div", { class: "cartas" }, ...graficosLeigos(d, n, anual))];
   });
+}
+
+/** Proventos pagos por ano, em até 10 anos. */
+function graficoProventos(e) {
+  const cabeca = e.anual && concluirProventos(e.anual);
+  if (!cabeca) return el("p", { class: "sec outras" }, comTermo("Proventos", termo("proventos")), ": o balanço anual mais recente não detalha quanto foi pago aos acionistas.");
+  return grafico({ pergunta: "Quanto distribuiu aos acionistas?", cabeca, sub: comTermo("Proventos pagos no ano", termo("proventos")), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
+    largura: innerWidth < 600 ? 340 : 720, rotulos: e.anual.datas.slice(-10).map((x) => periodo(x, true)),
+    series: [{ nome: "Proventos pagos", valores: e.anual.valores.proventos.slice(-10), cor: "var(--s1)" }] });
 }
 
 function graficoPreco(c) {
@@ -367,10 +377,10 @@ function secao(id, pergunta, resposta, conteudo, ponte) {
     ...conteudo.filter(Boolean), ponte ? el("p", { class: "ponte" }, ponte) : null);
 }
 
-/** Botões, e não âncoras: o # do endereço já escolhe a tela. */
+/** Índice lateral que acompanha a leitura. Botões, e não âncoras: o # do endereço já escolhe a tela. */
 function indicePagina(itens) {
   return el("nav", { class: "indice", "aria-label": "Nesta página" }, ...itens.map(([id, nome]) => {
-    const b = el("button", { class: "botao", type: "button" }, nome);
+    const b = el("button", { type: "button", "data-secao": id }, nome);
     b.addEventListener("click", () => {
       const s = document.getElementById(id);
       s.scrollIntoView();
@@ -436,13 +446,27 @@ function cartaoFonte(x, balanco) {
     linkFonte(x.link, x.tipo === "opiniao" ? "Ler a fonte" : "Ler a notícia"));
 }
 
-function secaoNoticias(ficha) {
+/** Fatos relevantes da CVM: título escrito pela empresa, sem resumo nosso. */
+function listaFatos(fatos) {
+  return el("ul", { class: "fatos" }, ...fatos.map((x) => el("li", {}, el("span", { class: "sec" }, dia(x.data)), linkFonte(x.link, x.titulo))));
+}
+
+/** Sem ficha, a seção mostra só o que a empresa entregou à CVM. */
+function secaoFatos(fatos) {
+  if (!fatos.length) return null;
+  return secao("noticias", "O que aconteceu recentemente?", fatos.length === 1 ? "Este é o fato relevante mais recente." : `Estes são os ${fatos.length} fatos relevantes mais recentes.`, [
+    el("p", { class: "sec" }, el("span", { class: "selo oficial" }, SELOS.oficial), " ", comTermo("Fato relevante", termo("fato-relevante")), ": título dado pela própria empresa, com o documento entregue à CVM."),
+    listaFatos(fatos)], "Agora, os números.");
+}
+
+function secaoNoticias(ficha, fatos) {
   const { principais, outros } = separar(ficha);
   if (!principais.length) return null;
   return secao("noticias", "O que aconteceu recentemente?", `${principais.length === 1 ? "Um fato ajuda" : `${{ 2: "Dois", 3: "Três" }[principais.length]} fatos ajudam`} a entender o momento.`, [
     ficha.revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: notícias e opiniões ainda sem revisão. Só aparecem neste computador."),
     el("div", { class: "fontes" }, ...principais.map((x) => cartaoFonte(x))),
     outros.length ? el("details", { class: "dobra" }, el("summary", {}, "Mais notícias"), el("div", { class: "fontes" }, ...outros.map((x) => cartaoFonte(x)))) : null,
+    fatos.length ? el("details", { class: "dobra" }, el("summary", {}, "Últimos fatos relevantes na CVM"), listaFatos(fatos)) : null,
   ], "Agora, os números.");
 }
 
@@ -473,13 +497,13 @@ function paginaEmpresa(e, ficha) {
   const secoes = [
     ["resumo", "Resumo", secao("resumo", `Como foi o último trimestre d${quem}?`, abertura,
       [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
-    ficha && ["noticias", "Notícias", secaoNoticias(ficha)],
+    ["noticias", "Notícias", (ficha && secaoNoticias(ficha, e.fatos)) ?? secaoFatos(e.fatos)],
     ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
       [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], "Um trimestre sozinho diz pouco. Veja o caminho até aqui.")],
     ["trimestres", "Evolução", secao("trimestres", "Como o resultado evoluiu?", null,
       evolucao(e), e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
-    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação?", respostaPreco(e.cotacao),
-      [...graficoPreco(e.cotacao), ...precos(e)])],
+    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação e quanto ela distribui?", respostaPreco(e.cotacao),
+      [...graficoPreco(e.cotacao), ...precos(e), graficoProventos(e)])],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
     ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
@@ -487,23 +511,37 @@ function paginaEmpresa(e, ficha) {
       /^https:\/\/www\.rad\.cvm\.gov\.br\//.test(e.documento ?? "") ? el("a", { class: "botao", href: e.documento, target: "_blank", rel: "noopener" }, "Baixar o balanço da CVM") : null])],
   ].filter((s) => s?.[2]);
 
-  tela.replaceChildren(el("article", { class: "leitura" },
+  tela.replaceChildren(el("div", { class: "pagina" }, indicePagina(secoes), el("article", { class: "leitura" },
     el("div", { class: "cabeca" },
       el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
         el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`)),
       fav),
-    indicePagina(secoes), ...secoes.map(([, , s]) => s)));
+    ...secoes.map(([, , s]) => s))));
   progredir();
 }
 
 // ---------- Progresso de leitura ----------
 const progresso = $("#progresso");
+/** Destaca no índice a seção que está sendo lida. */
+function marcarSecao(artigo, noFim) {
+  const secoes = [...artigo.querySelectorAll(".secao")];
+  const atual = (noFim ? secoes.at(-1) : secoes.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.3)) ?? secoes[0];
+  const indice = tela.querySelector(".indice");
+  for (const b of indice.children) {
+    const ativa = b.dataset.secao === atual.id;
+    if (ativa === b.hasAttribute("aria-current")) continue;
+    b.toggleAttribute("aria-current", ativa);
+    if (ativa) { b.setAttribute("aria-current", "true"); indice.scrollTo({ left: b.offsetLeft - indice.clientWidth / 2 + b.offsetWidth / 2 }); }
+  }
+}
+
 function progredir() {
   const artigo = tela.querySelector(".leitura");
   progresso.hidden = !artigo;
   if (!artigo) return;
   const total = document.documentElement.scrollHeight - innerHeight;
   progresso.firstElementChild.style.transform = `scaleX(${total > 0 ? Math.min(1, scrollY / total) : 1})`;
+  marcarSecao(artigo, scrollY >= total - 2);
 }
 addEventListener("scroll", progredir, { passive: true });
 addEventListener("resize", progredir);

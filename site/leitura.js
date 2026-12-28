@@ -71,6 +71,7 @@ export function numeros(d) {
   const lista = {
     banco: [lucro, roe,
       ["Perdas com crédito", abreviado, v.perdasCredito, "Dinheiro separado para cobrir clientes que podem não pagar. Quanto maior, menos sobra de lucro.", -1, "perdas-credito"],
+      basileia(d),
       pl,
       ["Resultado da intermediação", abreviado, v.resultadoBruto, "O que o banco ganha emprestando e investindo, menos o que paga para captar. Cada banco soma itens diferentes: compare só com o próprio passado.", 1, "intermediacao"]],
     seguradora: [receita, lucro, roe, pl],
@@ -81,6 +82,25 @@ export function numeros(d) {
       ["Caixa da operação", abreviado, v.fco, "Dinheiro que de fato entrou, ou saiu, com a atividade principal.", 1, "caixa-operacional"]],
   }[d.tipo];
   return lista.filter(([, , s]) => s?.[i] != null);
+}
+
+/** Índice de Basileia: o Banco Central publica depois do balanço, então pode valer o trimestre anterior. */
+function basileia(d) {
+  const s = d.razoes.basileia ?? [];
+  const i = d.datas.length - 1;
+  const como = "Capital que o banco tem para cada R$ 100 de risco nos empréstimos e investimentos. O Banco Central exige um mínimo.";
+  if (s[i] != null || s[i - 1] == null) return ["Índice de Basileia", pct, s, como, 1, "basileia"];
+  return [`Índice de Basileia (${periodo(d.datas[i - 1])})`, pct, s.map((_, k) => (k === i ? s[i - 1] : null)), como, 1, "basileia"];
+}
+
+/** Conclusão do gráfico de proventos: quanto pagou no último ano completo e quanto isso é do lucro. */
+export function concluirProventos(anual) {
+  const i = anual.datas.length - 1;
+  const [p, l] = [anual.valores.proventos[i], anual.valores.lucro[i]];
+  const ano = periodo(anual.datas[i], true);
+  if (p == null) return null;
+  if (p === 0) return `Não pagou proventos em ${ano}`;
+  return `Pagou ${abreviado(p)} em ${ano}${l > 0 ? (p / l > 2 ? `, ${vezes(p / l).replace("x", "")} vezes o lucro do ano` : `, o equivalente a ${pct(p / l)} do lucro do ano`) : ", mesmo com prejuízo no ano"}`;
 }
 
 /** Primeira frase da seção de números. */

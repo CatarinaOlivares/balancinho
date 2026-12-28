@@ -43,10 +43,13 @@ const LISTA = [
   ["roe", "ROE", "Indicadores", "Retorno sobre o patrimônio: lucro de 12 meses dividido pelo patrimônio dos sócios.", "ROE de 20% quer dizer R$ 20 de lucro por ano para cada R$ 100 dos sócios. Um patrimônio muito pequeno distorce o número."],
   ["divida-ebitda", "Dívida líquida / EBITDA", "Indicadores", "Quantos anos de EBITDA seriam necessários para pagar a dívida líquida.", "O nível considerado normal varia por setor: empresas de energia e saneamento costumam operar com mais dívida."],
   ["liquidez", "Liquidez corrente", "Indicadores", "Ativo circulante dividido pelo passivo circulante.", "Acima de 1, os recursos de curto prazo cobrem as contas de curto prazo."],
+  ["basileia", "Índice de Basileia", "Indicadores", "Quanto o banco tem de capital em relação ao risco dos empréstimos e investimentos que faz. É a folga para absorver perdas.", "O Banco Central exige pelo menos 8%, mais reservas adicionais. Vem do IF.data, do Banco Central, e sai depois do balanço."],
   ["pp", "Pontos percentuais (p.p.)", "Indicadores", "A diferença simples entre duas porcentagens.", "Se a margem vai de 10% para 12%, ela subiu 2 p.p., embora tenha crescido 20%."],
   ["doze-meses", "12 meses", "Indicadores", "A soma dos últimos quatro trimestres. Evita comparar períodos fortes e fracos do ano.", ""],
 
   ["cotacao", "Cotação", "Preço da ação", "O último preço de fechamento da ação na B3.", "O site mostra o preço do último pregão disponível, não o preço em tempo real."],
+  ["proventos", "Proventos", "Preço da ação", "Dinheiro que a empresa distribui aos acionistas: dividendos e juros sobre capital próprio (JCP).", "Aqui aparece o que saiu do caixa no ano. Pode passar de 100% do lucro quando a empresa paga lucros guardados de anos anteriores."],
+  ["fato-relevante", "Fato relevante", "Preço da ação", "Comunicado obrigatório quando acontece algo que pode mexer com o preço da ação ou com a decisão dos investidores.", "É escrito pela própria empresa e entregue à CVM."],
   ["preco-alvo", "Preço-alvo", "Preço da ação", "O preço que um analista acha que a ação pode atingir em um prazo, em geral 12 meses.", "É uma estimativa, não uma promessa: depende de suposições que podem não se confirmar."],
   ["valor-mercado", "Valor de mercado", "Preço da ação", "Preço da ação multiplicado pelo número de ações, sem as que estão em tesouraria. É quanto a bolsa avalia que a empresa vale.", ""],
   ["pl", "P/L (preço sobre lucro)", "Preço da ação", "Valor de mercado dividido pelo lucro de 12 meses. Indica quantos anos de lucro atual equivalem ao preço.", "P/L baixo não significa que a ação está barata: o lucro pode ter sido excepcional ou o mercado pode esperar queda. Não existe quando há prejuízo."],

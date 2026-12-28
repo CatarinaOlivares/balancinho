@@ -102,3 +102,16 @@ test("perdas com crédito do Itaú não têm buraco no 4T25", () => {
   assert.equal(valores.perdasCredito[datas.indexOf("2025-12-31")], 7707000);
   assert.equal(valores.perdasCredito[datas.indexOf("2026-09-30")], 8434000);
 });
+
+test("proventos, Basileia e fatos do Itaú conferem com as fontes", (t) => {
+  const e = porTicker("ITUB4");
+  assert.equal(e.anual.valores.proventos[e.anual.datas.indexOf("2025-12-31")], 48299000);
+  if (e.trimestral.razoes.basileia) assert.equal(e.trimestral.razoes.basileia[e.trimestral.datas.indexOf("2026-09-30")], 0.1545);
+  else t.diagnostic("IF.data indisponível nesta execução");
+  for (const f of e.fatos) assert.match(f.link, /^https:\/\/www\.rad\.cvm\.gov\.br\//);
+});
+
+test("Bradesco: juros de dívida não entram nos proventos", () => {
+  const { datas, valores } = porTicker("BBDC4").anual;
+  assert.equal(valores.proventos[datas.indexOf("2025-12-31")], 11834032);
+});

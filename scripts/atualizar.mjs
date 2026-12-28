@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 import { lerZip } from "./zip.mjs";
 import { avaliar, baixarCotacoes } from "./cotacoes.mjs";
 import { baixarFechamentos, historicoDe } from "./historico.mjs";
+import { baixarBasileia } from "./capital.mjs";
+import { lerFatos } from "./fatos.mjs";
+import { contaDeProventos } from "./proventos.mjs";
 import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,10 +22,10 @@ const COLUNAS_TABELA = 6; // as demonstrações completas guardam só os último
 
 mkdirSync(CACHE, { recursive: true });
 
-async function baixar(doc, ano) {
+async function baixar(doc, ano, horas = CACHE_HORAS) {
   const nome = `${doc.toLowerCase()}_cia_aberta_${ano}.zip`;
   const local = join(CACHE, nome);
-  if (existsSync(local) && Date.now() - statSync(local).mtimeMs < CACHE_HORAS * 36e5) return readFileSync(local);
+  if (existsSync(local) && Date.now() - statSync(local).mtimeMs < horas * 36e5) return readFileSync(local);
   for (let tentativa = 1; ; tentativa++) {
     try {
       const r = await fetch(`${BASE}/${doc}/DADOS/${nome}`);
@@ -163,6 +166,7 @@ for (const ano of ANOS) {
           chave = "DA";
         } else if (tab.startsWith("DFC")) {
           if (/^6\.0[123]$/.test(cod)) chave = cod;
+          else if (contaDeProventos(cod, desc)) chave = "PROVENTOS";
           else if (/^6\.01\.\d\d\.\d\d$/.test(cod) && /^Deprecia/i.test(desc)) chave = "DA_CAIXA";
           else continue;
         } else {
@@ -178,7 +182,7 @@ for (const ano of ANOS) {
         if (!mapa.has(chave)) mapa.set(chave, new Map());
         const quando = saldo ? c[h.DT_FIM_EXERC] : `${c[h.DT_INI_EXERC]}|${c[h.DT_FIM_EXERC]}`;
         const alvo = mapa.get(chave);
-        alvo.set(quando, chave.startsWith("DA") ? (alvo.get(quando) ?? 0) + valor : valor);
+        alvo.set(quando, chave.startsWith("DA") || chave === "PROVENTOS" ? (alvo.get(quando) ?? 0) + valor : valor);
       }
     }
     console.log(`${doc} ${ano} ok`);
@@ -247,6 +251,8 @@ function montar(e, v, anual) {
     s.ativoCirculante = porCodigo("1.01");
     s.passivoCirculante = porCodigo("2.01");
   }
+  // No fluxo de caixa, pagamento é negativo. Sinal trocado é erro de preenchimento: fica sem dado.
+  s.proventos = (bruto.get("PROVENTOS") ?? datas.map(() => null)).map((x) => (x == null || x > 0 ? null : Math.abs(x)));
   if (tipo === "banco") {
     // Gasto com clientes que não pagam. O código e o nome da conta mudam entre bancos e documentos.
     s.perdasCredito = serie((c, d) => c[0] === "3" && /Perda.*Esperada.*(Operações de Crédito|Risco de Crédito)/i.test(d)).map((x) => (x ? -x : null));
@@ -292,6 +298,25 @@ try {
   console.warn(`::warning::Histórico de preços indisponível: ${e.message}`);
 }
 
+let basileia = new Map();
+try {
+  basileia = await baixarBasileia(JSON.parse(readFileSync(join(RAIZ, "scripts", "conglomerados.json"), "utf8")), ANOS[0]);
+  console.log("Índice de Basileia ok");
+} catch (e) {
+  console.warn(`::warning::Índice de Basileia indisponível: ${e.message}`);
+}
+
+let fatos = new Map();
+try {
+  // Os fatos mudam todo dia, então não usam o cache semanal dos balanços.
+  const zips = (await Promise.all([ANO - 1, ANO].map((a) => baixar("IPE", a, Math.min(CACHE_HORAS, 6))))).filter(Boolean);
+  const umAno = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+  fatos = lerFatos(zips.flatMap((z) => Object.values(lerZip(z))).flatMap((b) => [...linhas(b, (x) => empresas.has(x))]), umAno);
+  console.log(`Fatos relevantes de ${fatos.size} empresas`);
+} catch (e) {
+  console.warn(`::warning::Fatos relevantes indisponíveis: ${e.message}`);
+}
+
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(join(SAIDA, "empresas"), { recursive: true });
 const indice = [];
@@ -307,6 +332,7 @@ for (const [cnpj, e] of empresas) {
   const tri = usaCon ? con : ind;
   if (!tri || tri.datas.at(-1) < limite) continue;
   const anual = montar(e, usaCon ? b.con : b.ind, true);
+  if (basileia.has(e.cvm)) for (const p of [tri, anual]) if (p) p.razoes.basileia = p.datas.map((d) => basileia.get(e.cvm)[d] ?? null);
   const ult = tri.datas.length - 1;
   const doc = docs.get(cnpj)?.get(tri.datas[ult]);
   const fim = tri.datas[ult];
@@ -323,7 +349,7 @@ for (const [cnpj, e] of empresas) {
   const tickers = [...new Set([...e.tickers, ...(cotacao?.precos.map((p) => p.t) ?? [])])].sort();
   const cad = { id: e.cvm, nome: e.nome, cnpj, setor: e.setor, tickers, tipo: tri.tipo };
   writeFileSync(join(SAIDA, "empresas", `${e.cvm}.json`),
-    JSON.stringify({ ...cad, consolidado: !!usaCon, documento: doc?.link ?? null, entregue: doc?.recebido ?? null, cotacao, trimestral: tri, anual }));
+    JSON.stringify({ ...cad, consolidado: !!usaCon, documento: doc?.link ?? null, entregue: doc?.recebido ?? null, fatos: fatos.get(cnpj) ?? [], cotacao, trimestral: tri, anual }));
   const u = (g, k) => tri[g][k]?.[ult] ?? null;
   const anoAntes = tri.datas.indexOf(fimDoMes(tri.datas[ult], -12));
   const antes = (k) => (anoAntes < 0 ? null : tri.valores[k]?.[anoAntes] ?? null);
