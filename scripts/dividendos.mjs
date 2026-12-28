@@ -35,26 +35,33 @@ export function proventosPorAcao(dados, isin, negociados, hoje) {
   return Math.round(soma * 1e4) / 1e4;
 }
 
-/** Map das quatro letras do código -> dados. Empresa que falhar fica de fora. */
-export async function baixarProventos(raizes) {
+/** Map das quatro letras do código -> dados. Empresa que falhar fica de fora, e o log diz qual. */
+export async function baixarProventos(raizes, esperas = [2000, 5000, 10000]) {
   const saida = new Map();
+  const falhas = [];
   const fila = [...new Set(raizes)];
   let proximo = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (proximo < fila.length) {
       const raiz = fila[proximo++];
       const url = URL_B3 + Buffer.from(JSON.stringify({ issuingCompany: raiz, language: "pt-br" })).toString("base64");
-      for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      for (let tentativa = 0; ; tentativa++) {
         try {
           const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          const dados = lerSuplemento(await r.json());
+          const texto = await r.text(); // vazio: código que a B3 não lista mais
+          const dados = texto.trim() ? lerSuplemento(JSON.parse(texto)) : null;
           if (dados) saida.set(raiz, dados);
           break;
-        } catch { /* sem o dado, a página diz que não há */ }
+        } catch (e) {
+          // No GitHub, os primeiros pedidos já falharam em sequência: é preciso esperar antes de repetir.
+          if (tentativa >= esperas.length) { falhas.push(`${raiz} (${e.message})`); break; }
+          await new Promise((ok) => setTimeout(ok, esperas[tentativa]));
+        }
       }
     }
   }));
+  if (falhas.length) console.warn(`::warning::Sem proventos por ação: ${falhas.join(", ")}`);
   if (saida.size < fila.length / 2) throw new Error(`B3 devolveu proventos de só ${saida.size} de ${fila.length} empresas`);
   return saida;
 }

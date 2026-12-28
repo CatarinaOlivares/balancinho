@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lerSuplemento, proventosPorAcao } from "../scripts/dividendos.mjs";
+import { baixarProventos, lerSuplemento, proventosPorAcao } from "../scripts/dividendos.mjs";
 import { volumesDe } from "../scripts/volumes.mjs";
 import { escala } from "../site/formato.js";
 import { recortarPreco, volumeDosPontos } from "../site/leitura.js";
@@ -49,4 +49,19 @@ test("volume soma a semana e o mês inteiros e segue depois de volumes.json", ()
 test("eixo ajustado envolve os valores sem começar no zero", () => {
   const m = escala(36.2, 44.8);
   assert.ok(m[0] > 30 && m[0] <= 36.2 && m.at(-1) >= 44.8, m.join());
+});
+
+test("pedido que falha é repetido; quem falha sempre aparece no log", async (t) => {
+  const pedidos = {}, avisos = [];
+  t.mock.method(console, "warn", (x) => avisos.push(x));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const raiz = JSON.parse(Buffer.from(url.split("/").at(-1), "base64")).issuingCompany;
+    pedidos[raiz] = (pedidos[raiz] ?? 0) + 1;
+    if (raiz === "RUIM" || (raiz === "BBAS" && pedidos.BBAS < 4)) throw new Error("fetch failed");
+    return { ok: true, text: async () => (raiz === "MRFG" ? "" : JSON.stringify([{ code: raiz }])) };
+  });
+  const m = await baixarProventos(["BBAS", "ITUB", "RUIM", "MRFG", "ITUB"], [1, 1, 1]);
+  assert.deepEqual([...m.keys()].sort(), ["BBAS", "ITUB"]);
+  assert.deepEqual(pedidos, { BBAS: 4, ITUB: 1, RUIM: 4, MRFG: 1 });
+  assert.match(avisos.join(), /RUIM \(fetch failed\)/);
 });
