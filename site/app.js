@@ -1,5 +1,6 @@
 import { grafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
+import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
 import { concluir, concluirPreco, numeros, posicaoAntes, respostaNumeros, respostaPreco, respostaTrimestres, resumir } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
@@ -27,6 +28,16 @@ const pronto = pegar("dados/indice.json").then((d) => {
   $("#gerado").textContent = `, atualizados em ${d.geradoEm.split("-").reverse().join("/")}`;
   return d.empresas;
 });
+
+// Notícias e opiniões: só algumas empresas têm ficha. Sem ela, a página segue igual.
+const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const fichas = pegar("fontes/indice.json").catch(() => ({}));
+async function pegarFicha(id) {
+  const nome = (await fichas)[id];
+  if (!nome) return null;
+  const [ficha, estudos] = await Promise.all([pegar(`fontes/${nome}.json`).catch(() => null), pegar("fontes/estudos.json").catch(() => [])]);
+  return visivel(ficha, LOCAL) ? { ...ficha, estudos } : null;
+}
 
 // ---------- Busca ----------
 const campo = $("#busca");
@@ -371,12 +382,49 @@ const NOTAS = [
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
 ];
 
-function paginaEmpresa(e) {
+const dia = (x) => x.split("-").reverse().join("/");
+const linkFonte = (link, texto) => (/^https:\/\//.test(link) ? el("a", { href: link, target: "_blank", rel: "noopener" }, texto) : null);
+
+/** Cartão de notícia ou opinião, sempre com autor, data e link. */
+function cartaoFonte(x, balanco) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const aviso = x.tipo === "opiniao" ? avisoIdade(x.data, hoje, balanco) : null;
+  return el("article", { class: "carta fonte" },
+    el("p", { class: "sec" }, el("span", { class: `selo ${x.origem}` }, SELOS[x.origem]), ` ${x.autor} · ${dia(x.data)}`),
+    el("h3", {}, x.titulo), el("p", {}, x.resumo),
+    x.argumento ? el("p", {}, el("b", {}, "Por quê: "), x.argumento) : null,
+    x.precoAlvo != null ? el("p", { class: "sec" }, comTermo("Preço-alvo", termo("preco-alvo")), ` de ${x.autor.split(",")[0]}: ${reais(x.precoAlvo)}${x.prazo ? `, para o ${x.prazo}` : ""}`) : null,
+    aviso ? el("p", { class: "antiga" }, aviso) : null,
+    linkFonte(x.link, x.tipo === "opiniao" ? "Ler a fonte" : "Ler a notícia"));
+}
+
+function secaoNoticias(ficha) {
+  const { principais, outros } = separar(ficha);
+  if (!principais.length) return null;
+  return secao("noticias", "O que aconteceu recentemente?", `${principais.length === 1 ? "Um fato ajuda" : `${{ 2: "Dois", 3: "Três" }[principais.length]} fatos ajudam`} a entender o momento.`, [
+    ficha.revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: notícias e opiniões ainda sem revisão. Só aparecem neste computador."),
+    el("div", { class: "fontes" }, ...principais.map((x) => cartaoFonte(x))),
+    outros.length ? el("details", { class: "dobra" }, el("summary", {}, "Mais notícias"), el("div", { class: "fontes" }, ...outros.map((x) => cartaoFonte(x)))) : null,
+  ], "Agora, os números.");
+}
+
+function secaoOpinioes(ficha, balanco) {
+  const { opinioes } = separar(ficha);
+  if (!opinioes.length) return null;
+  return secao("opinioes", "O que dizem os especialistas?", ficha.sintese, [
+    el("p", { class: "sec" }, `São opiniões de terceiros, consultadas em ${dia(ficha.consultadoEm)}. O Balancinho não recomenda compra nem venda, e as casas podem ter negócios com a empresa.`),
+    el("div", { class: "fontes" }, ...opinioes.slice(0, 3).map((x) => cartaoFonte(x, balanco))),
+    opinioes.length > 3 ? el("details", { class: "dobra" }, el("summary", {}, `Mais opiniões (${opinioes.length - 3})`), el("div", { class: "fontes" }, ...opinioes.slice(3).map((x) => cartaoFonte(x, balanco)))) : null,
+    ficha.estudos.length ? el("details", { class: "dobra" }, el("summary", {}, "Os analistas costumam acertar?"),
+      el("div", { class: "fontes" }, ...ficha.estudos.map((x) => el("article", { class: "carta fonte" }, el("p", { class: "sec" }, `${x.autor} · ${x.ano}`), el("h3", {}, x.titulo), el("p", {}, x.resumo), linkFonte(x.link, "Ler o estudo"))))) : null,
+  ]);
+}
+
+function paginaEmpresa(e, ficha) {
   document.title = `${chave(e)} – Balancinho`;
   const d = { ...e.trimestral, tipo: e.tipo };
   const i = d.datas.length - 1, j = posicaoAntes(d.datas, 12);
   const quem = { banco: "o banco", seguradora: "a seguradora", geral: "a empresa" }[e.tipo];
-  const data = (x) => x.split("-").reverse().join("/");
 
   const fav = el("button", { class: "botao" });
   const pintarFav = () => { const f = favoritas.has(e.id); fav.setAttribute("aria-pressed", String(f)); fav.textContent = f ? "★ Favorita" : "☆ Favoritar"; };
@@ -387,22 +435,24 @@ function paginaEmpresa(e) {
   const secoes = [
     ["resumo", "Resumo", secao("resumo", `Como foi o último trimestre d${quem}?`, abertura,
       [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
+    ficha && ["noticias", "Notícias", secaoNoticias(ficha)],
     ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
       [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], "Um trimestre sozinho diz pouco. Veja o caminho até aqui.")],
     ["trimestres", "Trimestres", secao("trimestres", "Como foram os últimos 5 trimestres?", respostaTrimestres(d),
       [el("div", { class: "cartas" }, ...graficosLeigos(d))], e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
     e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação?", respostaPreco(e.cotacao),
       [graficoPreco(e.cotacao), ...precos(e)])],
+    ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
     ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
       el("details", { class: "dobra" }, el("summary", {}, "Como os números são calculados"), el("ul", { class: "notas" }, ...NOTAS.map((n) => el("li", {}, n)))),
       /^https:\/\/www\.rad\.cvm\.gov\.br\//.test(e.documento ?? "") ? el("a", { class: "botao", href: e.documento, target: "_blank", rel: "noopener" }, "Baixar o balanço da CVM") : null])],
-  ].filter(Boolean);
+  ].filter((s) => s?.[2]);
 
   tela.replaceChildren(el("article", { class: "leitura" },
     el("div", { class: "cabeca" },
       el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
-        el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${data(e.entregue)}` : ""}`)),
+        el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`)),
       fav),
     indicePagina(secoes), ...secoes.map(([, , s]) => s)));
   progredir();
@@ -431,9 +481,9 @@ async function rotear(ev) {
     else if (!id) { if (meu === pedido) inicio(todas); }
     else {
       const achada = todas.find((e) => e.tickers.includes(id) || e.id === id);
-      const dados = achada && await pegar(`dados/empresas/${achada.id}.json`);
+      const [dados, ficha] = achada ? await Promise.all([pegar(`dados/empresas/${achada.id}.json`), pegarFicha(achada.id)]) : [];
       if (meu !== pedido) return;
-      if (dados) { estado.visao = "trimestral"; estado.tabela = "dre"; paginaEmpresa(dados); }
+      if (dados) { estado.visao = "trimestral"; estado.tabela = "dre"; paginaEmpresa(dados, ficha); }
       else tela.replaceChildren(el("p", { class: "aviso" }, `Não encontrei "${id}". Tente buscar pelo nome da empresa.`));
     }
   } catch {

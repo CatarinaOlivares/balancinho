@@ -27,6 +27,8 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
 - `site/leitura.js`: frases e conclusões em português a partir dos números; funções puras, testáveis no Node.
+- `site/fontes/`: notícias e opiniões por ticker, revisadas à mão; `indice.json` liga o código CVM ao arquivo e `estudos.json` vale para todos. O prompt de atualização está em `prompts/atualizar-ficha.md`.
+- `site/fichas.js`: ordenação, avisos de idade e validação das fichas.
 - `site/app.js`: telas, busca e favoritas (no `localStorage`). `grafico.js`: gráficos. `formato.js`: números, datas e criação de elementos. `termos.js`: glossário.
 
 ## Decisões que devem ser mantidas
@@ -42,6 +44,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Algumas empresas informam a quantidade de ações em milhares, outras em unidades. `escalaAcoes` decide; na dúvida, não há valor de mercado.
 - BDR mostra só o preço, porque a CVM não informa a proporção em relação às ações.
 - O preço antigo é ajustado só por desdobramentos e bonificações, nunca por proventos. Se a B3 marcar um evento (EB ou EG) que não está em `desdobramentos.json`, o histórico some e o log avisa.
+- Ficha com `revisadoEm: null` é rascunho: aparece só em localhost. Nunca preencha essa data sem a revisão do dono do repositório. Resumos têm palavras próprias, e todo item tem autor, data e link.
 - Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

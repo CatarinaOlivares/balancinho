@@ -47,6 +47,7 @@ const LISTA = [
   ["doze-meses", "12 meses", "Indicadores", "A soma dos últimos quatro trimestres. Evita comparar períodos fortes e fracos do ano.", ""],
 
   ["cotacao", "Cotação", "Preço da ação", "O último preço de fechamento da ação na B3.", "O site mostra o preço do último pregão disponível, não o preço em tempo real."],
+  ["preco-alvo", "Preço-alvo", "Preço da ação", "O preço que um analista acha que a ação pode atingir em um prazo, em geral 12 meses.", "É uma estimativa, não uma promessa: depende de suposições que podem não se confirmar."],
   ["valor-mercado", "Valor de mercado", "Preço da ação", "Preço da ação multiplicado pelo número de ações, sem as que estão em tesouraria. É quanto a bolsa avalia que a empresa vale.", ""],
   ["pl", "P/L (preço sobre lucro)", "Preço da ação", "Valor de mercado dividido pelo lucro de 12 meses. Indica quantos anos de lucro atual equivalem ao preço.", "P/L baixo não significa que a ação está barata: o lucro pode ter sido excepcional ou o mercado pode esperar queda. Não existe quando há prejuízo."],
   ["pvp", "P/VP (preço sobre valor patrimonial)", "Preço da ação", "Valor de mercado dividido pelo patrimônio líquido dos sócios.", "Abaixo de 1, a bolsa avalia a empresa por menos do que o patrimônio registrado no balanço."],

@@ -1,6 +1,6 @@
 # Plano: página do ticker para leigos
 
-Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-ticker`, aguardando revisão.
+Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-ticker`; fase 2 pronta na `fase-2-ficha-itub4`, com a ficha do ITUB4 aguardando revisão.
 
 ## Decisões tomadas
 
@@ -41,7 +41,8 @@ Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-
 | 3 | Como está a saúde do banco? | Até 6 números, cada um com "como ler" | 1 e 3 |
 | 4 | Como foram os últimos 5 trimestres? | Um gráfico por pergunta, com a conclusão no título | 1 |
 | 5 | Quanto custa a ação? | Preço em 5 anos, valor de mercado e proventos por ano | 1 e 3 |
-| 6 | Quer se aprofundar? | Recolhido: balanço, demonstrações, opiniões, estudos, fontes | 1 e 2 |
+| 6 | O que dizem os especialistas? | Até 3 opiniões à vista, as demais e os estudos recolhidos | 2 |
+| 7 | Quer se aprofundar? | Recolhido: balanço, demonstrações e método | 1 |
 
 Exemplo do resumo, com os números do 3T26:
 

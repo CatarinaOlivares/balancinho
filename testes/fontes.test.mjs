@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { avisoIdade, problemas, separar, visivel } from "../site/fichas.js";
+
+const pasta = new URL("../site/fontes/", import.meta.url);
+const ler = (n) => JSON.parse(readFileSync(new URL(n, pasta), "utf8"));
+const hoje = new Date().toISOString().slice(0, 10);
+const indice = ler("indice.json");
+
+test("índice e arquivos de ficha combinam", () => {
+  const arquivos = readdirSync(pasta).filter((n) => !["indice.json", "estudos.json"].includes(n)).map((n) => n.replace(".json", "")).sort();
+  assert.deepEqual(Object.values(indice).sort(), arquivos);
+  for (const [cvm, ticker] of Object.entries(indice)) {
+    const f = ler(`${ticker}.json`);
+    assert.equal(f.cvm, cvm);
+    assert.equal(f.ticker, ticker);
+  }
+});
+
+test("fichas publicadas não têm problemas", () => {
+  for (const t of Object.values(indice)) assert.deepEqual(problemas(ler(`${t}.json`), hoje), [], t);
+});
+
+test("estudos têm autor, ano, resumo curto e link", () => {
+  for (const e of ler("estudos.json")) assert.ok(e.autor && e.ano > 1990 && e.titulo && e.resumo.length <= 280 && /^https:/.test(e.link), e.titulo);
+});
+
+test("validação aponta data futura, link inseguro, opinião sem argumento e fato com preço-alvo", () => {
+  const item = { tipo: "opiniao", origem: "casa", data: "2026-01-02", consultadoEm: "2026-01-02", autor: "A", titulo: "T", resumo: "R", argumento: "X", precoAlvo: null, link: "https://a.b" };
+  const com = (extra) => problemas({ consultadoEm: "2026-01-02", revisadoEm: null, itens: [{ ...item, ...extra }] }, "2026-01-03").length;
+  assert.equal(com({}), 0);
+  assert.equal(com({ data: "2026-02-01" }), 1);
+  assert.equal(com({ link: "http://a.b" }), 1);
+  assert.equal(com({ link: "javascript:alert(1)" }), 1);
+  assert.equal(com({ argumento: null }), 1);
+  assert.equal(com({ resumo: "x".repeat(281) }), 1);
+  assert.equal(com({ tipo: "fato", argumento: null, precoAlvo: 10 }), 1);
+});
+
+test("ficha sem revisão só aparece no computador de quem edita", () => {
+  assert.equal(visivel({ revisadoEm: null }, false), false);
+  assert.equal(visivel({ revisadoEm: null }, true), true);
+  assert.equal(visivel({ revisadoEm: "2026-12-28" }, false), true);
+  assert.equal(visivel(null, true), false);
+});
+
+test("no máximo 3 fatos em destaque, do mais novo ao mais antigo", () => {
+  const fato = (data, destaque) => ({ tipo: "fato", data, destaque });
+  const r = separar({ itens: [fato("2026-01-01"), fato("2026-05-01", false), fato("2026-04-01"), fato("2026-03-01"), fato("2026-02-01"), { tipo: "opiniao", data: "2026-01-01" }] });
+  assert.deepEqual(r.principais.map((x) => x.data), ["2026-04-01", "2026-03-01", "2026-02-01"]);
+  assert.deepEqual(r.outros.map((x) => x.data), ["2026-05-01", "2026-01-01"]);
+  assert.equal(r.opinioes.length, 1);
+});
+
+test("avisa quando a opinião é antiga ou anterior ao balanço", () => {
+  assert.equal(avisoIdade("2026-11-04", "2026-12-28", "2026-11-03"), null);
+  assert.match(avisoIdade("2026-11-02", "2026-12-28", "2026-11-03"), /último balanço/);
+  assert.match(avisoIdade("2026-11-04", "2027-02-20", "2026-11-03"), /108 dias/);
+});

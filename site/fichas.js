@@ -1,0 +1,44 @@
+// Notícias e opiniões de fontes/<ticker>.json, revisadas à mão. Funções puras.
+
+export const SELOS = { oficial: "Oficial", imprensa: "Imprensa", casa: "Relatório da casa" };
+const DIAS_ANTIGA = 90;
+
+/** Ficha sem data de revisão só aparece no computador de quem edita. */
+export const visivel = (ficha, local) => !!ficha && (!!ficha.revisadoEm || local);
+
+/** Separa e ordena do mais novo ao mais antigo. Fato com `destaque: false` vai para "mais notícias". */
+export function separar(ficha) {
+  const ordenados = [...ficha.itens].sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+  const fatos = ordenados.filter((x) => x.tipo === "fato");
+  const principais = fatos.filter((x) => x.destaque !== false).slice(0, 3);
+  return { principais, outros: fatos.filter((x) => !principais.includes(x)), opinioes: ordenados.filter((x) => x.tipo === "opiniao") };
+}
+
+/** Aviso de opinião antiga; null se ainda for recente. */
+export function avisoIdade(data, hoje, balanco) {
+  const dias = Math.floor((Date.parse(hoje) - Date.parse(data)) / 864e5);
+  if (balanco && data < balanco) return "Anterior ao último balanço: pode estar desatualizada.";
+  return dias > DIAS_ANTIGA ? `Opinião de ${dias} dias atrás: pode estar desatualizada.` : null;
+}
+
+/** Lista de problemas da ficha; vazia quando está tudo certo. */
+export function problemas(ficha, hoje) {
+  const erros = [];
+  const dataOk = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? "") && !Number.isNaN(Date.parse(d)) && d <= hoje;
+  if (!dataOk(ficha.consultadoEm)) erros.push("consultadoEm inválida");
+  if (ficha.revisadoEm !== null && !dataOk(ficha.revisadoEm)) erros.push("revisadoEm inválida");
+  ficha.itens.forEach((x, k) => {
+    const erro = (m) => erros.push(`item ${k + 1} (${x.titulo ?? "sem título"}): ${m}`);
+    if (!["fato", "opiniao"].includes(x.tipo)) erro("tipo desconhecido");
+    if (!SELOS[x.origem]) erro("origem desconhecida");
+    if (!dataOk(x.data) || !dataOk(x.consultadoEm)) erro("data inválida ou futura");
+    for (const c of ["autor", "titulo", "resumo"]) if (!x[c]?.trim()) erro(`${c} vazio`);
+    if (x.resumo?.length > 280) erro(`resumo com ${x.resumo.length} caracteres`);
+    if (x.argumento?.length > 280) erro("argumento longo demais");
+    if (!/^https:\/\//.test(x.link ?? "")) erro("link sem https");
+    if (x.tipo === "opiniao" && !x.argumento) erro("opinião sem argumento");
+    if (x.tipo === "fato" && (x.argumento != null || x.precoAlvo != null)) erro("fato não tem argumento nem preço-alvo");
+    if (x.precoAlvo != null && !(x.precoAlvo > 0)) erro("preço-alvo inválido");
+  });
+  return erros;
+}
