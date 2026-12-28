@@ -1,6 +1,6 @@
 # Plano: página do ticker para leigos
 
-Piloto: ITUB4. Situação em 28/12/2026: fases 1, 2 e 3 prontas em branches locais, sem push. Próximo passo: teste com 3 leitores.
+Piloto: ITUB4. Situação em 28/12/2026: fases 1, 2 e 3 prontas. Próximo passo: teste com 3 leitores.
 
 ## Decisões tomadas
 
