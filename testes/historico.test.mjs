@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ajustar, eventoSemRegistro, historicoDe } from "../scripts/historico.mjs";
+
+const BB = [{ ex: "2024-04-16", fator: 2 }];
+const ITAU = [{ ex: "2025-03-18", fator: 1.1 }, { ex: "2025-12-26", fator: 1.03 }];
+
+test("divide o preço só antes do dia do evento", () => {
+  assert.equal(ajustar(56.46, "2024-04-15", BB), 28.23);
+  assert.equal(ajustar(27.91, "2024-04-16", BB), 27.91);
+  assert.equal(ajustar(26.16, "2024-08-02", BB), 26.16);
+});
+
+test("acumula eventos seguidos e mantém dado ausente", () => {
+  assert.equal(ajustar(113.3, "2025-01-31", ITAU), 100);
+  assert.equal(ajustar(103, "2025-06-30", ITAU), 100);
+  assert.equal(ajustar(null, "2025-06-30", ITAU), null);
+});
+
+test("evento marcado pela B3 e não registrado derruba o histórico", () => {
+  const f = [{ data: "2026-11-30", precos: { BBAS3: 20 } }];
+  const atual = { data: "2026-12-23", preco: 10 };
+  assert.equal(eventoSemRegistro("2026-12-20", BB), true);
+  assert.equal(eventoSemRegistro("2024-04-17", BB), false);
+  assert.equal(historicoDe("BBAS3", f, BB, { ...atual, evento: "2026-12-20" }), null);
+  assert.equal(historicoDe("BBAS3", f, undefined, atual), null);
+  assert.deepEqual(historicoDe("BBAS3", f, BB, atual), [{ data: "2026-11-30", preco: 20 }, { data: "2026-12-23", preco: 10 }]);
+});

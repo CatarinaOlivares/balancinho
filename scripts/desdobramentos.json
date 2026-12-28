@@ -1,0 +1,13 @@
+{
+  "BBAS": [
+    { "ex": "2024-04-16", "fator": 2, "motivo": "Desdobramento de 100%" }
+  ],
+  "BBDC": [
+    { "ex": "2022-04-19", "fator": 1.1, "motivo": "Bonificação de 10%" }
+  ],
+  "ITUB": [
+    { "ex": "2025-03-18", "fator": 1.1, "motivo": "Bonificação de 10%" },
+    { "ex": "2025-12-26", "fator": 1.03, "motivo": "Bonificação de 3%" }
+  ],
+  "SANB": []
+}

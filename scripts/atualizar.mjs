@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lerZip } from "./zip.mjs";
 import { avaliar, baixarCotacoes } from "./cotacoes.mjs";
+import { baixarFechamentos, historicoDe } from "./historico.mjs";
 import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -245,6 +246,10 @@ function montar(e, v, anual) {
     s.ativoCirculante = porCodigo("1.01");
     s.passivoCirculante = porCodigo("2.01");
   }
+  if (tipo === "banco") {
+    // Gasto com clientes que não pagam. O código e o nome da conta mudam entre bancos e documentos.
+    s.perdasCredito = serie((c, d) => c[0] === "3" && /Perda.*Esperada.*(Operações de Crédito|Risco de Crédito)/i.test(d)).map((x) => (x ? -x : null));
+  }
   // Valores de 12 meses: no anual é o próprio ano.
   const doze = (x) => (anual ? x : datas.map((_, i) => dozeMeses(datas, x, i)));
   const r = {};
@@ -278,6 +283,14 @@ try {
   console.warn(`::warning::Cotações indisponíveis: ${e.message}`);
 }
 
+const eventos = JSON.parse(readFileSync(join(RAIZ, "scripts", "desdobramentos.json"), "utf8"));
+let fechamentos = [];
+try {
+  if (cotacoes.size) fechamentos = await baixarFechamentos(join(CACHE, "fechamentos.json"));
+} catch (e) {
+  console.warn(`::warning::Histórico de preços indisponível: ${e.message}`);
+}
+
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(join(SAIDA, "empresas"), { recursive: true });
 const indice = [];
@@ -300,6 +313,11 @@ for (const [cnpj, e] of empresas) {
     tickers: [...e.tickers].sort(), cotacoes, acoes: capital.get(cnpj)?.get(fim), lucroMil: tri.valores.lucro[ult],
     lucroPorAcao: lucroPorAcao.get(cnpj)?.get(fim), lucro12: tri.valores.lucro12[ult], patrimonioMil: tri.valores.plControl[ult],
   });
+  if (cotacao) {
+    const raiz = cotacao.principal.slice(0, 4);
+    cotacao.historico = historicoDe(cotacao.principal, fechamentos, eventos[raiz], cotacoes.get(cotacao.principal));
+    if (fechamentos.length && eventos[raiz] && !cotacao.historico) console.warn(`::warning::${cotacao.principal} sem histórico: confira desdobramentos.json`);
+  }
   const tickers = [...new Set([...e.tickers, ...(cotacao?.precos.map((p) => p.t) ?? [])])].sort();
   const cad = { id: e.cvm, nome: e.nome, cnpj, setor: e.setor, tickers, tipo: tri.tipo };
   writeFileSync(join(SAIDA, "empresas", `${e.cvm}.json`),

@@ -23,6 +23,9 @@ export function periodo(data, anual = false) {
   return !anual && m % 3 === 0 ? `${m / 3}T${a.slice(2)}` : `${MESES[m - 1]}/${a.slice(2)}`;
 }
 
+/** 2026-09-30 -> set/26 */
+export const mesAno = (data) => `${MESES[data.slice(5, 7) - 1]}/${data.slice(2, 4)}`;
+
 /** Cria elementos sem innerHTML: os nomes vêm de arquivos externos. */
 export function el(tag, atributos = {}, ...filhos) {
   const svg = ["svg", "g", "path", "line", "text", "circle", "rect"].includes(tag);

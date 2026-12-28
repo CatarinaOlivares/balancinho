@@ -1,6 +1,6 @@
 import { el } from "./formato.js";
 
-const L = 520, A = 230, M = { t: 22, d: 14, b: 26, e: 74 };
+const A = 230, M = { t: 22, d: 14, b: 26, e: 74 };
 
 function escala(min, max) {
   const bruto = (max - min || 1) / 4;
@@ -30,7 +30,9 @@ const esconderDica = () => (dica.hidden = true);
 addEventListener("scroll", esconderDica, { passive: true });
 addEventListener("hashchange", esconderDica);
 
-export function grafico({ titulo, cabeca, sub, tipo, f, rotulos, series }) {
+/** `cabeca` é a conclusão; `pergunta` vem acima dela e `sub`, texto ou elemento, abaixo.
+ * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo. */
+export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, series, largura: L = 520 }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const [min, max] = [marcas[0], marcas.at(-1)];
@@ -43,7 +45,7 @@ export function grafico({ titulo, cabeca, sub, tipo, f, rotulos, series }) {
     "aria-label": `${titulo}. ${series.map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : f(s.valores[i])}`).join(", ")}`).join(". ")}` });
   for (const m of marcas) {
     svg.append(el("line", { x1: M.e, x2: L - M.d, y1: y(m), y2: y(m), stroke: m === 0 ? "var(--eixo)" : "var(--grade)" }),
-      el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0(?=\D|$)/, "")));
+      el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
   }
   const pula = Math.ceil(rotulos.length / 6);
   rotulos.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: cx(i), y: A - 6, "text-anchor": "middle" }, r)));
@@ -76,7 +78,8 @@ export function grafico({ titulo, cabeca, sub, tipo, f, rotulos, series }) {
       });
     }
     const v = series[0].valores[ult];
-    if (series.length === 1 && v != null) svg.append(el("text", { class: "forte", x: Math.min(cx(ult), L - M.d - 20), y: y(v) - 9, "text-anchor": "middle" }, f(v)));
+    // Com muitos pontos, o rótulo cairia em cima da própria linha.
+    if (series.length === 1 && v != null && rotulos.length <= 12) svg.append(el("text", { class: "forte", x: Math.min(cx(ult), L - M.d - 20), y: y(v) - 9, "text-anchor": "middle" }, f(v)));
   }
 
   let atual = -1;
@@ -104,7 +107,7 @@ export function grafico({ titulo, cabeca, sub, tipo, f, rotulos, series }) {
     if (passo) { ev.preventDefault(); apontar((atual < 0 ? ult : atual) + passo); }
   });
 
-  return el("div", { class: "carta" }, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
+  return el("div", { class: "carta" }, pergunta ? el("p", { class: "pergunta" }, pergunta) : null, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
     series.length > 1 ? el("div", { class: "legenda" }, ...series.map((s) => el("span", {}, el("i", { class: tipo === "linha" ? "linha" : "", style: `background:${s.cor}` }), s.nome))) : null,
     svg);
 }

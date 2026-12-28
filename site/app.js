@@ -1,5 +1,6 @@
 import { grafico } from "./grafico.js";
-import { abreviado, el, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
+import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
+import { concluir, concluirPreco, numeros, posicaoAntes, respostaNumeros, respostaPreco, respostaTrimestres, resumir } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -175,61 +176,15 @@ function inicio(todas) {
 // ---------- Página da empresa ----------
 const estado = { visao: "trimestral", tabela: "dre" };
 
-function crescimento(novo, velho) {
-  return novo == null || velho == null || velho <= 0 ? null : novo / velho - 1;
-}
-
-/** Frases em português claro com o que mudou. Só descreve os números, não opina sobre a ação. */
-function resumir(d, i, j, anual) {
-  const v = d.valores;
-  const frases = [];
-  const dizer = (tom, texto) => frases.push([tom, texto]);
-  const quando = anual ? "no ano anterior" : "um ano antes";
-  const rec = crescimento(v.receita[i], v.receita[j]);
-  if (rec != null) {
-    dizer(rec >= 0 ? 1 : -1, `A receita ${rec >= 0 ? "cresceu" : "caiu"} ${pct(Math.abs(rec))}: ${abreviado(v.receita[i])}, contra ${abreviado(v.receita[j])} ${quando}.`);
-  }
-  const [l, l0] = [v.lucro[i], v.lucro[j]];
-  if (l != null && l0 != null) {
-    if (l >= 0 && l0 < 0) dizer(1, `Saiu de prejuízo de ${abreviado(-l0)} para lucro de ${abreviado(l)}.`);
-    else if (l < 0 && l0 >= 0) dizer(-1, `Saiu de lucro de ${abreviado(l0)} para prejuízo de ${abreviado(-l)}.`);
-    else if (l < 0) dizer(l > l0 ? 1 : -1, `Teve prejuízo de ${abreviado(-l)}, ${l > l0 ? "menor" : "maior"} que o de ${abreviado(-l0)} ${quando}.`);
-    else if (l0 > 0) dizer(l >= l0 ? 1 : -1, `O lucro ${l >= l0 ? "cresceu" : "caiu"} ${pct(Math.abs(l / l0 - 1))}: ${abreviado(l)}, contra ${abreviado(l0)} ${quando}.`);
-  }
-  const dl = v.dividaLiquida?.[i];
-  if (dl != null) {
-    const r = d.razoes.dividaEbitda[i];
-    if (dl <= 0) dizer(1, `Tem mais caixa do que dívida: sobram ${abreviado(-dl)}.`);
-    else if (r != null) dizer(0, `Deve ${abreviado(dl)} além do que tem em caixa, o equivalente a ${vezes(r)} o EBITDA de 12 meses.`);
-    else dizer(0, `Deve ${abreviado(dl)} além do que tem em caixa.`);
-  }
-  if (d.tipo === "geral" && v.fco[i] != null) {
-    dizer(v.fco[i] >= 0 ? 1 : -1, v.fco[i] >= 0 ? `A operação gerou ${abreviado(v.fco[i])} de caixa.` : `A operação consumiu ${abreviado(-v.fco[i])} de caixa.`);
-  }
-  if (v.plControl[i] != null && v.plControl[i] <= 0) dizer(-1, "O patrimônio líquido está negativo: as dívidas e obrigações superam os bens.");
-  return frases;
-}
-
-function blocos(d, i, j, anual) {
-  const v = d.valores, r = d.razoes, per = anual ? "ano anterior" : periodo(d.datas[j]);
-  const em100 = (x, o) => (x == null ? "" : `De cada R$ 100 vendidos, ${o} ${x >= 0 ? "" : "–"}R$ ${Math.abs(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`);
-  const lista = [
-    ["Receita", abreviado, v.receita, "Tudo que a empresa vendeu no período", 1, "receita"],
-    ["EBITDA", abreviado, v.ebitda, "Lucro da operação antes de juros, impostos e depreciação", 1, "ebitda"],
-    ["Lucro líquido", abreviado, v.lucro, "O que sobrou para os sócios", 1, "lucro-liquido"],
-    ["Margem líquida", pct, r.margemLiquida, em100(r.margemLiquida[i], "sobraram"), 1, "margem"],
-    ["ROE (12 meses)", pct, r.roe, "Lucro de 12 meses sobre o patrimônio dos sócios", 1, "roe"],
-    ["Dívida líquida / EBITDA", vezes, r.dividaEbitda, "Anos de EBITDA para pagar a dívida, já descontado o caixa. Negativo: há mais caixa que dívida", -1, "divida-ebitda"],
-    ["Liquidez corrente", multiplo, r.liquidez, "Acima de 1, os recursos de curto prazo cobrem as contas de curto prazo", 1, "liquidez"],
-    ["Patrimônio líquido", abreviado, v.pl, "O que sobra dos bens depois de pagar todas as obrigações", 1, "patrimonio-liquido"],
-  ];
-  return lista.filter(([, , s]) => s?.some((x) => x != null)).map(([nome, f, s, frase, bomSubir, idTermo]) => {
+/** Cartões com valor, variação e como ler. Item: [nome, formato, série, como ler, subir é bom, verbete]. */
+function blocos(lista, i, j, per) {
+  return lista.map(([nome, f, s, frase, bomSubir, idTermo]) => {
     const [a, b] = [s[i], s[j]];
     let delta = null;
     if (a != null && b != null) {
       const dif = a - b;
       const texto = f === pct ? `${Math.abs(dif * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`
-        : f === abreviado ? (b > 0 && a > 0 ? pct(Math.abs(a / b - 1)) : `era ${f(b)}`) : `era ${f(b)}`;
+        : f === abreviado && b > 0 && a > 0 ? pct(Math.abs(a / b - 1)) : `era ${f(b)}`;
       const classe = dif === 0 ? "" : dif * bomSubir > 0 ? "bom" : "ruim";
       delta = el("div", { class: "delta" }, el("span", { class: classe }, `${dif > 0 ? "▲" : dif < 0 ? "▼" : "="} ${texto}`), el("span", { class: "sec" }, ` vs. ${per}`));
     }
@@ -237,19 +192,60 @@ function blocos(d, i, j, anual) {
   });
 }
 
+/** Indicadores que saíram do destaque e ficam no aprofundamento. */
+function outrosNumeros(d) {
+  const v = d.valores, r = d.razoes;
+  return [
+    ["Receita", abreviado, v.receita, "Tudo que a empresa ganhou no período", 1, "receita"],
+    ["EBITDA", abreviado, v.ebitda, "Lucro da operação antes de juros, impostos e depreciação", 1, "ebitda"],
+    ["Lucro líquido", abreviado, v.lucro, "O que sobrou para os sócios", 1, "lucro-liquido"],
+    ["Liquidez corrente", multiplo, r.liquidez, "Acima de 1, os recursos de curto prazo cobrem as contas de curto prazo", 1, "liquidez"],
+    ["Patrimônio líquido", abreviado, v.pl, "Inclui a parte dos sócios não controladores", 1, "patrimonio-liquido"],
+  ].filter(([, , s]) => s?.some((x) => x != null));
+}
+
 function precos(e) {
   const c = e.cotacao;
   if (!c) return [];
-  const dia = (x) => x.split("-").reverse().join("/");
   const semMultiplo = e.tickers.some((t) => /3[1-9]$/.test(t)) ? "Não calculado para BDR" : "Sem dados suficientes para calcular";
   const v = e.trimestral.valores;
   const bloco = (nome, id, valor, frase) => el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(id))), el("div", { class: "valor" }, valor), el("p", { class: "sec" }, frase));
   const outras = c.precos.slice(1).map((p) => `${p.t} ${reais(p.preco)}`).join(" · ");
-  return [el("h2", {}, "Preço da ação"), el("div", { class: "blocos" },
-    bloco(`Cotação ${c.principal}`, "cotacao", reais(c.preco), `Fechamento de ${dia(c.data)}${outras ? `. ${outras}` : ""}`),
+  if (c.valorMercado == null) return [el("p", { class: "sec outras" }, `Valor de mercado, P/L e P/VP: ${semMultiplo.toLowerCase().replace("bdr", "BDR")}.${outras ? ` Outros códigos da mesma empresa: ${outras}.` : ""}`)];
+  return [el("div", { class: "blocos" },
     bloco("Valor de mercado", "valor-mercado", c.valorMercado == null ? "–" : abreviado(c.valorMercado), c.valorMercado == null ? semMultiplo : "Quanto a bolsa avalia que a empresa toda vale"),
     bloco("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : c.valorMercado != null && v.lucro12.at(-1) <= 0 ? "Não existe: houve prejuízo em 12 meses" : semMultiplo),
-    bloco("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : c.valorMercado != null ? "Não existe: o patrimônio está negativo" : semMultiplo))];
+    bloco("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : c.valorMercado != null ? "Não existe: o patrimônio está negativo" : semMultiplo)),
+    outras ? el("p", { class: "sec outras" }, `Outros códigos da mesma empresa: ${outras}`) : null];
+}
+
+/** Um gráfico por pergunta, com a conclusão no título. Sempre os últimos 5 trimestres. */
+function graficosLeigos(d) {
+  const v = d.valores, r = d.razoes, i = d.datas.length - 1;
+  const lucro = { pergunta: "O lucro está crescendo?", cabeca: concluir("O lucro", v.lucro, d.datas), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
+  const roe = { pergunta: "O dinheiro dos sócios está rendendo?", cabeca: concluir("O retorno", r.roe, d.datas, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
+  const receita = { pergunta: "Está vendendo mais?", cabeca: concluir("A receita", v.receita, d.datas), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
+  const patrimonio = { pergunta: "O patrimônio está aumentando?", cabeca: concluir("O patrimônio", v.plControl, d.datas), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
+  const dl = v.dividaLiquida?.[i];
+  const itens = {
+    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: concluir("A reserva para perdas", v.perdasCredito, d.datas), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, patrimonio],
+    seguradora: [receita, lucro, roe, patrimonio],
+    geral: [receita, lucro,
+      { pergunta: "Quanto das vendas vira lucro?", cabeca: concluir("A margem líquida", r.margemLiquida, d.datas, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
+      { pergunta: "A dívida cabe no caixa?", cabeca: dl == null ? "Dívida e caixa" : dl <= 0 ? `O caixa cobre a dívida e sobram ${abreviado(-dl)}` : `A dívida supera o caixa em ${abreviado(dl)}`, titulo: "Dívida e caixa", termo: "divida-bruta", f: abreviado, series: [["Dívida bruta", v.divida], ["Caixa e aplicações", v.caixa]] },
+      { pergunta: "Entrou dinheiro de verdade?", cabeca: concluir("O caixa da operação", v.fco, d.datas), titulo: "Caixa da operação", termo: "caixa-operacional", f: abreviado, series: [["Caixa da operação", v.fco]] },
+      roe],
+  }[d.tipo];
+  const rotulos = d.datas.slice(-5).map((x) => periodo(x));
+  return itens.filter((g) => g.series.some(([, s]) => s?.[i] != null)).map((g) => grafico({ tipo: "barra", largura: 340, ...g, rotulos,
+    sub: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-5), cor: `var(--s${k + 1})` })) }));
+}
+
+function graficoPreco(c) {
+  if (!c?.historico) return null;
+  return grafico({ pergunta: "O preço subiu ou caiu?", cabeca: concluirPreco(c.historico), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
+    sub: "Fechamento de cada mês em 5 anos, ajustado por desdobramentos e bonificações. Não inclui dividendos.",
+    rotulos: c.historico.map((p) => mesAno(p.data)), series: [{ nome: c.principal, valores: c.historico.map((p) => p.preco), cor: "var(--s1)" }] });
 }
 
 function graficos(d, n, anual) {
@@ -316,53 +312,113 @@ function grupoBotoes(rotulo, opcoes, atual, aoEscolher) {
   }));
 }
 
+/** Seção que abre com uma pergunta e responde na primeira frase. `ponte` leva à seção seguinte. */
+function secao(id, pergunta, resposta, conteudo, ponte) {
+  return el("section", { class: "secao", id }, el("h2", { tabindex: "-1" }, pergunta), resposta ? el("p", { class: "resposta" }, resposta) : null,
+    ...conteudo.filter(Boolean), ponte ? el("p", { class: "ponte" }, ponte) : null);
+}
+
+/** Botões, e não âncoras: o # do endereço já escolhe a tela. */
+function indicePagina(itens) {
+  return el("nav", { class: "indice", "aria-label": "Nesta página" }, ...itens.map(([id, nome]) => {
+    const b = el("button", { class: "botao", type: "button" }, nome);
+    b.addEventListener("click", () => {
+      const s = document.getElementById(id);
+      s.scrollIntoView();
+      s.querySelector("h2").focus({ preventScroll: true });
+    });
+    return b;
+  }));
+}
+
+/** Balanço, demonstrações e séries longas. Só esta parte muda entre trimestral e anual. */
+function aprofundamento(e) {
+  const area = el("div");
+  const pintar = () => {
+    const anual = estado.visao === "anual" && !!e.anual;
+    const d = { ...(anual ? e.anual : e.trimestral), tipo: e.tipo };
+    const i = d.datas.length - 1, j = posicaoAntes(d.datas, 12);
+    const visoes = [["trimestral", "Trimestral"], ...(e.anual ? [["anual", "Anual"]] : [])];
+    const areaTabela = el("div");
+    const pintarTabela = () => areaTabela.replaceChildren(
+      el("div", { class: "filtros" }, grupoBotoes("Demonstração", [["dre", "Resultado"], ["ativo", "Ativo"], ["passivo", "Passivo"]], estado.tabela, (t) => { estado.tabela = t; pintarTabela(); })),
+      tabela(d, anual));
+    pintarTabela();
+    area.replaceChildren(
+      el("div", { class: "filtros" }, grupoBotoes("Período", visoes, anual ? "anual" : "trimestral", (x) => { estado.visao = x; pintar(); })),
+      el("h3", {}, `O balanço em ${d.datas[i].split("-").reverse().join("/")}`),
+      el("div", { class: "cartas" }, composicao(d, i, "ativo", "O que a empresa tem", "Ativo: bens, dinheiro e valores a receber"),
+        composicao(d, i, "passivo", "De onde veio o dinheiro", "Passivo: dívidas, obrigações e capital dos sócios")),
+      el("h3", {}, `Outros números, ${periodo(d.datas[i], anual)}`),
+      el("div", { class: "blocos" }, ...blocos(outrosNumeros(d), i, j, anual ? "ano anterior" : j < 0 ? "" : periodo(d.datas[j]))),
+      el("h3", {}, anual ? "Os últimos 5 anos" : "Os últimos 12 trimestres"),
+      el("div", { class: "cartas" }, ...graficos(d, anual ? 5 : 12, anual)),
+      el("h3", {}, "Demonstrações completas"), areaTabela);
+  };
+  pintar();
+  return area;
+}
+
+const NOTAS = [
+  "As empresas não publicam o 4º trimestre separado. Ele é o resultado do ano menos os nove primeiros meses, então pode incluir ajustes de meses anteriores.",
+  "3T26 é o trimestre encerrado em setembro de 2026, mesmo para empresas cujo ano fiscal não começa em janeiro.",
+  "Variação menor que 2% aparece como estável.",
+  "EBITDA é o resultado antes de juros e impostos, mais a depreciação e amortização informadas na Demonstração do Valor Adicionado ou, na falta dela, no fluxo de caixa. A empresa pode divulgar um EBITDA ajustado diferente.",
+  "Dívida soma empréstimos, financiamentos e debêntures. Arrendamentos só entram quando a empresa os informa nessas contas.",
+  "O preço antigo é dividido pela proporção de cada desdobramento ou bonificação posterior, para ser comparável ao de hoje. Dividendos não são descontados. O gráfico só aparece para empresas com esses eventos conferidos.",
+  "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte.",
+  "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
+  "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
+];
+
 function paginaEmpresa(e) {
   document.title = `${chave(e)} – Balancinho`;
-  const anual = estado.visao === "anual" && !!e.anual;
-  const d = { ...(anual ? e.anual : e.trimestral), tipo: e.tipo };
-  const i = d.datas.length - 1;
-  const j = d.datas.indexOf(`${+d.datas[i].slice(0, 4) - 1}${d.datas[i].slice(4)}`.replace("02-29", "02-28"));
-  const pintar = () => { const y = scrollY; paginaEmpresa(e); scrollTo(0, y); };
-
-  const fav = el("button", { class: "botao", "aria-pressed": String(favoritas.has(e.id)) }, favoritas.has(e.id) ? "★ Favorita" : "☆ Favoritar");
-  fav.addEventListener("click", () => { alternarFavorita(e.id); pintar(); });
-  const visoes = [["trimestral", "Trimestral"], ...(e.anual ? [["anual", "Anual"]] : [])];
+  const d = { ...e.trimestral, tipo: e.tipo };
+  const i = d.datas.length - 1, j = posicaoAntes(d.datas, 12);
+  const quem = { banco: "o banco", seguradora: "a seguradora", geral: "a empresa" }[e.tipo];
   const data = (x) => x.split("-").reverse().join("/");
-  const frases = resumir(d, i, j, anual);
 
-  const areaTabela = el("div");
-  const pintarTabela = () => areaTabela.replaceChildren(
-    el("div", { class: "filtros" }, grupoBotoes("Demonstração", [["dre", "Resultado"], ["ativo", "Ativo"], ["passivo", "Passivo"]], estado.tabela, (t) => { estado.tabela = t; pintarTabela(); })),
-    tabela(d, anual));
-  pintarTabela();
+  const fav = el("button", { class: "botao" });
+  const pintarFav = () => { const f = favoritas.has(e.id); fav.setAttribute("aria-pressed", String(f)); fav.textContent = f ? "★ Favorita" : "☆ Favoritar"; };
+  fav.addEventListener("click", () => { alternarFavorita(e.id); pintarFav(); });
+  pintarFav();
 
-  tela.replaceChildren(...[
+  const [abertura, ...frases] = resumir(d);
+  const secoes = [
+    ["resumo", "Resumo", secao("resumo", `Como foi o último trimestre d${quem}?`, abertura,
+      [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
+    ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
+      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], "Um trimestre sozinho diz pouco. Veja o caminho até aqui.")],
+    ["trimestres", "Trimestres", secao("trimestres", "Como foram os últimos 5 trimestres?", respostaTrimestres(d),
+      [el("div", { class: "cartas" }, ...graficosLeigos(d))], e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
+    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação?", respostaPreco(e.cotacao),
+      [graficoPreco(e.cotacao), ...precos(e)])],
+    ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
+      el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
+      el("details", { class: "dobra" }, el("summary", {}, "Como os números são calculados"), el("ul", { class: "notas" }, ...NOTAS.map((n) => el("li", {}, n)))),
+      /^https:\/\/www\.rad\.cvm\.gov\.br\//.test(e.documento ?? "") ? el("a", { class: "botao", href: e.documento, target: "_blank", rel: "noopener" }, "Baixar o balanço da CVM") : null])],
+  ].filter(Boolean);
+
+  tela.replaceChildren(el("article", { class: "leitura" },
     el("div", { class: "cabeca" },
       el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
         el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${data(e.entregue)}` : ""}`)),
-      el("div", { class: "acoes" }, grupoBotoes("Período", visoes, anual ? "anual" : "trimestral", (x) => { estado.visao = x; pintar(); }), fav,
-        /^https:\/\/www\.rad\.cvm\.gov\.br\//.test(e.documento ?? "") ? el("a", { class: "botao", href: e.documento, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Baixar da CVM") : null)),
-    frases.length ? el("section", { class: "resumo" }, el("h3", {}, `${periodo(d.datas[i], anual)} em resumo`),
-      el("ul", {}, ...frases.map(([tom, t]) => el("li", {}, el("span", { class: tom > 0 ? "bom" : tom < 0 ? "ruim" : "sec", "aria-hidden": "true" }, tom > 0 ? "▲" : tom < 0 ? "▼" : "•"), el("span", {}, t))))) : null,
-    ...precos(e),
-    el("h2", {}, `Principais números, ${periodo(d.datas[i], anual)}`),
-    el("div", { class: "blocos" }, ...blocos(d, i, j, anual)),
-    el("h2", {}, "Evolução"),
-    el("div", { class: "cartas" }, ...graficos(d, anual ? 5 : 12, anual)),
-    el("h2", {}, `O balanço em ${data(d.datas[i])}`),
-    el("div", { class: "cartas" }, composicao(d, i, "ativo", "O que a empresa tem", "Ativo: bens, dinheiro e valores a receber"),
-      composicao(d, i, "passivo", "De onde veio o dinheiro", "Passivo: dívidas, obrigações e capital dos sócios")),
-    el("h2", {}, "Demonstrações completas"), areaTabela,
-    el("details", { class: "notas" }, el("summary", {}, "Como os números são calculados"), el("ul", {},
-      el("li", {}, "As empresas não publicam o 4º trimestre separado. Ele é o resultado do ano menos os nove primeiros meses, então pode incluir ajustes de meses anteriores."),
-      el("li", {}, "3T26 é o trimestre encerrado em setembro de 2026, mesmo para empresas cujo ano fiscal não começa em janeiro."),
-      el("li", {}, "EBITDA é o resultado antes de juros e impostos, mais a depreciação e amortização informadas na Demonstração do Valor Adicionado ou, na falta dela, no fluxo de caixa. A empresa pode divulgar um EBITDA ajustado diferente."),
-      el("li", {}, "Dívida soma empréstimos, financiamentos e debêntures. Arrendamentos só entram quando a empresa os informa nessas contas."),
-      el("li", {}, "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte."),
-      el("li", {}, "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles."),
-      el("li", {}, "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica."))),
-  ].filter(Boolean));
+      fav),
+    indicePagina(secoes), ...secoes.map(([, , s]) => s)));
+  progredir();
 }
+
+// ---------- Progresso de leitura ----------
+const progresso = $("#progresso");
+function progredir() {
+  const artigo = tela.querySelector(".leitura");
+  progresso.hidden = !artigo;
+  if (!artigo) return;
+  const total = document.documentElement.scrollHeight - innerHeight;
+  progresso.firstElementChild.style.transform = `scaleX(${total > 0 ? Math.min(1, scrollY / total) : 1})`;
+}
+addEventListener("scroll", progredir, { passive: true });
+addEventListener("resize", progredir);
 
 // ---------- Rotas ----------
 let pedido = 0;
@@ -383,6 +439,7 @@ async function rotear(ev) {
   } catch {
     if (meu === pedido) tela.replaceChildren(el("p", { class: "aviso" }, "Não foi possível carregar os dados. Recarregue a página para tentar de novo."));
   }
+  progredir();
   if (ev) { scrollTo(0, 0); tela.focus({ preventScroll: true }); }
 }
 addEventListener("hashchange", rotear);

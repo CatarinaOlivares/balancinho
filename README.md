@@ -29,6 +29,10 @@ Em *Settings → Pages* do repositório, escolha **GitHub Actions** em *Source*.
 
 O GitHub pausa agendamentos em repositórios públicos após 60 dias sem commits. Se isso acontecer, reative na aba *Actions*.
 
+## Desdobramentos e bonificações
+
+A B3 publica o preço do dia, sem ajuste. Para o histórico de uma empresa aparecer, registre os eventos dos últimos 5 anos em `scripts/desdobramentos.json`: `ex` é o primeiro dia de negociação após o evento e `fator`, quantas ações cada ação antiga virou (1,1 em uma bonificação de 10%).
+
 ## Código de negociação errado ou ausente
 
 Algumas empresas preenchem o código errado no cadastro da CVM. A correção fica em `scripts/tickers-corrigidos.json`, pelo código CVM da empresa.

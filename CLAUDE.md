@@ -22,8 +22,11 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/atualizar.mjs`: lê os cadastros (FCA) e as demonstrações (ITR e DFP) da CVM, calcula os indicadores e grava `site/dados/indice.json` e `site/dados/empresas/<código CVM>.json`.
 - `scripts/calculo.mjs`: regras de cálculo puras, testáveis sem baixar nada.
 - `scripts/cotacoes.mjs`: preços da B3, valor de mercado, P/L e P/VP.
+- `scripts/historico.mjs`: preço de fim de mês em 5 anos, ajustado por desdobramentos e bonificações.
+- `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
+- `site/leitura.js`: frases e conclusões em português a partir dos números; funções puras, testáveis no Node.
 - `site/app.js`: telas, busca e favoritas (no `localStorage`). `grafico.js`: gráficos. `formato.js`: números, datas e criação de elementos. `termos.js`: glossário.
 
 ## Decisões que devem ser mantidas
@@ -38,5 +41,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Bancos e seguradoras não têm EBITDA, dívida líquida nem liquidez.
 - Algumas empresas informam a quantidade de ações em milhares, outras em unidades. `escalaAcoes` decide; na dúvida, não há valor de mercado.
 - BDR mostra só o preço, porque a CVM não informa a proporção em relação às ações.
+- O preço antigo é ajustado só por desdobramentos e bonificações, nunca por proventos. Se a B3 marcar um evento (EB ou EG) que não está em `desdobramentos.json`, o histórico some e o log avisa.
+- Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

@@ -76,3 +76,16 @@ test("valor de mercado e múltiplos são plausíveis", (t) => {
     assert.ok(e.valorMercado > 5e7 && e.precoVp > 0.2 && e.precoVp < 30, `${tk}: ${e.valorMercado} ${e.precoVp}`);
   }
 });
+
+test("histórico do BB sai ajustado pelo desdobramento de 2024", (t) => {
+  const h = porTicker("BBAS3").cotacao?.historico;
+  if (!h) return t.skip("histórico de preços indisponível nesta execução");
+  assert.equal(h.find((p) => p.data === "2023-12-28").preco, 27.7);
+  assert.ok(h.filter((p) => p.data < "2026-12-24").every((p) => p.preco < 30));
+});
+
+test("perdas com crédito do Itaú não têm buraco no 4T25", () => {
+  const { datas, valores } = porTicker("ITUB4").trimestral;
+  assert.equal(valores.perdasCredito[datas.indexOf("2025-12-31")], 7707000);
+  assert.equal(valores.perdasCredito[datas.indexOf("2026-09-30")], 8434000);
+});

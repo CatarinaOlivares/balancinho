@@ -4,7 +4,7 @@ import { lerZip } from "./zip.mjs";
 const BASE = "https://bvmf.bmfbovespa.com.br/InstDados/SerHist/COTAHIST_D";
 const DIAS = 14; // olha para trás para achar ações que não negociam todo dia
 
-async function baixarDia(d) {
+export async function baixarDia(d) {
   const nome = [d.getUTCDate(), d.getUTCMonth() + 1].map((n) => String(n).padStart(2, "0")).join("") + d.getUTCFullYear();
   for (let tentativa = 1; ; tentativa++) {
     try {
@@ -19,7 +19,10 @@ async function baixarDia(d) {
   }
 }
 
-/** Devolve Map código -> { preco, data, volume }: último preço e volume somado do período. */
+/**
+ * Devolve Map código -> { preco, data, volume }: último preço e volume somado do período.
+ * `evento` só existe se a B3 marcou desdobramento, bonificação (EB) ou grupamento (EG): é o primeiro dia da marca.
+ */
 export function lerPregao(texto, mapa = new Map()) {
   for (const l of texto.split("\n")) {
     if (l.slice(0, 2) !== "01" || l.slice(24, 27) !== "010") continue; // só mercado à vista
@@ -30,6 +33,7 @@ export function lerPregao(texto, mapa = new Map()) {
     const c = mapa.get(codigo) ?? { data: "", volume: 0 };
     if (data > c.data) Object.assign(c, { preco, data });
     c.volume += volume;
+    if (/\sE[A-Z]?[BG]/.test(l.slice(39, 49)) && !(c.evento <= data)) c.evento = data;
     mapa.set(codigo, c);
   }
   return mapa;
