@@ -1,0 +1,7 @@
+{
+  "bancos-grandes": {
+    "titulo": "Comparação entre bancos",
+    "membros": "bancos",
+    "empresas": [["19348", "Itaú"], ["1023", "Banco do Brasil"], ["906", "Bradesco"], ["20532", "Santander"]]
+  }
+}

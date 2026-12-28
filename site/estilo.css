@@ -2,14 +2,14 @@
   color-scheme: light;
   --plano: #f9f9f9; --sup: #ffffff; --tinta: #191919; --tinta2: #666666;
   --grade: #e7e7e7; --eixo: #c2c2c2; --borda: rgba(11,11,11,.10); --lavado: rgba(11,11,11,.04);
-  --s1: #257de0; --s2: #f47230; --bom: #006c10; --ruim: #b42a2b; --link: #1b64be;
+  --s1: #257de0; --s2: #f47230; --outros: #949494; --bom: #006c10; --ruim: #b42a2b; --link: #1b64be;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --plano: #0b0b0b; --sup: #191919; --tinta: #efefef; --tinta2: #9c9c9c;
     --grade: #303030; --eixo: #474747; --borda: rgba(255,255,255,.10); --lavado: rgba(255,255,255,.05);
-    --s1: #338ced; --s2: #e76624; --bom: #53c556; --ruim: #f08080; --link: #6aabf1;
+    --s1: #338ced; --s2: #e76624; --outros: #6e6e6e; --bom: #53c556; --ruim: #f08080; --link: #6aabf1;
   }
 }
 * { box-sizing: border-box; }
@@ -188,6 +188,18 @@ a.botao { display: inline-block; text-decoration: none; }
 .valores { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
 .valores .valor { font-size: 1.9rem; }
 .volume { fill: var(--eixo); }
+
+/* Comparação: duas medidas lado a lado; no celular, uma sob a outra */
+.dupla { margin-top: 12px; }
+.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 20px 32px; margin: 12px 0 16px; }
+.medida h4 { margin: 0; font-size: .95rem; font-weight: 600; }
+.pares { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: .9rem; }
+.pares li { display: grid; grid-template-columns: 6.8rem 1fr 3.4rem; align-items: center; gap: 8px; }
+.pares .trilho { height: 14px; margin: 0; }
+.pares .trilho i { background: var(--outros); }
+.pares .quanto { text-align: right; font-variant-numeric: tabular-nums; }
+.pares li[aria-current] { font-weight: 650; }
+.pares li[aria-current] .trilho i { background: var(--s1); }
 
 /* Períodos: uma peça só, fácil de tocar */
 .periodos { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; background: var(--lavado); border-radius: 10px; }

@@ -128,3 +128,23 @@ test("dividend yield e volume dos quatro bancos", () => {
     assert.ok(c.dividendos.rendimento >= 0 && c.dividendos.rendimento < 0.4, t);
   }
 });
+
+test("comparação dos quatro bancos repete os números da página de cada um", (t) => {
+  const bancos = ["ITUB4", "BBAS3", "BBDC4", "SANB11"].map(porTicker);
+  for (const e of bancos) {
+    const { pares } = e;
+    const i = pares.empresas.findIndex((x) => x.id === e.id);
+    assert.equal(pares.empresas.length, 4);
+    const k = e.trimestral.datas.indexOf(pares.medidas.roe.data);
+    for (const m of ["roe", "basileia", "inadimplencia"]) {
+      if (!pares.medidas[m]) { t.diagnostic(`${m} indisponível nesta execução`); continue; }
+      assert.equal(pares.medidas[m].valores[i], e.trimestral.razoes[m][e.trimestral.datas.indexOf(pares.medidas[m].data)], `${e.nome} ${m}`);
+    }
+    assert.ok(k >= 0);
+    if (!e.cotacao) continue; // a B3 pode ter falhado
+    assert.equal(pares.empresas[i].ticker, e.cotacao.principal);
+    assert.equal(pares.medidas.precoLucro.valores[i], e.cotacao.precoLucro);
+    assert.equal(pares.medidas.precoVp.valores[i], e.cotacao.precoVp);
+  }
+  assert.ok(todas.filter((e) => e.pares).length === 4);
+});

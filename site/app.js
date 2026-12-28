@@ -1,7 +1,7 @@
 import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirPreco, concluirProventos, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
+import { concluir, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -440,6 +440,8 @@ const NOTAS = [
   "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte.",
   "Dividend yield: dividendos e JCP por ação informados pela B3, com direito adquirido nos últimos 12 meses, antes de impostos, divididos pelo último preço. Valores anteriores a desdobramentos, bonificações e grupamentos são ajustados.",
   "Inadimplência dos bancos: dado do Banco Central. Soma os contratos com parcela atrasada há mais de 90 dias e divide pela carteira total, inclusive no exterior. Por isso difere do que cada banco divulga.",
+  "A inadimplência subiu também por uma mudança de regra: desde 2025, os bancos podem manter dívidas atrasadas na conta por mais tempo. O Banco Central estima que, sem isso, a taxa de todo o sistema seria 0,78 ponto percentual menor em junho de 2026.",
+  "Na comparação entre bancos, ROE, inadimplência e Basileia são sempre do mesmo trimestre para todos. P/L, P/VP e dividend yield usam o último preço.",
   "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
 ];
@@ -496,6 +498,31 @@ function secaoOpinioes(ficha, balanco) {
   ]);
 }
 
+/** Uma medida em barras, com a empresa da página em destaque. A ordem das empresas nunca muda, para não virar ranking. */
+function barrasPares(pares, id, [medida, nome, , f, verbete]) {
+  const { valores, data } = pares.medidas[medida];
+  const maior = Math.max(...valores.filter((v) => v != null), 0);
+  return el("div", { class: "medida" }, el("h4", {}, comTermo(nome, termo(verbete))), el("p", { class: "sec" }, data ? periodo(data) : `Preço de ${dia(pares.precoEm)}`),
+    el("ul", { class: "pares" }, ...pares.empresas.map((e, i) => el("li", e.id === id ? { "aria-current": "true" } : {}, el("span", {}, e.nome),
+      el("span", { class: "trilho" }, valores[i] > 0 ? el("i", { style: `width:${(valores[i] / maior) * 100}%` }) : null),
+      el("span", { class: "quanto" }, valores[i] == null ? "–" : f(valores[i]))))));
+}
+
+/** Só para empresas de um grupo de pares.json. Vem depois da leitura da própria empresa. */
+function secaoPares(e) {
+  const { pares } = e;
+  if (!pares) return null;
+  const duplas = DUPLAS_PARES.map((d) => ({ ...d, medidas: d.medidas.filter(([m]) => pares.medidas[m]) })).filter((d) => d.medidas.length);
+  if (!duplas.length) return null;
+  const outras = pares.empresas.filter((x) => x.id !== e.id).flatMap((x, i) => [i ? " · " : "", el("a", { href: `#/${x.ticker}` }, x.nome)]);
+  const misturados = pares.medidas.precoLucro && new Set(pares.empresas.map((x) => x.balanco)).size > 1;
+  return secao("pares", pares.titulo, respostaPares(pares, e.id), [
+    el("p", { class: "sec" }, "A ordem é sempre a mesma e não é um ranking.", misturados ? " P/L e P/VP usam o último balanço de cada um, e no momento eles são de trimestres diferentes." : null),
+    ...duplas.map((d) => el("div", { class: "carta dupla" }, el("h3", {}, d.titulo), el("div", { class: "medidas" }, ...d.medidas.map((m) => barrasPares(pares, e.id, m))), el("p", { class: "sec" }, d.como))),
+    el("p", { class: "outras" }, "A comparação mostra a diferença, não o motivo dela. Veja a página de cada um: ", ...outras, "."),
+  ]);
+}
+
 /** Até quatro números de partida, logo abaixo do nome. */
 function painel(e, d, i) {
   const c = e.cotacao;
@@ -520,6 +547,7 @@ function paginaEmpresa(e, ficha) {
 
   const [abertura, ...frases] = resumir(d);
   const caminho = "A seguir, a evolução dos resultados.";
+  const comparacao = secaoPares(e);
   const curadas = ficha && secaoNoticias(ficha, e.fatos);
   const secoes = [
     ["resumo", "Resumo", secao("resumo", "Último trimestre", abertura,
@@ -529,7 +557,8 @@ function paginaEmpresa(e, ficha) {
       [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
     e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
       [...precos(e), ...graficoPreco(e.cotacao), graficoProventos(e)], caminho)],
-    ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e))],
+    ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
+    ["pares", "Comparação", comparacao],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
     ["fundo", "Balanço", secao("fundo", "Balanço completo", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),

@@ -1,5 +1,5 @@
 // Frases em português claro a partir dos números. Funções puras: descrevem, nunca opinam sobre a ação.
-import { abreviado, pct, periodo, reais, vezes } from "./formato.js";
+import { abreviado, multiplo, pct, pct2, periodo, reais, vezes } from "./formato.js";
 
 const ESTAVEL = 0.02; // variação menor que 2% é tratada como estabilidade
 const ESTAVEL_PP = 0.005; // em porcentagens, meio ponto percentual
@@ -108,6 +108,41 @@ export function respostaNumeros(d) {
   if (l == null) return null;
   if (r == null) return `Em 12 meses, teve ${ganhou(l)}.`;
   return `Em 12 meses, teve ${ganhou(l)}: ${reais(Math.abs(r * 100))} ${r < 0 ? "perdidos" : "ganhos"} para cada R$ 100 dos sócios.`;
+}
+
+/** Comparação entre pares, em duplas que se leem juntas: título, medidas [id, nome, artigo, formato, verbete] e como ler. */
+export const DUPLAS_PARES = [
+  { titulo: "Retorno e preço", medidas: [["roe", "ROE (12 meses)", "o", pct, "roe"], ["precoVp", "P/VP", "o", multiplo, "pvp"]],
+    como: "O P/VP costuma acompanhar o ROE: quem gera mais lucro com o patrimônio tende a valer mais em relação a ele. Risco e crescimento esperado também pesam." },
+  { titulo: "Lucro e dividendos", medidas: [["precoLucro", "P/L", "o", multiplo, "pl"], ["dividendYield", "Dividend yield (12 meses)", "o", pct2, "dividend-yield"]],
+    como: "O P/L depende de quanto cada banco separou para perdas com crédito: separar mais reduz o lucro e aumenta o P/L. O dividend yield pode incluir pagamentos que não se repetem." },
+  { titulo: "Atrasos e capital", medidas: [["inadimplencia", "Inadimplência", "a", pct, "inadimplencia"], ["basileia", "Índice de Basileia", "o", pct, "basileia"]],
+    como: "O Banco Central faz a mesma conta para todos. O nível de atraso também depende de para quem cada banco empresta. Basileia maior é mais folga para absorver perdas." },
+];
+
+/** "o maior", "o 2º maior" ou "o menor" do conjunto, pelo valor que aparece na tela; null se faltar o dado. */
+export function posicaoEntrePares(valores, i, artigo, f) {
+  if (valores[i] == null) return null;
+  const outros = valores.filter((v, k) => v != null && k !== i);
+  const diferentes = outros.filter((v) => f(v) !== f(valores[i]));
+  const acima = diferentes.filter((v) => v > valores[i]).length;
+  if (!diferentes.length) return "igual aos demais";
+  const empate = diferentes.length < outros.length ? ", com empate" : "";
+  if (acima === 0) return `${artigo} maior${empate}`;
+  if (acima === diferentes.length) return `${artigo} menor${empate}`;
+  return `${artigo} ${acima + 1}${artigo === "a" ? "ª" : "º"} maior${empate}`;
+}
+
+/** Primeira frase da comparação: onde a empresa está em ROE e P/VP. Descreve a posição, sem dizer qual é melhor. */
+export function respostaPares(pares, id) {
+  const i = pares.empresas.findIndex((e) => e.id === id);
+  const partes = DUPLAS_PARES[0].medidas.map(([m, , artigo, f]) => {
+    const valores = pares.medidas[m]?.valores;
+    const posicao = valores && posicaoEntrePares(valores, i, artigo, f);
+    const comDado = valores?.filter((v) => v != null).length;
+    return posicao && `${m === "roe" ? "ROE" : "P/VP"} de ${f(valores[i])}, ${posicao}${comDado < valores.length ? ` dos ${comDado} com dado` : ""}`;
+  }).filter(Boolean);
+  return partes.length ? `Entre ${pares.empresas.length} ${pares.membros}, ${pares.empresas[i].nome} tem ${partes.join(", e ")}.` : null;
 }
 
 /** Períodos à escolha nos resultados: [id, nome, base, quantos pontos]. De 5 anos em diante, um ponto por ano. */

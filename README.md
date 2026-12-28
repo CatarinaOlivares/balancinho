@@ -33,6 +33,10 @@ O GitHub pausa agendamentos em repositórios públicos após 60 dias sem commits
 
 Vem do IF.data, do Banco Central. Para incluir um banco, registre em `scripts/conglomerados.json` o código CVM e o código do conglomerado prudencial (`CodConglomeradoPrudencial`, na consulta `IfDataCadastro`).
 
+## Comparação entre empresas
+
+Os grupos ficam em `scripts/pares.json`: título da seção, nome dos membros e a lista de empresas, com código CVM e nome curto, na ordem em que aparecem na página.
+
 ## Desdobramentos e bonificações
 
 A B3 publica o preço do dia, sem ajuste. Para o histórico de uma empresa aparecer, registre os eventos dos últimos 10 anos em `scripts/desdobramentos.json`: `ex` é o primeiro dia de negociação após o evento e `fator`, quantas ações cada ação antiga virou (1,1 em uma bonificação de 10%). Para explicar uma queda que não é desdobramento, como uma cisão, use `fator` 1 e escreva a `nota`.

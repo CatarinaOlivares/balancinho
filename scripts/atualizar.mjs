@@ -11,6 +11,7 @@ import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
 import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
 import { volumesDe } from "./volumes.mjs";
+import { compararPares } from "./pares.mjs";
 import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -335,6 +336,10 @@ try {
 rmSync(SAIDA, { recursive: true, force: true });
 mkdirSync(join(SAIDA, "empresas"), { recursive: true });
 const indice = [];
+const grupos = Object.values(JSON.parse(readFileSync(join(RAIZ, "scripts", "pares.json"), "utf8")));
+const comPares = new Set(grupos.flatMap((g) => g.empresas.map(([cvm]) => cvm)));
+const geradas = new Map(); // só as empresas de algum grupo: a comparação precisa de todas prontas
+const gravar = (cvm, dados) => writeFileSync(join(SAIDA, "empresas", `${cvm}.json`), JSON.stringify(dados));
 const limite = fimDoMes(new Date().toISOString().slice(0, 10), -13);
 for (const [cnpj, e] of empresas) {
   const b = base.get(cnpj);
@@ -367,8 +372,9 @@ for (const [cnpj, e] of empresas) {
   }
   const tickers = [...new Set([...e.tickers, ...(cotacao?.precos.map((p) => p.t) ?? [])])].sort();
   const cad = { id: e.cvm, nome: e.nome, cnpj, setor: e.setor, tickers, tipo: tri.tipo };
-  writeFileSync(join(SAIDA, "empresas", `${e.cvm}.json`),
-    JSON.stringify({ ...cad, consolidado: !!usaCon, documento: doc?.link ?? null, entregue: doc?.recebido ?? null, fatos: fatos.get(cnpj) ?? [], cotacao, trimestral: tri, anual }));
+  const dados = { ...cad, consolidado: !!usaCon, documento: doc?.link ?? null, entregue: doc?.recebido ?? null, fatos: fatos.get(cnpj) ?? [], cotacao, trimestral: tri, anual };
+  gravar(e.cvm, dados);
+  if (comPares.has(e.cvm)) geradas.set(e.cvm, dados);
   const u = (g, k) => tri[g][k]?.[ult] ?? null;
   const anoAntes = tri.datas.indexOf(fimDoMes(tri.datas[ult], -12));
   const antes = (k) => (anoAntes < 0 ? null : tri.valores[k]?.[anoAntes] ?? null);
@@ -378,6 +384,11 @@ for (const [cnpj, e] of empresas) {
     receita12: u("valores", "receita12"), lucro12: u("valores", "lucro12"), crescReceita: cresc("receita"),
     margemLiquida: razao(dividir(u("valores", "lucro12"), u("valores", "receita12"))),
     roe: u("razoes", "roe"), dividaEbitda: u("razoes", "dividaEbitda") });
+}
+for (const g of grupos) {
+  const pares = compararPares(g, geradas);
+  if (pares?.empresas.length !== g.empresas.length) console.warn(`::warning::${g.titulo}: só ${pares?.empresas.length ?? 0} de ${g.empresas.length} empresas`);
+  for (const { id } of pares?.empresas ?? []) gravar(id, { ...geradas.get(id), pares });
 }
 if (indice.length < 200) throw new Error(`Só ${indice.length} empresas geradas; algo mudou nos arquivos da CVM. Nada será publicado.`);
 indice.sort((a, b) => (b.receita12 ?? 0) - (a.receita12 ?? 0));

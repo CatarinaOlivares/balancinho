@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: design da etapa 1 aprovado, na branch `melhorias-leitura`.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3 publicadas; comparação entre bancos pronta para revisão, na branch `comparacao-bancos`.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -15,6 +15,20 @@ As páginas do CFA Institute foram lidas em 28/12/2026. São os resumos público
 | [Análise de instituições financeiras](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/analysis-of-financial-institutions) (nível II) | Bancos se analisam pelo CAMELS: capital, qualidade dos ativos, gestão, resultado, liquidez e sensibilidade ao mercado | Há capital (Basileia) e resultado (ROE); falta qualidade dos ativos (inadimplência) |
 | [Qualidade dos relatórios](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/evaluating-quality-financial-reports) (nível II) | Lucro distante do caixa da operação tende a durar menos | Fica para empresas não financeiras, depois dos bancos |
 | [Padrão V(B), comunicação com clientes](https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-b) | Separar fato de opinião e declarar as limitações | Confirma os selos de fonte; todo número novo traz seu limite na própria página |
+
+### Revisão da forma, em 28/12/2026
+
+Segunda rodada de leitura, sobre avaliação de bancos, bolsa e como leigos leem números. As três primeiras fontes foram lidas nos trechos citados; as duas últimas, na página inteira.
+
+| Fonte | O que diz | O que mudou na página |
+|---|---|---|
+| [Damodaran, *Investment Valuation*, cap. 21](https://pages.stern.nyu.edu/~adamodar/pdfiles/val3ed/c21.pdf), p. 600 a 606 | Para bancos servem P/L e P/VP, não múltiplos de EBITDA. O ROE é o que mais pesa no P/VP. Quem separa mais para perdas mostra lucro menor e P/L maior. É preciso considerar risco, crescimento e qualidade dos empréstimos | P/VP sempre ao lado do ROE; aviso sobre provisões junto do P/L; inadimplência e Basileia na mesma seção |
+| [Scholl, Craig e Chin, 2023](https://www.sec.gov/files/visual-aids-2022-02.pdf), economistas da SEC e coautor (três experimentos) | Ver a posição de um fundo na faixa de taxas levou a escolhas mais baratas do que ver só o número. Focar uma medida só pode prejudicar | Barras com os quatro bancos e o valor escrito; seis medidas juntas, em vez de uma por vez |
+| [Banco Central, Relatório de Estabilidade Financeira, out. 2026](https://www.bcb.gov.br/content/publications/financialstabilityreport/202610/fsrFullRep.pdf), box 2 | Desde 2025, dívidas atrasadas ficam mais tempo no balanço. Sem isso, a inadimplência do sistema seria 0,78 ponto percentual menor em junho de 2026 | Aviso em "Como os números são calculados" |
+| [Cornell, 2026](https://business.cornell.edu/news/2026/08/06/are-you-comparing-apples-and-oranges-when-making-investing-decisions/), pesquisa em andamento, sobre indicadores ESG | Medidas comparáveis são fáceis de ler, e as pessoas confundem essa facilidade com conhecimento. Conselho: entender cada empresa antes de comparar | A comparação vem depois da leitura da própria empresa e termina com links para as outras |
+| [Einar Rivero, no portal da B3, 2025](https://borainvestir.b3.com.br/colunistas/einar-rivero/einar-rivero-a-bolsa-brasileira-esta-barata-uma-leitura-do-p-vpa-em-15-anos-de-mercado/), coluna de opinião | P/VP abaixo de 1 pode ser desconto ou risco. O número pede contexto, como o próprio histórico | Verbete do P/VP manda ler junto com o ROE |
+
+**Limites:** o estudo da SEC testou taxas de fundos e o da Cornell, indicadores ESG. Aplicar os dois a bancos é uma inferência; quem confirma é o teste com leitores.
 
 ## Dados testados
 
@@ -49,14 +63,19 @@ O design vale para as 340 empresas. Depois da aprovação, em 28/12/2026, entrar
 
 ## Teste com leitores
 
-Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular, com 3 perguntas. A etapa 2 só começa se 2 das 3 pessoas acertarem cada pergunta e chegarem à seção de preço. Se não, corrigir primeiro o ponto em que pararam.
+3 pessoas, no próprio celular, com 3 perguntas. Em 28/12/2026, a dona do repositório decidiu começar a comparação antes do teste. Ele continua valendo antes da etapa 4: 2 das 3 pessoas devem acertar cada pergunta e chegar à seção de preço.
+
+Pergunta extra, para a seção nova: "Por que o P/VP do Itaú é maior que o do Banco do Brasil?". Serve qualquer resposta que cite o ROE ou o lucro sobre o patrimônio.
 
 ## Etapa 2: comparar
 
-1. **Pares.** `scripts/pares.json` define o grupo `bancos-grandes`. Uma seção nova, "Comparação entre bancos", mostra uma medida por vez, em barras, com o banco da página em destaque: ROE, P/L, P/VP, dividend yield e Basileia. A frase diz "o maior dos quatro", nunca "o melhor".
-2. **Inflação.** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
+1. **Pares (pronto para revisão).** `scripts/pares.json` define o grupo, e `scripts/pares.mjs` monta a comparação. A seção "Comparação entre bancos" traz três duplas: ROE e P/VP, P/L e dividend yield, inadimplência e Basileia. A frase diz "o maior", nunca "o melhor". A ordem dos bancos é fixa, para não virar ranking.
+2. **Próprio passado (sugestão).** P/L e P/VP de cada fim de ano, para comparar o banco com ele mesmo. Falta guardar a quantidade de ações de cada ano.
+3. **Inflação (a fazer).** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
 
-**Pronto quando:** valores conferidos com a tabela acima, seção ausente em quem não tem pares, e fonte fora do ar não derruba a publicação.
+**Conferido:** os 24 valores são os da tabela acima; a seção não aparece em quem não tem pares; sem a B3 ou o Banco Central, as medidas deles somem e o resto continua.
+
+**Por que estes quatro:** são bancos de varejo com negócios parecidos. O BTG Pactual ficou de fora por ser principalmente banco de investimento.
 
 ## Etapa 3: inadimplência (pronta)
 
@@ -98,4 +117,5 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 ## Decisões pendentes
 
-1. Fazer o teste com leitores antes da etapa 2 (recomendado) ou depois.
+1. Revisar e publicar a comparação.
+2. Escolher o próximo item da etapa 2: próprio passado ou inflação.
