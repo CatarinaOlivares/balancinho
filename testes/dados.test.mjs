@@ -129,6 +129,25 @@ test("dividend yield e volume dos quatro bancos", () => {
   }
 });
 
+test("P/L e P/VP por ano dos quatro bancos conferem com preço, ações e balanço", () => {
+  for (const t of ["ITUB4", "BBAS3", "BBDC4", "SANB11"]) {
+    const { cotacao: c, anual } = porTicker(t);
+    if (!c?.historico) continue; // a B3 pode ter falhado
+    assert.equal(c.multiplos[0].balanco, "2020-12-31", t);
+    assert.equal(c.multiplos.at(-1).balanco, anual.datas.at(-1), t);
+    // Ações implícitas, na base de hoje: um salto seria desdobramento contado duas vezes ou esquecido.
+    // Só até 2025: em 2026, a ITUB3 passou a valer mais que a ITUB4, e isso também muda a conta.
+    const acoes = c.multiplos.filter((m) => m.balanco < "2026").map((m) => {
+      assert.match(m.pregao, /-12-(2[7-9]|3[01])$/, t);
+      const i = anual.datas.indexOf(m.balanco);
+      const valor = m.precoVp * anual.valores.plControl[i];
+      assert.ok(Math.abs(valor / anual.valores.lucro[i] / m.precoLucro - 1) < 0.03, `${t} ${m.balanco}`);
+      return valor / c.historico.find((p) => p.data === m.pregao).preco;
+    });
+    acoes.slice(1).forEach((n, i) => assert.ok(Math.abs(n / acoes[i] - 1) < 0.06, `${t}: ${acoes.map(Math.round)}`));
+  }
+});
+
 test("comparação dos quatro bancos repete os números da página de cada um", (t) => {
   const bancos = ["ITUB4", "BBAS3", "BBDC4", "SANB11"].map(porTicker);
   for (const e of bancos) {

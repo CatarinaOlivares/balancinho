@@ -32,5 +32,6 @@ test("calendário cobre 10 anos: meses, depois semanas, depois dias", () => {
   const c = calendario(new Date("2026-12-28T12:00:00Z")).map(([d]) => new Date(d).toISOString().slice(0, 10));
   assert.equal(c[0], "2016-11-30");
   assert.equal(c.at(-1), "2026-12-27");
+  assert.ok(c.includes("2025-12-31") && c.includes("2024-12-31"), "fim de ano para os múltiplos");
   assert.ok(c.length < 350, String(c.length));
 });

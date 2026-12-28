@@ -40,6 +40,8 @@ export function calendario(hoje, volumeAte = null) {
   const diario = Math.min(base - 95 * DIA, volumeAte ? Date.parse(volumeAte) + DIA : Infinity), semanal = Date.UTC(a - 2, m, 1);
   for (let k = 121; k >= 24; k--) lista.push([Date.UTC(a, m - k + 1, 0), 10]);
   for (let d = semanal; d < diario; d += DIA) if (new Date(d).getUTCDay() === 5) lista.push([d, 5]);
+  // Os múltiplos por ano usam o último pregão de dezembro, que a série semanal pode pular.
+  for (const ano of [a - 2, a - 1]) lista.push([Date.UTC(ano, 11, 31), 10]);
   for (let d = diario; d < base; d += DIA) lista.push([d, 1]);
   return lista;
 }

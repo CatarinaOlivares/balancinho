@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3 publicadas; comparação entre bancos pronta para revisão, na branch `comparacao-bancos`.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3 e a comparação entre bancos publicadas; comparação com o próprio passado pronta para revisão, na branch `historico-indicadores`.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -69,8 +69,8 @@ Pergunta extra, para a seção nova: "Por que o P/VP do Itaú é maior que o do 
 
 ## Etapa 2: comparar
 
-1. **Pares (pronto para revisão).** `scripts/pares.json` define o grupo, e `scripts/pares.mjs` monta a comparação. A seção "Comparação entre bancos" traz três duplas: ROE e P/VP, P/L e dividend yield, inadimplência e Basileia. A frase diz "o maior", nunca "o melhor". A ordem dos bancos é fixa, para não virar ranking.
-2. **Próprio passado (sugestão).** P/L e P/VP de cada fim de ano, para comparar o banco com ele mesmo. Falta guardar a quantidade de ações de cada ano.
+1. **Pares (publicado).** `scripts/pares.json` define o grupo, e `scripts/pares.mjs` monta a comparação. A seção "Comparação entre bancos" traz três duplas: ROE e P/VP, P/L e dividend yield, inadimplência e Basileia. A frase diz "o maior", nunca "o melhor". A ordem dos bancos é fixa, para não virar ranking.
+2. **Próprio passado (pronto para revisão).** `scripts/multiplos.mjs` calcula o P/L e o P/VP de cada fim de ano, com preço, ações e balanço da mesma data. Dois gráficos na seção "Preço e dividendos" põem o valor atual, em azul, ao lado dos anos anteriores, em cinza. A série começa em 2020, quando a CVM passa a informar a quantidade de ações. Ela é anual porque, antes de 2022, Banco do Brasil e Bradesco não têm todos os trimestres.
 3. **Inflação (a fazer).** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
 
 **Conferido:** os 24 valores são os da tabela acima; a seção não aparece em quem não tem pares; sem a B3 ou o Banco Central, as medidas deles somem e o resto continua.
@@ -117,5 +117,5 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 ## Decisões pendentes
 
-1. Revisar e publicar a comparação.
-2. Escolher o próximo item da etapa 2: próprio passado ou inflação.
+1. Revisar e publicar a comparação com o próprio passado.
+2. Depois do teste com leitores, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).

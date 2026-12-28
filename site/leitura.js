@@ -203,6 +203,26 @@ export function respostaValor(c) {
   return `${respostaPreco(c)} Equivale a ${vezes(c.precoLucro).replace("x", "")} anos do lucro atual.`;
 }
 
+const ANOS_MULTIPLO = 6; // com o atual, são 7 barras: o que cabe no celular com os valores escritos
+
+/** P/L ou P/VP de cada fim de ano e, por último, o atual. Null se faltar o atual ou houver menos de 3 anos com dado. */
+export function multiploNoTempo(c, medida) {
+  const anos = (c?.multiplos ?? []).slice(-ANOS_MULTIPLO);
+  if (c?.[medida] == null || anos.filter((x) => x[medida] != null).length < 3) return null;
+  return { rotulos: [...anos.map((x) => periodo(x.balanco, true)), "Atual"], valores: [...anos.map((x) => x[medida]), c[medida]] };
+}
+
+/** "P/L atual de 9,64, acima de 5 dos 6 fins de ano desde 2020". Descreve a posição, sem dizer se é bom. */
+export function concluirMultiplo(nome, { rotulos, valores }) {
+  const atual = valores.at(-1);
+  const antes = valores.slice(0, -1).filter((v) => v != null);
+  const desde = rotulos[valores.findIndex((v) => v != null)];
+  const acima = antes.filter((v) => atual > v).length, abaixo = antes.filter((v) => atual < v).length;
+  const [lado, n] = acima >= abaixo ? ["acima", acima] : ["abaixo", abaixo];
+  const quantos = n === antes.length ? `de todos os ${n}` : `de ${n} dos ${antes.length}`;
+  return `${nome} atual de ${multiplo(atual)}, ${n ? `${lado} ${quantos}` : `igual aos ${antes.length}`} fins de ano${antes.length < valores.length - 1 ? " com dado" : ""} desde ${desde}`;
+}
+
 /** Períodos à escolha no preço: [id, nome, meses, um ponto por]. */
 export const JANELAS_PRECO = [["3m", "3 meses", 3, "dia"], ["1a", "1 ano", 12, "semana"], ["2a", "2 anos", 24, "semana"], ["5a", "5 anos", 60, "mes"], ["10a", "10 anos", 120, "mes"]];
 

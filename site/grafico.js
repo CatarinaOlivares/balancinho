@@ -38,8 +38,9 @@ export function minigrafico(valores) {
  * `eixo` traz rótulos mais curtos para o eixo, quando os da dica são longos.
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo.
  * `ajustado`: o eixo acompanha os valores em vez de começar no zero. Só para linhas: em barras, distorceria.
+ * `destaque`: só para barras de uma série. A última fica em cor, as outras em cinza, e todas trazem o valor escrito.
  * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
-export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, volume = null }) {
+export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, volume = null }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const alto = volume ? A + FAIXA_VOLUME : A;
@@ -55,7 +56,7 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
     svg.append(el("line", { x1: M.e, x2: L - M.d, y1: y(m), y2: y(m), stroke: m === 0 ? "var(--eixo)" : "var(--grade)" }),
       el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
   }
-  const pula = Math.ceil(rotulos.length / 6);
+  const pula = destaque ? 1 : Math.ceil(rotulos.length / 6);
   eixo.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: alto - 6, "text-anchor": "middle" }, r)));
 
   const realce = tipo === "linha"
@@ -77,11 +78,12 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
     const larg = Math.min(24, (faixa * 0.7 - 2 * (series.length - 1)) / series.length);
     const conjunto = larg * series.length + 2 * (series.length - 1);
     series.forEach((s, k) => s.valores.forEach((v, i) => {
-      if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: s.cor }));
+      if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: destaque && i < ult ? "var(--outros)" : s.cor }));
     }));
+    if (destaque) series[0].valores.forEach((v, i) => i < ult && svg.append(el("text", { x: cx(i), y: v > 0 ? y(v) - 6 : y(0) - 6, "text-anchor": "middle" }, v == null ? "–" : f(v))));
     const v = series[0].valores[ult];
     if (series.length === 1 && v != null) {
-      svg.append(el("text", { class: "forte", x: Math.min(cx(ult), L - M.d - 28), y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle" }, f(v)));
+      svg.append(el("text", { class: "forte", x: destaque ? cx(ult) : Math.min(cx(ult), L - M.d - 28), y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle" }, f(v)));
     }
   } else {
     for (const s of series) {

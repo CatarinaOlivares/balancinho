@@ -11,6 +11,7 @@ import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
 import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
 import { volumesDe } from "./volumes.mjs";
+import { multiplosPorAno } from "./multiplos.mjs";
 import { compararPares } from "./pares.mjs";
 import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
 
@@ -364,6 +365,7 @@ for (const [cnpj, e] of empresas) {
     const raiz = cotacao.principal.slice(0, 4);
     cotacao.historico = historicoDe(cotacao.principal, fechamentos, eventos[raiz], cotacoes.get(cotacao.principal));
     cotacao.volumes = cotacao.historico && volumesDe(cotacao.principal, volumes, fechamentos);
+    cotacao.multiplos = cotacao.historico && multiplosPorAno({ ticker: cotacao.principal, anual, acoes: capital.get(cnpj), fechamentos });
     const bdr = /3[1-9]$/.test(cotacao.principal);
     const porAcao = bdr ? null : proventosPorAcao(proventos.get(raiz), cotacoes.get(cotacao.principal).isin, negociados, new Date().toISOString().slice(0, 10));
     cotacao.dividendos = porAcao == null ? null : { porAcao, rendimento: Math.round((porAcao / cotacao.preco) * 1e4) / 1e4 };

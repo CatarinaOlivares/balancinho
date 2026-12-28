@@ -28,6 +28,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/capital.mjs`: Índice de Basileia e inadimplência (IF.data do Banco Central, relatórios 5 e 16). A inadimplência começa em março de 2025 e difere da que cada banco divulga. `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial.
 - `scripts/dividendos.mjs`: dividendos e JCP por ação em 12 meses (B3), pela data de corte. É a base do dividend yield.
 - `scripts/volumes.mjs`: volume por dia, semana e mês. `volumes.json` guarda o passado; para incluir uma empresa, rode `node scripts/gerar-volumes.mjs CÓDIGO` (alguns minutos).
+- `scripts/multiplos.mjs`: P/L e P/VP de cada fim de ano desde 2020, só para empresas com histórico de preço conferido.
 - `scripts/pares.mjs`: comparação entre empresas dos grupos de `pares.json`, gravada em `pares` no JSON de cada uma.
 - `scripts/proventos.mjs`: reconhece as contas de dividendos e JCP pagos no fluxo de caixa.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
@@ -57,6 +58,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Na página da empresa, os títulos têm 2 ou 3 palavras e são neutros ("Dados financeiros"), sem perguntas nem adjetivos. O dado principal vem na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Dividend yield e proventos por ano são contas diferentes: o primeiro é por ação, em 12 meses e pela data de corte; o segundo é o total pago no ano fechado. Não divida um pelo valor de mercado para obter o outro.
 - Na comparação entre pares, ROE, inadimplência e Basileia são do mesmo trimestre para todos. P/VP fica ao lado do ROE. A ordem das empresas é fixa: sem ranking, nota nem "melhor".
+- P/L e P/VP antigos usam preço, quantidade de ações e balanço da mesma data, sem ajuste por desdobramento. Antes de 2020 a CVM não traz a quantidade de ações: não estime.
 - Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.
 - Proventos por ação, IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
