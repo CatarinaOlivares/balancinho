@@ -50,6 +50,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Ficha com `revisadoEm: null` é rascunho: aparece só em localhost. Nunca preencha essa data sem a revisão do dono do repositório. Resumos têm palavras próprias, e todo item tem autor, data e link.
 - São 11 anos de arquivos da CVM. As demonstrações completas (`linhas`) guardam só os últimos 6 períodos, para o JSON ficar leve; os indicadores guardam todos.
 - Períodos à escolha ficam em `JANELAS_RESULTADO` e `JANELAS_PRECO` (`site/leitura.js`). De 5 anos em diante, os resultados são anuais.
+- No celular, os cartões de número viram uma lista (`estilo.css`) e os botões têm pelo menos 44 px. No máximo 6 números em destaque: para entrar um, sai outro.
 - Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.

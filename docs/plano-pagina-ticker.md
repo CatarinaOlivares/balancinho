@@ -1,6 +1,6 @@
 # Plano: página do ticker para leigos
 
-Piloto: ITUB4. Situação em 28/12/2026: fases 1, 2 e 3 prontas. Próximo passo: teste com 3 leitores.
+Piloto: ITUB4. Situação em 28/12/2026: fases 1, 2 e 3 prontas. Próximo passo: teste com 3 leitores. Continuação: [comparar, replicar e facilitar a leitura](plano-comparacao-e-bancos.md).
 
 ## Decisões tomadas
 

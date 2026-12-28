@@ -1,4 +1,4 @@
-import { grafico } from "./grafico.js";
+import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
 import { concluir, concluirPreco, concluirProventos, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPreco, resumir } from "./leitura.js";
@@ -197,9 +197,9 @@ function blocos(lista, i, j, per) {
       const texto = f === pct ? `${Math.abs(dif * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} p.p.`
         : f === abreviado && b > 0 && a > 0 ? pct(Math.abs(a / b - 1)) : `era ${f(b)}`;
       const classe = dif === 0 ? "" : dif * bomSubir > 0 ? "bom" : "ruim";
-      delta = el("div", { class: "delta" }, el("span", { class: classe }, `${dif > 0 ? "▲" : dif < 0 ? "▼" : "="} ${texto}`), el("span", { class: "sec" }, ` vs. ${per}`));
+      delta = el("div", { class: "delta" }, el("span", { class: `variou ${classe}` }, `${dif > 0 ? "▲" : dif < 0 ? "▼" : "="} ${texto}`), el("span", { class: "sec" }, ` vs. ${per}`));
     }
-    return el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(idTermo))), el("div", { class: "valor" }, a == null ? "–" : f(a)), delta, el("p", { class: "sec" }, frase));
+    return el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(idTermo))), el("div", { class: "valor" }, a == null ? "–" : f(a)), delta, minigrafico(s.slice(Math.max(0, i - 8), i + 1)), el("p", { class: "sec" }, frase));
   });
 }
 
@@ -482,6 +482,17 @@ function secaoOpinioes(ficha, balanco) {
   ]);
 }
 
+/** Três números de partida, sem jargão, logo abaixo do nome. */
+function painel(e, d, i) {
+  const c = e.cotacao;
+  const itens = [
+    d.valores.lucro[i] != null && [d.valores.lucro[i] < 0 ? "Prejuízo no trimestre" : "Lucro no trimestre", abreviado(Math.abs(d.valores.lucro[i])), periodo(d.datas[i])],
+    c && [`Preço da ação ${c.principal}`, reais(c.preco), `em ${dia(c.data)}`],
+    c?.valorMercado != null && ["Valor na bolsa", abreviado(c.valorMercado), "todas as ações somadas"],
+  ].filter(Boolean);
+  return itens.length ? el("dl", { class: "painel" }, ...itens.map(([nome, valor, nota]) => el("div", {}, el("dt", {}, nome), el("dd", {}, valor), el("dd", { class: "sec" }, nota)))) : null;
+}
+
 function paginaEmpresa(e, ficha) {
   document.title = `${chave(e)} – Balancinho`;
   const d = { ...e.trimestral, tipo: e.tipo };
@@ -516,6 +527,7 @@ function paginaEmpresa(e, ficha) {
       el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
         el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`)),
       fav),
+    painel(e, d, i),
     ...secoes.map(([, , s]) => s))));
   progredir();
 }

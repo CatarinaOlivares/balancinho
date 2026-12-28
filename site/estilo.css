@@ -157,4 +157,56 @@ a.botao { display: inline-block; text-decoration: none; }
   .indice button { flex: none; margin: 0 0 -1px; padding: 10px 0; border-left: 0; border-bottom: 2px solid transparent; }
   .secao { scroll-margin-top: 116px; }
 }
+
+/* Leitura: a pergunta orienta, a resposta se destaca, o detalhe fica mais leve */
+.leitura h1 { font-size: 2rem; letter-spacing: -.01em; }
+.secao { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--grade); }
+#resumo { margin-top: 36px; padding-top: 0; border-top: 0; }
+.secao h2 { font-size: 1.6rem; letter-spacing: -.01em; text-wrap: balance; }
+.resposta { font-size: 1.2rem; line-height: 1.45; text-wrap: pretty; }
+.fonte p { max-width: 72ch; }
+.painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin: 24px 0 0; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }
+.painel > div { padding: 16px; min-width: 0; }
+.painel > div + div { border-left: 1px solid var(--grade); }
+.painel dt { color: var(--tinta2); font-size: .875rem; }
+.painel dd { margin: 0; }
+.painel dt + dd { font-size: 1.5rem; font-weight: 650; line-height: 1.35; font-variant-numeric: tabular-nums; }
+
+/* Cartão de número: nome, valor com o caminho ao lado, variação, explicação */
+.bloco { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; column-gap: 12px; }
+.bloco > * { grid-column: 1 / -1; }
+.bloco > .valor:has(~ .mini) { grid-area: 2 / 1; }
+.bloco > .mini { grid-area: 2 / 2; width: 76px; height: auto; }
+.valor { font-variant-numeric: tabular-nums; }
+.variou { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--lavado); font-weight: 600; white-space: nowrap; }
+.variou.bom { background: color-mix(in srgb, var(--bom) 12%, transparent); }
+.variou.ruim { background: color-mix(in srgb, var(--ruim) 12%, transparent); }
+
+/* Períodos: uma peça só, fácil de tocar */
+.periodos { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; background: var(--lavado); border-radius: 10px; }
+.periodos .botao { min-height: 38px; background: none; border: 0; border-radius: 8px; white-space: nowrap; }
+.periodos .botao[aria-pressed=true] { background: var(--sup); box-shadow: 0 0 0 1px var(--eixo); font-weight: 600; }
+
+@media (max-width: 960px) { .indice button { padding: 12px 0; } }
+@media (max-width: 560px) {
+  .leitura h1 { font-size: 1.6rem; }
+  .secao { margin-top: 44px; padding-top: 28px; }
+  .secao h2 { font-size: 1.4rem; }
+  .resposta { font-size: 1.125rem; }
+  .painel { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .painel > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 12px; padding: 12px 16px; }
+  .painel > div + div { border-left: 0; border-top: 1px solid var(--grade); }
+  .painel dt + dd { font-size: 1.2rem; grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .periodos { display: flex; }
+  .periodos .botao { flex: 1; min-height: 44px; padding: 6px 2px; }
+  /* Os números viram uma lista só, com nome e valor na mesma linha */
+  .secao > .blocos { gap: 0; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }
+  .secao > .blocos > .bloco { background: none; border: 0; border-radius: 0; }
+  .secao > .blocos > .bloco + .bloco { border-top: 1px solid var(--grade); }
+  .secao > .blocos > .bloco > .sec:first-child { grid-area: 1 / 1; }
+  .secao > .blocos > .bloco > .valor { grid-area: 1 / 2; font-size: 1.35rem; text-align: right; }
+  .secao > .blocos > .bloco > .delta { grid-area: 2 / 1; }
+  .secao > .blocos > .bloco > .mini { justify-self: end; }
+  .dobra summary, .leitura .cabeca .botao, a.botao { min-height: 44px; }
+}
 @media print { .indice, #progresso { display: none; } }

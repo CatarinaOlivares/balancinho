@@ -26,11 +26,14 @@ export function periodo(data, anual = false) {
 /** 2026-09-30 -> set/26 */
 export const mesAno = (data) => `${MESES[data.slice(5, 7) - 1]}/${data.slice(2, 4)}`;
 
+/** Evita que "R$ 47,7 bi" se parta no fim da linha. */
+export const semQuebra = (x) => (typeof x === "string" ? x.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (?=(?:mil|mi|bi|tri)\b)/g, "$1\u00a0") : x);
+
 /** Cria elementos sem innerHTML: os nomes vêm de arquivos externos. */
 export function el(tag, atributos = {}, ...filhos) {
   const svg = ["svg", "g", "path", "line", "text", "circle", "rect"].includes(tag);
   const n = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
-  n.append(...filhos.filter((f) => f != null));
+  n.append(...filhos.filter((f) => f != null).map(semQuebra));
   return n;
 }

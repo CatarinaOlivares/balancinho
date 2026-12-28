@@ -30,6 +30,18 @@ const esconderDica = () => (dica.hidden = true);
 addEventListener("scroll", esconderDica, { passive: true });
 addEventListener("hashchange", esconderDica);
 
+/** Linha miúda com o caminho dos últimos valores, sem eixo. É só apoio visual: o texto ao lado já traz o número e a variação. */
+export function minigrafico(valores) {
+  const pontos = valores.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (pontos.length < 4 || valores.at(-1) == null) return null;
+  const vs = pontos.map(([, v]) => v), min = Math.min(...vs), max = Math.max(...vs);
+  const x = (i) => 4 + (i / (valores.length - 1)) * 88, y = (v) => (max === min ? 14 : 24 - ((v - min) / (max - min)) * 20);
+  const d = pontos.map(([i, v], k) => `${k && pontos[k - 1][0] === i - 1 ? "L" : "M"}${x(i)},${y(v)}`).join("");
+  return el("svg", { class: "mini", viewBox: "0 0 96 28", "aria-hidden": "true" },
+    el("path", { d, fill: "none", stroke: "var(--s1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }),
+    el("circle", { cx: x(valores.length - 1), cy: y(valores.at(-1)), r: 3, fill: "var(--s1)" }));
+}
+
 /** `cabeca` é a conclusão; `pergunta` vem acima dela e `sub`, texto ou elemento, abaixo.
  * `eixo` traz rótulos mais curtos para o eixo, quando os da dica são longos.
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo. */
