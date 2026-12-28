@@ -1,0 +1,42 @@
+# Balancinho
+
+Site estático que mostra os balanços das empresas da bolsa brasileira para leigos. O `README.md` explica como rodar e publicar; aqui fica o que é preciso saber para mexer no código.
+
+## Regras de trabalho
+
+- Commits têm só o dono do repositório como autor: sem coautores nem linhas de "gerado por".
+- Pergunte antes de instalar ferramentas no computador.
+- Todo push na `main` publica o site.
+- Código, comentários, testes, commits e textos do site são em português.
+
+## Comandos
+
+- `npm run atualizar`: baixa os dados e recria `site/dados/` do zero. Os arquivos da CVM ficam em `.cache/` por 24 h (mude com `CACHE_HORAS`); as cotações são sempre baixadas de novo.
+- `npm run teste`: `testes/dados.test.mjs` lê `site/dados/`, então rode `atualizar` antes. Os outros testes não dependem dos dados.
+- `npm run servir`: http://localhost:4173 (mude com `PORT`).
+
+`.cache/` e `site/dados/` não vão para o git.
+
+## Onde fica cada coisa
+
+- `scripts/atualizar.mjs`: lê os cadastros (FCA) e as demonstrações (ITR e DFP) da CVM, calcula os indicadores e grava `site/dados/indice.json` e `site/dados/empresas/<código CVM>.json`.
+- `scripts/calculo.mjs`: regras de cálculo puras, testáveis sem baixar nada.
+- `scripts/cotacoes.mjs`: preços da B3, valor de mercado, P/L e P/VP.
+- `scripts/zip.mjs`: leitor de ZIP próprio.
+- `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
+- `site/app.js`: telas, busca e favoritas (no `localStorage`). `grafico.js`: gráficos. `formato.js`: números, datas e criação de elementos. `termos.js`: glossário.
+
+## Decisões que devem ser mantidas
+
+- Sem dependências: só Node 22+ e JavaScript puro no navegador, sem etapa de build.
+- Valores das demonstrações são guardados em milhares de reais.
+- Dado que falta vira `null`, nunca zero nem estimativa. Exemplo: sem depreciação informada, o EBITDA fica em branco em vez de sair igual ao EBIT.
+- Consolidado tem preferência; o individual entra se não houver consolidado ou se ele estiver defasado. Os dois nunca se misturam no mesmo ano.
+- O 4º trimestre é o ano menos os nove meses. Valores de 12 meses exigem quatro trimestres seguidos.
+- Lucro e patrimônio dos indicadores são a parte dos acionistas da controladora.
+- O código e o nome de uma conta podem mudar entre períodos: junte as séries antes de fazer subtrações.
+- Bancos e seguradoras não têm EBITDA, dívida líquida nem liquidez.
+- Algumas empresas informam a quantidade de ações em milhares, outras em unidades. `escalaAcoes` decide; na dúvida, não há valor de mercado.
+- BDR mostra só o preço, porque a CVM não informa a proporção em relação às ações.
+- Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
+- No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.
