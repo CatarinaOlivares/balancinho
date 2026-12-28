@@ -35,33 +35,37 @@ export function proventosPorAcao(dados, isin, negociados, hoje) {
   return Math.round(soma * 1e4) / 1e4;
 }
 
-/** Map das quatro letras do código -> dados. Empresa que falhar fica de fora, e o log diz qual. */
-export async function baixarProventos(raizes, esperas = [2000, 5000, 10000]) {
+/**
+ * Map das quatro letras do código -> dados. Empresa que falhar fica de fora, e o log diz qual.
+ * No GitHub, a B3 já deixou os primeiros pedidos sem resposta por mais de um minuto. Por isso quem
+ * falha volta para o fim da fila, em vez de insistir na hora. `prazo` evita travar a publicação.
+ */
+export async function baixarProventos(raizes, { pausa = 2000, prazo = 300000, tentativas = 6 } = {}) {
   const saida = new Map();
-  const falhas = [];
+  const falhas = new Map(); // código -> { vezes, motivo }
   const fila = [...new Set(raizes)];
-  let proximo = 0;
+  const total = fila.length, limite = Date.now() + prazo;
   await Promise.all(Array.from({ length: 6 }, async () => {
-    while (proximo < fila.length) {
-      const raiz = fila[proximo++];
-      const url = URL_B3 + Buffer.from(JSON.stringify({ issuingCompany: raiz, language: "pt-br" })).toString("base64");
-      for (let tentativa = 0; ; tentativa++) {
-        try {
-          const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          const texto = await r.text(); // vazio: código que a B3 não lista mais
-          const dados = texto.trim() ? lerSuplemento(JSON.parse(texto)) : null;
-          if (dados) saida.set(raiz, dados);
-          break;
-        } catch (e) {
-          // No GitHub, os primeiros pedidos já falharam em sequência: é preciso esperar antes de repetir.
-          if (tentativa >= esperas.length) { falhas.push(`${raiz} (${e.message})`); break; }
-          await new Promise((ok) => setTimeout(ok, esperas[tentativa]));
-        }
+    while (fila.length && Date.now() < limite) {
+      const raiz = fila.shift();
+      try {
+        const url = URL_B3 + Buffer.from(JSON.stringify({ issuingCompany: raiz, language: "pt-br" })).toString("base64");
+        const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const texto = await r.text(); // vazio: código que a B3 não lista mais
+        const dados = texto.trim() ? lerSuplemento(JSON.parse(texto)) : null;
+        if (dados) saida.set(raiz, dados);
+        falhas.delete(raiz);
+      } catch (e) {
+        const vezes = (falhas.get(raiz)?.vezes ?? 0) + 1;
+        falhas.set(raiz, { vezes, motivo: e.message });
+        if (vezes < tentativas) fila.push(raiz);
+        await new Promise((ok) => setTimeout(ok, pausa));
       }
     }
   }));
-  if (falhas.length) console.warn(`::warning::Sem proventos por ação: ${falhas.join(", ")}`);
-  if (saida.size < fila.length / 2) throw new Error(`B3 devolveu proventos de só ${saida.size} de ${fila.length} empresas`);
+  const fora = [...new Set([...falhas.keys(), ...fila])];
+  if (fora.length) console.warn(`::warning::Sem proventos por ação: ${fora.map((x) => `${x} (${falhas.get(x)?.motivo ?? "fim do prazo"})`).join(", ")}`);
+  if (saida.size < total / 2) throw new Error(`B3 devolveu proventos de só ${saida.size} de ${total} empresas`);
   return saida;
 }

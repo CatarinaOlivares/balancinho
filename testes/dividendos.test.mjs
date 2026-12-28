@@ -60,8 +60,28 @@ test("pedido que falha é repetido; quem falha sempre aparece no log", async (t)
     if (raiz === "RUIM" || (raiz === "BBAS" && pedidos.BBAS < 4)) throw new Error("fetch failed");
     return { ok: true, text: async () => (raiz === "MRFG" ? "" : JSON.stringify([{ code: raiz }])) };
   });
-  const m = await baixarProventos(["BBAS", "ITUB", "RUIM", "MRFG", "ITUB"], [1, 1, 1]);
+  const m = await baixarProventos(["BBAS", "ITUB", "RUIM", "MRFG", "ITUB"], { pausa: 1 });
   assert.deepEqual([...m.keys()].sort(), ["BBAS", "ITUB"]);
-  assert.deepEqual(pedidos, { BBAS: 4, ITUB: 1, RUIM: 4, MRFG: 1 });
+  assert.deepEqual(pedidos, { BBAS: 4, ITUB: 1, RUIM: 6, MRFG: 1 });
   assert.match(avisos.join(), /RUIM \(fetch failed\)/);
+});
+
+test("B3 muda no começo: os primeiros voltam ao fim da fila e nenhum se perde", async (t) => {
+  const raizes = Array.from({ length: 60 }, (_, i) => `E${String(i).padStart(3, "0")}`);
+  const inicio = Date.now(), avisos = [];
+  t.mock.method(console, "warn", (x) => avisos.push(x));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (Date.now() - inicio < 80) { await new Promise((ok) => setTimeout(ok, 15)); throw new Error("timeout"); }
+    return { ok: true, text: async () => JSON.stringify([{ code: JSON.parse(Buffer.from(url.split("/").at(-1), "base64")).issuingCompany }]) };
+  });
+  assert.equal((await baixarProventos(raizes, { pausa: 1 })).size, 60);
+  assert.equal(avisos.length, 0);
+});
+
+test("B3 fora do ar: respeita o prazo e avisa", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  t.mock.method(globalThis, "fetch", async () => { throw new Error("timeout"); });
+  const inicio = Date.now();
+  await assert.rejects(baixarProventos(Array.from({ length: 500 }, (_, i) => String(i)), { pausa: 20, prazo: 100, tentativas: 99 }), /só 0 de 500/);
+  assert.ok(Date.now() - inicio < 1000);
 });
