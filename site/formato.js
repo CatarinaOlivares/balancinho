@@ -9,6 +9,7 @@ export function abreviado(mil) {
   return `${s}R$ ${num(v, casas && un === " tri" ? 2 : casas, casas && un === " tri" ? 2 : casas)}${un}`;
 }
 export const pct = (v) => `${v < 0 ? "–" : ""}${num(Math.abs(v * 100), 1, 1)}%`;
+export const pct2 = (v) => `${num(v * 100, 2, 2)}%`;
 export const variacao = (v) => `${v > 0 ? "+" : ""}${pct(v)}`;
 export const reais = (v) => `R$ ${num(v, 2, 2)}`;
 export const multiplo = (v) => num(v, 2, 2);
@@ -25,6 +26,16 @@ export function periodo(data, anual = false) {
 
 /** 2026-09-30 -> set/26 */
 export const mesAno = (data) => `${MESES[data.slice(5, 7) - 1]}/${data.slice(2, 4)}`;
+
+/** Marcas redondas de um eixo que cobre de `min` a `max`. */
+export function escala(min, max) {
+  const bruto = (max - min || 1) / 4;
+  const p = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].find((x) => x * p >= bruto) * p;
+  const marcas = [];
+  for (let k = Math.floor(min / passo + 1e-9); k <= Math.ceil(max / passo - 1e-9); k++) marcas.push(k * passo);
+  return marcas;
+}
 
 /** Evita que "R$ 47,7 bi" se parta no fim da linha. */
 export const semQuebra = (x) => (typeof x === "string" ? x.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (?=(?:mil|mi|bi|tri)\b)/g, "$1\u00a0") : x);

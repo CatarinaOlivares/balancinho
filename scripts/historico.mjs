@@ -32,12 +32,12 @@ export function historicoDe(ticker, fechamentos, eventos, atual) {
   return serie.length ? [...serie, { data: atual.data, preco: atual.preco }] : null;
 }
 
-/** Períodos a buscar, como [último dia, quantos dias recuar até achar um pregão]. */
-export function calendario(hoje) {
+/** Períodos a buscar, como [último dia, quantos dias recuar até achar um pregão]. Depois de `volumeAte`, todos os dias. */
+export function calendario(hoje, volumeAte = null) {
   const lista = [];
   const [a, m] = [hoje.getUTCFullYear(), hoje.getUTCMonth()];
   const base = Date.UTC(a, m, hoje.getUTCDate());
-  const diario = base - 95 * DIA, semanal = Date.UTC(a - 2, m, 1);
+  const diario = Math.min(base - 95 * DIA, volumeAte ? Date.parse(volumeAte) + DIA : Infinity), semanal = Date.UTC(a - 2, m, 1);
   for (let k = 121; k >= 24; k--) lista.push([Date.UTC(a, m - k + 1, 0), 10]);
   for (let d = semanal; d < diario; d += DIA) if (new Date(d).getUTCDay() === 5) lista.push([d, 5]);
   for (let d = diario; d < base; d += DIA) lista.push([d, 1]);
@@ -45,20 +45,24 @@ export function calendario(hoje) {
 }
 
 /** Fechamentos de todas as ações em cada período. Pregão passado não muda, então o cache não vence. */
-export async function baixarFechamentos(arquivo, hoje = new Date()) {
+export async function baixarFechamentos(arquivo, volumes = null, hoje = new Date()) {
   const antigos = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, "utf8")) : {};
   const usados = {};
+  const volumeAte = volumes?.datas.at(-1) ?? null;
+  // Cache antigo pode não ter o volume dos dias que faltam em volumes.json.
+  const serve = (data) => data in antigos && (!antigos[data] || !volumeAte || data <= volumeAte || antigos[data].volumes);
   const doDia = async (ms) => {
     if (new Date(ms).getUTCDay() % 6 === 0) return null;
     const data = iso(ms);
-    if (!(data in usados)) usados[data] = data in antigos ? antigos[data] : baixarDia(new Date(ms)).then((texto) => {
+    if (!(data in usados)) usados[data] = serve(data) ? antigos[data] : baixarDia(new Date(ms)).then((texto) => {
       if (!texto) return null;
       const pregao = [...lerPregao(texto)];
-      return { data, precos: Object.fromEntries(pregao.map(([t, c]) => [t, c.preco])), marcados: pregao.filter(([, c]) => c.evento).map(([t]) => t) };
+      return { data, precos: Object.fromEntries(pregao.map(([t, c]) => [t, c.preco])), marcados: pregao.filter(([, c]) => c.evento).map(([t]) => t),
+        volumes: Object.fromEntries(pregao.filter(([t]) => volumes?.tickers[t]).map(([t, c]) => [t, Math.round(c.volume / 1000)])) };
     });
     return (usados[data] = await usados[data]);
   };
-  const periodos = calendario(hoje);
+  const periodos = calendario(hoje, volumeAte);
   let proximo = 0;
   await Promise.all(Array.from({ length: 8 }, async () => {
     while (proximo < periodos.length) {

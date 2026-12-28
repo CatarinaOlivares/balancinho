@@ -115,3 +115,15 @@ test("Bradesco: juros de dívida não entram nos proventos", () => {
   const { datas, valores } = porTicker("BBDC4").anual;
   assert.equal(valores.proventos[datas.indexOf("2025-12-31")], 11834032);
 });
+
+test("dividend yield e volume dos quatro bancos", () => {
+  for (const t of ["ITUB4", "BBAS3", "BBDC4", "SANB11"]) {
+    const c = porTicker(t).cotacao;
+    if (!c?.historico) continue; // a B3 pode ter falhado
+    assert.ok(Object.keys(c.volumes.dia).length > 60 && Object.keys(c.volumes.mes).length > 119, t);
+    assert.ok(c.historico.filter((p) => p.data > c.historico.at(-60).data).every((p) => c.volumes.dia[p.data] > 0 || p.data === c.data), t);
+    if (!c.dividendos) continue;
+    assert.ok(Math.abs(c.dividendos.porAcao / c.preco - c.dividendos.rendimento) < 1e-3, t);
+    assert.ok(c.dividendos.rendimento >= 0 && c.dividendos.rendimento < 0.4, t);
+  }
+});

@@ -1,15 +1,7 @@
-import { el } from "./formato.js";
+import { el, escala } from "./formato.js";
 
 const A = 230, M = { t: 22, d: 14, b: 26, e: 74 };
-
-function escala(min, max) {
-  const bruto = (max - min || 1) / 4;
-  const p = 10 ** Math.floor(Math.log10(bruto));
-  const passo = [1, 2, 2.5, 5, 10].find((x) => x * p >= bruto) * p;
-  const marcas = [];
-  for (let k = Math.floor(min / passo + 1e-9); k <= Math.ceil(max / passo - 1e-9); k++) marcas.push(k * passo);
-  return marcas;
-}
+const FAIXA_VOLUME = 74; // altura extra, abaixo do preço
 
 /** Coluna com a ponta de dados arredondada e a base reta. */
 function coluna(x, larg, y0, y1) {
@@ -44,29 +36,42 @@ export function minigrafico(valores) {
 
 /** `cabeca` é a conclusão; `pergunta` vem acima dela e `sub`, texto ou elemento, abaixo.
  * `eixo` traz rótulos mais curtos para o eixo, quando os da dica são longos.
- * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo. */
-export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520 }) {
+ * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo.
+ * `ajustado`: o eixo acompanha os valores em vez de começar no zero. Só para linhas: em barras, distorceria.
+ * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
+export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, volume = null }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
-  const marcas = escala(Math.min(0, ...todos), Math.max(0, ...todos));
+  const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
+  const alto = volume ? A + FAIXA_VOLUME : A;
   const [min, max] = [marcas[0], marcas.at(-1)];
   const y = (v) => M.t + (1 - (v - min) / (max - min || 1)) * (A - M.t - M.b);
   const faixa = (L - M.e - M.d) / rotulos.length;
   const cx = (i) => M.e + faixa * (i + 0.5);
   const ult = rotulos.length - 1;
 
-  const svg = el("svg", { viewBox: `0 0 ${L} ${A}`, role: "img", tabindex: "0",
-    "aria-label": `${titulo}. ${series.map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : f(s.valores[i])}`).join(", ")}`).join(". ")}` });
+  const svg = el("svg", { viewBox: `0 0 ${L} ${alto}`, role: "img", tabindex: "0",
+    "aria-label": `${titulo}. ${[...series, ...(volume ? [volume] : [])].map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : (s.f ?? f)(s.valores[i])}`).join(", ")}`).join(". ")}` });
   for (const m of marcas) {
     svg.append(el("line", { x1: M.e, x2: L - M.d, y1: y(m), y2: y(m), stroke: m === 0 ? "var(--eixo)" : "var(--grade)" }),
       el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
   }
   const pula = Math.ceil(rotulos.length / 6);
-  eixo.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: A - 6, "text-anchor": "middle" }, r)));
+  eixo.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: alto - 6, "text-anchor": "middle" }, r)));
 
   const realce = tipo === "linha"
-    ? el("line", { y1: M.t, y2: A - M.b, stroke: "var(--eixo)", visibility: "hidden" })
+    ? el("line", { y1: M.t, y2: alto - M.b, stroke: "var(--eixo)", visibility: "hidden" })
     : el("rect", { y: M.t, height: A - M.t - M.b, width: faixa, fill: "var(--lavado)", visibility: "hidden" });
   svg.append(realce);
+
+  if (volume) {
+    const base = alto - M.b, topo = A - M.b + 22;
+    const maior = Math.max(...volume.valores.filter((v) => v != null));
+    const larg = Math.max(1, Math.min(14, faixa * 0.7));
+    svg.append(el("line", { x1: M.e, x2: L - M.d, y1: base, y2: base, stroke: "var(--eixo)" }),
+      el("text", { x: M.e - 8, y: topo + 4, "text-anchor": "end" }, volume.f(maior)),
+      el("text", { x: M.e - 8, y: base, "text-anchor": "end" }, "Volume"));
+    volume.valores.forEach((v, i) => { if (v) svg.append(el("rect", { class: "volume", x: cx(i) - larg / 2, width: larg, y: base - (v / maior) * (base - topo), height: (v / maior) * (base - topo) })); });
+  }
 
   if (tipo === "barra") {
     const larg = Math.min(24, (faixa * 0.7 - 2 * (series.length - 1)) / series.length);
@@ -103,7 +108,7 @@ export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo 
     realce.setAttribute("visibility", "visible");
     const c = svg.getBoundingClientRect();
     const z = c.width / L;
-    mostrarDica(rotulos[atual], series.map((s) => [s.cor, s.valores[atual] == null ? "–" : f(s.valores[atual]), s.nome]), { left: c.left + cx(atual) * z, width: 0, top: c.top + M.t * z });
+    mostrarDica(rotulos[atual], series.map((s) => [s.cor, s.valores[atual] == null ? "–" : f(s.valores[atual]), s.nome]).concat(volume ? [["var(--eixo)", volume.valores[atual] == null ? "–" : volume.f(volume.valores[atual]), volume.nome]] : []), { left: c.left + cx(atual) * z, width: 0, top: c.top + M.t * z });
   };
   const sair = () => { realce.setAttribute("visibility", "hidden"); esconderDica(); };
   const doPonteiro = (ev) => {

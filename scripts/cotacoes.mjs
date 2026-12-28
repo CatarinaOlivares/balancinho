@@ -20,7 +20,7 @@ export async function baixarDia(d) {
 }
 
 /**
- * Devolve Map código -> { preco, data, volume }: último preço e volume somado do período.
+ * Devolve Map código -> { preco, data, isin, volume }: último preço e volume somado do período.
  * `evento` só existe se a B3 marcou desdobramento, bonificação (EB) ou grupamento (EG): é o primeiro dia da marca.
  */
 export function lerPregao(texto, mapa = new Map()) {
@@ -31,7 +31,7 @@ export function lerPregao(texto, mapa = new Map()) {
     const preco = +l.slice(108, 121) / 100 / (+l.slice(210, 217) || 1);
     const volume = +l.slice(170, 188) / 100;
     const c = mapa.get(codigo) ?? { data: "", volume: 0 };
-    if (data > c.data) Object.assign(c, { preco, data });
+    if (data > c.data) Object.assign(c, { preco, data, isin: l.slice(230, 242) });
     c.volume += volume;
     if (/\sE[A-Z]?[BG]/.test(l.slice(39, 49)) && !(c.evento <= data)) c.evento = data;
     mapa.set(codigo, c);

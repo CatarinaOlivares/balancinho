@@ -1,7 +1,7 @@
 import { grafico, minigrafico } from "./grafico.js";
-import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
+import { abreviado, el, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirPreco, concluirProventos, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPreco, resumir } from "./leitura.js";
+import { concluir, concluirPreco, concluirProventos, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -215,18 +215,23 @@ function outrosNumeros(d) {
   ].filter(([, , s]) => s?.some((x) => x != null));
 }
 
+/** Quanto a bolsa paga pela empresa e quanto a ação distribui. */
 function precos(e) {
   const c = e.cotacao;
-  if (!c) return [];
-  const semMultiplo = e.tickers.some((t) => /3[1-9]$/.test(t)) ? "Não calculado para BDR" : "Sem dados suficientes para calcular";
-  const v = e.trimestral.valores;
-  const bloco = (nome, id, valor, frase) => el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(id))), el("div", { class: "valor" }, valor), el("p", { class: "sec" }, frase));
+  const bdr = /3[1-9]$/.test(c.principal);
+  const cartao = (nome, id, valor, frase) => el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(id))), el("div", { class: "valor" }, valor), el("p", { class: "sec" }, frase));
+  const y = c.dividendos;
+  const rendimento = bdr ? null : cartao("Dividend yield (12 meses)", "dividend-yield", y ? pct2(y.rendimento) : "–",
+    !y ? "Sem dados suficientes na B3" : y.porAcao ? `Distribuiu ${reais(y.porAcao)} por ação, antes de impostos` : "Não distribuiu dividendos nem JCP em 12 meses");
   const outras = c.precos.slice(1).map((p) => `${p.t} ${reais(p.preco)}`).join(" · ");
-  if (c.valorMercado == null) return [el("p", { class: "sec outras" }, `Valor de mercado, P/L e P/VP: ${semMultiplo.toLowerCase().replace("bdr", "BDR")}.${outras ? ` Outros códigos da mesma empresa: ${outras}.` : ""}`)];
-  return [el("div", { class: "blocos" },
-    bloco("Valor de mercado", "valor-mercado", c.valorMercado == null ? "–" : abreviado(c.valorMercado), c.valorMercado == null ? semMultiplo : "Quanto a bolsa avalia que a empresa toda vale"),
-    bloco("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : c.valorMercado != null && v.lucro12.at(-1) <= 0 ? "Não existe: houve prejuízo em 12 meses" : semMultiplo),
-    bloco("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : c.valorMercado != null ? "Não existe: o patrimônio está negativo" : semMultiplo)),
+  const semLucro = e.trimestral.valores.lucro12.at(-1) <= 0;
+  const cartoes = c.valorMercado == null ? [rendimento] : [
+    cartao("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : semLucro ? "Não existe: houve prejuízo em 12 meses" : "Sem dados suficientes para calcular"),
+    cartao("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : "Não existe: o patrimônio está negativo"),
+    rendimento,
+    cartao("Valor de mercado", "valor-mercado", abreviado(c.valorMercado), "Quanto a bolsa avalia que a empresa toda vale")];
+  return [cartoes.some(Boolean) ? el("div", { class: "blocos valores" }, ...cartoes) : null,
+    c.valorMercado == null ? el("p", { class: "sec outras" }, bdr ? "Valor de mercado, P/L, P/VP e dividend yield: não calculados para BDR." : "Valor de mercado, P/L e P/VP: sem dados suficientes para calcular.") : null,
     outras ? el("p", { class: "sec outras" }, `Outros códigos da mesma empresa: ${outras}`) : null];
 }
 
@@ -288,7 +293,7 @@ function evolucao(e) {
 function graficoProventos(e) {
   const cabeca = e.anual && concluirProventos(e.anual);
   if (!cabeca) return el("p", { class: "sec outras" }, comTermo("Proventos", termo("proventos")), ": o balanço anual mais recente não detalha quanto foi pago aos acionistas.");
-  return grafico({ pergunta: "Quanto distribuiu aos acionistas?", cabeca, sub: comTermo("Proventos pagos no ano", termo("proventos")), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
+  return grafico({ pergunta: "Quanto distribuiu aos acionistas em cada ano?", cabeca, sub: el("span", {}, comTermo("Proventos pagos", termo("proventos")), " em cada ano fechado, por data de pagamento.", e.cotacao?.dividendos ? " O dividend yield usa os últimos 12 meses." : null), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
     largura: innerWidth < 600 ? 340 : 720, rotulos: e.anual.datas.slice(-10).map((x) => periodo(x, true)),
     series: [{ nome: "Proventos pagos", valores: e.anual.valores.proventos.slice(-10), cor: "var(--s1)" }] });
 }
@@ -298,9 +303,13 @@ function graficoPreco(c) {
   return comPeriodos("Período do preço", janelasPreco(c.historico), "preco", ([id, nome, , por]) => {
     const pontos = recortarPreco(c.historico, id);
     const datas = pontos.map((p) => p.data);
+    const unidade = por === "mes" ? "mês" : por;
+    const volume = volumeDosPontos(pontos, c.volumes, id);
     const notas = (c.notas ?? []).filter((x) => x.data > datas[0]);
     return [grafico({ pergunta: "O preço subiu ou caiu?", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
-      sub: `Fechamento de cada ${por === "mes" ? "mês" : por}, ajustado por desdobramentos e bonificações. Não inclui dividendos nem desconta a inflação.`,
+      sub: el("span", {}, `Fechamento de cada ${unidade}, ajustado por desdobramentos e bonificações, sem dividendos nem inflação. O eixo acompanha o período e não começa no zero.`,
+        volume ? " Barras: " : null, volume ? comTermo("volume negociado", termo("volume")) : null, volume ? ` em cada ${unidade}.` : null),
+      ajustado: true, volume: volume && { nome: "Volume", valores: volume, f: abreviado },
       rotulos: por === "mes" ? datas.map(mesAno) : datas.map(dia), eixo: por === "dia" ? datas.map((x) => dia(x).slice(0, 5)) : datas.map(mesAno),
       series: [{ nome: c.principal, valores: pontos.map((p) => p.preco), cor: "var(--s1)" }] }),
     ...notas.map((x) => el("p", { class: "sec outras" }, x.texto))];
@@ -426,6 +435,7 @@ const NOTAS = [
   "Dívida soma empréstimos, financiamentos e debêntures. Arrendamentos só entram quando a empresa os informa nessas contas.",
   "O preço antigo é dividido pela proporção de cada desdobramento ou bonificação posterior, para ser comparável ao de hoje. Dividendos não são descontados. O gráfico só aparece para empresas com esses eventos conferidos.",
   "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte.",
+  "Dividend yield: dividendos e JCP por ação informados pela B3, com direito adquirido nos últimos 12 meses, antes de impostos, divididos pelo último preço. Valores anteriores a desdobramentos, bonificações e grupamentos são ajustados.",
   "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
 ];
@@ -482,12 +492,13 @@ function secaoOpinioes(ficha, balanco) {
   ]);
 }
 
-/** Três números de partida, sem jargão, logo abaixo do nome. */
+/** Até quatro números de partida, logo abaixo do nome. */
 function painel(e, d, i) {
   const c = e.cotacao;
   const itens = [
     d.valores.lucro[i] != null && [d.valores.lucro[i] < 0 ? "Prejuízo no trimestre" : "Lucro no trimestre", abreviado(Math.abs(d.valores.lucro[i])), periodo(d.datas[i])],
     c && [`Preço da ação ${c.principal}`, reais(c.preco), `em ${dia(c.data)}`],
+    c?.dividendos && ["Dividend yield (12 meses)", pct2(c.dividendos.rendimento), `${reais(c.dividendos.porAcao)} por ação`],
     c?.valorMercado != null && ["Valor na bolsa", abreviado(c.valorMercado), "todas as ações somadas"],
   ].filter(Boolean);
   return itens.length ? el("dl", { class: "painel" }, ...itens.map(([nome, valor, nota]) => el("div", {}, el("dt", {}, nome), el("dd", {}, valor), el("dd", { class: "sec" }, nota)))) : null;
@@ -505,16 +516,16 @@ function paginaEmpresa(e, ficha) {
   pintarFav();
 
   const [abertura, ...frases] = resumir(d);
+  const caminho = "Um trimestre sozinho diz pouco. Veja o caminho até aqui.";
   const secoes = [
     ["resumo", "Resumo", secao("resumo", `Como foi o último trimestre d${quem}?`, abertura,
       [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
     ["noticias", "Notícias", (ficha && secaoNoticias(ficha, e.fatos)) ?? secaoFatos(e.fatos)],
     ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
-      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], "Um trimestre sozinho diz pouco. Veja o caminho até aqui.")],
-    ["trimestres", "Evolução", secao("trimestres", "Como o resultado evoluiu?", null,
-      evolucao(e), e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
-    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação e quanto ela distribui?", respostaPreco(e.cotacao),
-      [...graficoPreco(e.cotacao), ...precos(e), graficoProventos(e)])],
+      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "E quanto a bolsa paga por isso?" : caminho)],
+    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação e quanto ela distribui?", respostaValor(e.cotacao),
+      [...precos(e), ...graficoPreco(e.cotacao), graficoProventos(e)], caminho)],
+    ["trimestres", "Evolução", secao("trimestres", "Como o resultado evoluiu?", null, evolucao(e))],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
     ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),

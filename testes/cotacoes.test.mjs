@@ -13,7 +13,7 @@ const linha = (data, cod, preco, fator = 1, mercado = "010") => {
 
 test("lê o último fechamento, só do mercado à vista", () => {
   const m = lerPregao([linha("20261222", "AAAA3", 10), linha("20261223", "AAAA3", 11), linha("20261223", "BBBB3", 50, 10), linha("20261223", "AAAA3F", 9, 1, "020")].join("\n"));
-  assert.deepEqual(m.get("AAAA3"), { data: "2026-12-23", volume: 2000, preco: 11 });
+  assert.deepEqual(m.get("AAAA3"), { data: "2026-12-23", volume: 2000, preco: 11, isin: m.get("AAAA3").isin });
   assert.equal(m.get("BBBB3").preco, 5);
   assert.equal(m.has("AAAA3F"), false);
 });

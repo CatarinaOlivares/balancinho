@@ -9,6 +9,8 @@ import { baixarFechamentos, historicoDe } from "./historico.mjs";
 import { baixarBasileia } from "./capital.mjs";
 import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
+import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
+import { volumesDe } from "./volumes.mjs";
 import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -291,11 +293,21 @@ try {
 }
 
 const eventos = JSON.parse(readFileSync(join(RAIZ, "scripts", "desdobramentos.json"), "utf8"));
+const volumes = JSON.parse(readFileSync(join(RAIZ, "scripts", "volumes.json"), "utf8"));
 let fechamentos = [];
 try {
-  if (cotacoes.size) fechamentos = await baixarFechamentos(join(CACHE, "fechamentos.json"));
+  if (cotacoes.size) fechamentos = await baixarFechamentos(join(CACHE, "fechamentos.json"), volumes);
 } catch (e) {
   console.warn(`::warning::Histórico de preços indisponível: ${e.message}`);
+}
+
+let proventos = new Map();
+const negociados = new Set([...cotacoes.values()].map((c) => c.isin));
+try {
+  if (cotacoes.size) proventos = await baixarProventos([...empresas].filter(([cnpj]) => base.has(cnpj)).flatMap(([, e]) => [...e.tickers].map((t) => t.slice(0, 4))));
+  console.log(`Proventos por ação de ${proventos.size} empresas`);
+} catch (e) {
+  console.warn(`::warning::Proventos por ação indisponíveis: ${e.message}`);
 }
 
 let basileia = new Map();
@@ -343,6 +355,10 @@ for (const [cnpj, e] of empresas) {
   if (cotacao) {
     const raiz = cotacao.principal.slice(0, 4);
     cotacao.historico = historicoDe(cotacao.principal, fechamentos, eventos[raiz], cotacoes.get(cotacao.principal));
+    cotacao.volumes = cotacao.historico && volumesDe(cotacao.principal, volumes, fechamentos);
+    const bdr = /3[1-9]$/.test(cotacao.principal);
+    const porAcao = bdr ? null : proventosPorAcao(proventos.get(raiz), cotacoes.get(cotacao.principal).isin, negociados, new Date().toISOString().slice(0, 10));
+    cotacao.dividendos = porAcao == null ? null : { porAcao, rendimento: Math.round((porAcao / cotacao.preco) * 1e4) / 1e4 };
     cotacao.notas = (eventos[raiz] ?? []).filter((x) => x.nota).map((x) => ({ data: x.ex, texto: x.nota }));
     if (fechamentos.length && eventos[raiz] && !cotacao.historico) console.warn(`::warning::${cotacao.principal} sem histórico: confira desdobramentos.json`);
   }

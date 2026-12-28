@@ -164,6 +164,12 @@ export function respostaPreco(c) {
   return `A ação ${c.principal} fechou a ${reais(c.preco)} em ${dia(c.data)}.`;
 }
 
+/** Primeira frase da seção de preço: o que se paga e o que se recebe. */
+export function respostaValor(c) {
+  if (c.precoLucro == null) return respostaPreco(c);
+  return `${respostaPreco(c)} Equivale a ${vezes(c.precoLucro).replace("x", "")} anos do lucro atual.`;
+}
+
 /** Períodos à escolha no preço: [id, nome, meses, um ponto por]. */
 export const JANELAS_PRECO = [["3m", "3 meses", 3, "dia"], ["1a", "1 ano", 12, "semana"], ["2a", "2 anos", 24, "semana"], ["5a", "5 anos", 60, "mes"], ["10a", "10 anos", 120, "mes"]];
 
@@ -172,7 +178,7 @@ const recuar = (data, meses) => {
   const fimDoMes = new Date(Date.UTC(a, m - meses, 0)).getUTCDate();
   return new Date(Date.UTC(a, m - 1 - meses, Math.min(d, fimDoMes))).toISOString().slice(0, 10);
 };
-const GRUPO = {
+export const GRUPO = {
   dia: (d) => d,
   semana: (d) => Math.floor((Date.parse(d) / 864e5 + 3) / 7), // semana que começa na segunda
   mes: (d) => d.slice(0, 7),
@@ -185,6 +191,13 @@ export function recortarPreco(historico, id) {
   const grupos = new Map();
   for (const p of historico) if (p.data >= inicio) grupos.set(GRUPO[por](p.data), p);
   return [...grupos.values()];
+}
+
+/** Volume de cada ponto: o total do dia, da semana ou do mês, em milhares de reais. Null se não houver nenhum. */
+export function volumeDosPontos(pontos, volumes, id) {
+  const [, , , por] = JANELAS_PRECO.find((x) => x[0] === id);
+  const v = pontos.map((p) => volumes?.[por]?.[GRUPO[por](p.data)] ?? null);
+  return v.some((x) => x != null) ? v : null;
 }
 
 /** Só os períodos que o histórico cobre desde o começo, com folga de 45 dias. */

@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapa 1 pronta na branch `melhorias-leitura`, à espera de revisão.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: design da etapa 1 aprovado, na branch `melhorias-leitura`.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -26,10 +26,11 @@ Consulta feita em 28/12/2026. Valores do 3T26; preço de 23/12/2026.
 | Índice de Basileia | 15,45% | 13,45% | 15,97% | 15,09% | já no site |
 | P/L | 9,64 | 7,48 | 5,52 | 7,63 | já no site |
 | P/VP | 2,01 | 0,44 | 0,74 | 0,78 | já no site |
-| Proventos de 2025 ÷ valor de mercado atual | 10,5% | 8,1% | 8,2% | sem dado | cálculo novo |
+| Dividend yield em 12 meses | 2,37% | 3,97% | 11,35% | 8,05% | já no site (B3) |
 | Inadimplência ÷ carteira total | 2,35% | 6,40% | 4,26% | 4,11% | IF.data, relatório 16 |
 
 - **Inadimplência:** o relatório 16 tem o mesmo formato para os quatro bancos, mas só começa em março de 2025. O percentual difere do que cada banco divulga (o Itaú informa 2,0%). A página precisa dizer isso.
+- **Dividend yield:** usa a data de corte dos últimos 12 meses. O do Itaú é baixo porque o dividendo extra de R$ 1,87 por ação, de 09/12/2025, acabou de sair da janela.
 - **Inflação e CDI:** as séries 433 (IPCA) e 4391 (CDI) do Banco Central responderam. A 433 falhou no endereço `/ultimos/3`; usar `dataInicial` e `dataFinal`.
 - **Índice de eficiência fica de fora por enquanto.** No IF.data, o resultado da intermediação do BB no 3T26 é negativo, o que distorceria a conta. Falta uma definição que sirva aos quatro.
 
@@ -44,7 +45,7 @@ Consulta feita em 28/12/2026. Valores do 3T26; preço de 23/12/2026.
 | Botões pequenos para o dedo | Períodos em uma peça única, com 44 px de altura |
 | "R$ 47,7 bi" se partia no fim da linha | Espaço que não quebra, em todo o site |
 
-O design vale para as 340 empresas.
+O design vale para as 340 empresas. Depois da aprovação, em 28/12/2026, entraram três pedidos: dividend yield, indicadores de preço antes dos gráficos, e gráfico de preço com eixo ajustado ao período e volume. O volume, como o histórico de preço, existe só para os quatro bancos.
 
 ## Teste com leitores
 
@@ -52,9 +53,8 @@ Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular,
 
 ## Etapa 2: comparar
 
-1. **Pares.** `scripts/pares.json` define o grupo `bancos-grandes`. Uma seção nova, "Como o banco está perto dos outros?", mostra uma medida por vez, em barras, com o banco da página em destaque: ROE, P/L, P/VP e Basileia. A frase diz "o maior dos quatro", nunca "o melhor".
-2. **Rendimento em proventos.** Proventos do último ano ÷ valor de mercado atual, ao lado da parcela do lucro distribuída. Acima de 100% do lucro, a frase avisa que a empresa pagou mais do que lucrou no ano.
-3. **Inflação.** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
+1. **Pares.** `scripts/pares.json` define o grupo `bancos-grandes`. Uma seção nova, "Como o banco está perto dos outros?", mostra uma medida por vez, em barras, com o banco da página em destaque: ROE, P/L, P/VP, dividend yield e Basileia. A frase diz "o maior dos quatro", nunca "o melhor".
+2. **Inflação.** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
 
 **Pronto quando:** valores conferidos com a tabela acima, seção ausente em quem não tem pares, e fonte fora do ar não derruba a publicação.
 
@@ -96,6 +96,5 @@ Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular,
 
 ## Decisões pendentes
 
-1. Aprovar o design da etapa 1.
-2. Fazer o teste com leitores antes da etapa 2 (recomendado) ou depois.
-3. Trocar "Resultado da intermediação" por inadimplência no destaque.
+1. Fazer o teste com leitores antes da etapa 2 (recomendado) ou depois.
+2. Trocar "Resultado da intermediação" por inadimplência no destaque.

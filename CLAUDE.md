@@ -26,6 +26,8 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
 - `scripts/fatos.mjs`: 3 últimos fatos relevantes de cada empresa em 12 meses (CVM, conjunto IPE, baixado a cada execução).
 - `scripts/capital.mjs`: Índice de Basileia (IF.data do Banco Central). `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial.
+- `scripts/dividendos.mjs`: dividendos e JCP por ação em 12 meses (B3), pela data de corte. É a base do dividend yield.
+- `scripts/volumes.mjs`: volume por dia, semana e mês. `volumes.json` guarda o passado; para incluir uma empresa, rode `node scripts/gerar-volumes.mjs CÓDIGO` (alguns minutos).
 - `scripts/proventos.mjs`: reconhece as contas de dividendos e JCP pagos no fluxo de caixa.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
@@ -52,6 +54,8 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Períodos à escolha ficam em `JANELAS_RESULTADO` e `JANELAS_PRECO` (`site/leitura.js`). De 5 anos em diante, os resultados são anuais.
 - No celular, os cartões de número viram uma lista (`estilo.css`) e os botões têm pelo menos 44 px. No máximo 6 números em destaque: para entrar um, sai outro.
 - Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
-- IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
+- Dividend yield e proventos por ano são contas diferentes: o primeiro é por ação, em 12 meses e pela data de corte; o segundo é o total pago no ano fechado. Não divida um pelo valor de mercado para obter o outro.
+- Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.
+- Proventos por ação, IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

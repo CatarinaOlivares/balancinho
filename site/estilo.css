@@ -182,6 +182,13 @@ a.botao { display: inline-block; text-decoration: none; }
 .variou.bom { background: color-mix(in srgb, var(--bom) 12%, transparent); }
 .variou.ruim { background: color-mix(in srgb, var(--ruim) 12%, transparent); }
 
+/* Quanto a bolsa paga: quatro medidas em destaque, duas por linha */
+.secao > * + .periodos { margin-top: 16px; }
+.secao > .resposta + .periodos, .secao > h2 + .periodos { margin-top: 4px; }
+.valores { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
+.valores .valor { font-size: 1.9rem; }
+.volume { fill: var(--eixo); }
+
 /* Períodos: uma peça só, fácil de tocar */
 .periodos { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; background: var(--lavado); border-radius: 10px; }
 .periodos .botao { min-height: 38px; background: none; border: 0; border-radius: 8px; white-space: nowrap; }
@@ -207,6 +214,11 @@ a.botao { display: inline-block; text-decoration: none; }
   .secao > .blocos > .bloco > .valor { grid-area: 1 / 2; font-size: 1.35rem; text-align: right; }
   .secao > .blocos > .bloco > .delta { grid-area: 2 / 1; }
   .secao > .blocos > .bloco > .mini { justify-self: end; }
+  /* Os indicadores de preço continuam em cartões, dois por linha */
+  .secao > .blocos.valores { gap: 8px; background: none; border: 0; }
+  .secao > .blocos.valores > .bloco { padding: 14px; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }
+  .secao > .blocos.valores > .bloco > * { grid-area: auto / 1 / auto / -1; }
+  .secao > .blocos.valores > .bloco > .valor { font-size: 1.5rem; text-align: left; }
   .dobra summary, .leitura .cabeca .botao, a.botao { min-height: 44px; }
 }
 @media print { .indice, #progresso { display: none; } }
