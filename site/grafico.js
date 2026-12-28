@@ -31,8 +31,9 @@ addEventListener("scroll", esconderDica, { passive: true });
 addEventListener("hashchange", esconderDica);
 
 /** `cabeca` é a conclusão; `pergunta` vem acima dela e `sub`, texto ou elemento, abaixo.
+ * `eixo` traz rótulos mais curtos para o eixo, quando os da dica são longos.
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo. */
-export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, series, largura: L = 520 }) {
+export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520 }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const [min, max] = [marcas[0], marcas.at(-1)];
@@ -48,7 +49,7 @@ export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, serie
       el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
   }
   const pula = Math.ceil(rotulos.length / 6);
-  rotulos.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: cx(i), y: A - 6, "text-anchor": "middle" }, r)));
+  eixo.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: A - 6, "text-anchor": "middle" }, r)));
 
   const realce = tipo === "linha"
     ? el("line", { y1: M.t, y2: A - M.b, stroke: "var(--eixo)", visibility: "hidden" })

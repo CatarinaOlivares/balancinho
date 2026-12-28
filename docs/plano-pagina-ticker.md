@@ -8,7 +8,8 @@ Piloto: ITUB4. Situação em 28/12/2026: fase 1 pronta na branch `fase-1-pagina-
 |---|---|
 | Repositório | `origin` é o fork `CatarinaOlivares/balancinho`; `upstream` é o original |
 | Fluxo | Uma branch por fase. Só o merge na `main` publica, e quem decide o merge é a dona do repositório |
-| Preço | Fechamento mensal em 5 anos, ajustado por desdobramentos e bonificações, como no Google |
+| Preço | De 3 meses a 10 anos, à escolha, ajustado por desdobramentos e bonificações, como no Google |
+| Resultados | 1 e 2 anos por trimestre; 5 e 10 anos por ano |
 | Proventos | Total pago por ano, em reais, tirado do fluxo de caixa. Sem valor por ação |
 
 ## O que foi verificado

@@ -14,7 +14,8 @@ const SAIDA = join(RAIZ, "site", "dados");
 const BASE = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC";
 const CACHE_HORAS = +(process.env.CACHE_HORAS ?? 24);
 const ANO = new Date().getFullYear();
-const ANOS = Array.from({ length: 6 }, (_, i) => ANO - 5 + i);
+const ANOS = Array.from({ length: 11 }, (_, i) => ANO - 10 + i);
+const COLUNAS_TABELA = 6; // as demonstrações completas guardam só os últimos períodos, para o arquivo ficar leve
 
 mkdirSync(CACHE, { recursive: true });
 
@@ -267,7 +268,7 @@ function montar(e, v, anual) {
   }
   for (const k in s) s[k] = s[k].map(arred);
 
-  const demonstracao = (p) => [...bruto]
+  const demonstracao = (p) => [...bruto].map(([k, x]) => [k, x.slice(-COLUNAS_TABELA)])
     .filter(([k, x]) => k.includes("|") && k.startsWith(p) && x.some((y) => y))
     .sort(([a], [b]) => (cod(a) < cod(b) ? -1 : cod(a) > cod(b) ? 1 : 0))
     .map(([k, x]) => ({ c: cod(k), d: nomes.get(k), v: x.map(arred) }));
@@ -316,6 +317,7 @@ for (const [cnpj, e] of empresas) {
   if (cotacao) {
     const raiz = cotacao.principal.slice(0, 4);
     cotacao.historico = historicoDe(cotacao.principal, fechamentos, eventos[raiz], cotacoes.get(cotacao.principal));
+    cotacao.notas = (eventos[raiz] ?? []).filter((x) => x.nota).map((x) => ({ data: x.ex, texto: x.nota }));
     if (fechamentos.length && eventos[raiz] && !cotacao.historico) console.warn(`::warning::${cotacao.principal} sem histórico: confira desdobramentos.json`);
   }
   const tickers = [...new Set([...e.tickers, ...(cotacao?.precos.map((p) => p.t) ?? [])])].sort();

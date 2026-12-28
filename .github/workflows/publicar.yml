@@ -35,6 +35,8 @@ jobs:
         with:
           path: .cache
           key: cvm-${{ steps.semana.outputs.valor }}-${{ hashFiles('scripts/atualizar.mjs') }}
+          # Reaproveita os preços antigos; os arquivos da CVM com mais de uma semana são baixados de novo.
+          restore-keys: cvm-
       - run: npm run atualizar
         env:
           CACHE_HORAS: 168

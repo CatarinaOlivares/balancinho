@@ -22,7 +22,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/atualizar.mjs`: lê os cadastros (FCA) e as demonstrações (ITR e DFP) da CVM, calcula os indicadores e grava `site/dados/indice.json` e `site/dados/empresas/<código CVM>.json`.
 - `scripts/calculo.mjs`: regras de cálculo puras, testáveis sem baixar nada.
 - `scripts/cotacoes.mjs`: preços da B3, valor de mercado, P/L e P/VP.
-- `scripts/historico.mjs`: preço de fim de mês em 5 anos, ajustado por desdobramentos e bonificações.
+- `scripts/historico.mjs`: preços de até 10 anos (por dia, semana ou mês, conforme a idade), ajustados por desdobramentos e bonificações.
 - `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
@@ -45,6 +45,8 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - BDR mostra só o preço, porque a CVM não informa a proporção em relação às ações.
 - O preço antigo é ajustado só por desdobramentos e bonificações, nunca por proventos. Se a B3 marcar um evento (EB ou EG) que não está em `desdobramentos.json`, o histórico some e o log avisa.
 - Ficha com `revisadoEm: null` é rascunho: aparece só em localhost. Nunca preencha essa data sem a revisão do dono do repositório. Resumos têm palavras próprias, e todo item tem autor, data e link.
+- São 11 anos de arquivos da CVM. As demonstrações completas (`linhas`) guardam só os últimos 6 períodos, para o JSON ficar leve; os indicadores guardam todos.
+- Períodos à escolha ficam em `JANELAS_RESULTADO` e `JANELAS_PRECO` (`site/leitura.js`). De 5 anos em diante, os resultados são anuais.
 - Na página da empresa, cada seção abre com uma pergunta e responde na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

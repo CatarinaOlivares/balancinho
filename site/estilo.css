@@ -137,3 +137,6 @@ a.botao { display: inline-block; text-decoration: none; }
 .selo.oficial { border-color: var(--bom); color: var(--bom); }
 .antiga { padding: 8px 12px; border-left: 3px solid var(--s2); background: var(--lavado); font-size: .875rem; }
 .dobra .fonte { background: var(--plano); }
+.periodos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 16px; }
+.periodos .botao { padding: 6px 12px; font-size: .875rem; }
+.periodos + div > .sec { margin-bottom: 12px; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ajustar, eventoSemRegistro, historicoDe } from "../scripts/historico.mjs";
+import { ajustar, calendario, eventoSemRegistro, historicoDe } from "../scripts/historico.mjs";
 
 const BB = [{ ex: "2024-04-16", fator: 2 }];
 const ITAU = [{ ex: "2025-03-18", fator: 1.1 }, { ex: "2025-12-26", fator: 1.03 }];
@@ -18,11 +18,19 @@ test("acumula eventos seguidos e mantém dado ausente", () => {
 });
 
 test("evento marcado pela B3 e não registrado derruba o histórico", () => {
-  const f = [{ data: "2026-11-30", precos: { BBAS3: 20 } }];
+  const f = [{ data: "2026-11-30", precos: { BBAS3: 20 }, marcados: [] }];
   const atual = { data: "2026-12-23", preco: 10 };
   assert.equal(eventoSemRegistro("2026-12-20", BB), true);
   assert.equal(eventoSemRegistro("2024-04-17", BB), false);
   assert.equal(historicoDe("BBAS3", f, BB, { ...atual, evento: "2026-12-20" }), null);
   assert.equal(historicoDe("BBAS3", f, undefined, atual), null);
+  assert.equal(historicoDe("BBAS3", [{ ...f[0], marcados: ["BBAS3"] }], BB, atual), null);
   assert.deepEqual(historicoDe("BBAS3", f, BB, atual), [{ data: "2026-11-30", preco: 20 }, { data: "2026-12-23", preco: 10 }]);
+});
+
+test("calendário cobre 10 anos: meses, depois semanas, depois dias", () => {
+  const c = calendario(new Date("2026-12-28T12:00:00Z")).map(([d]) => new Date(d).toISOString().slice(0, 10));
+  assert.equal(c[0], "2016-11-30");
+  assert.equal(c.at(-1), "2026-12-27");
+  assert.ok(c.length < 350, String(c.length));
 });

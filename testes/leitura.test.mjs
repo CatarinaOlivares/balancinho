@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comparar, concluir, concluirPreco, numeros, posicaoAntes, respostaTrimestres, resumir } from "../site/leitura.js";
+import { comparar, concluir, concluirPreco, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, resumir } from "../site/leitura.js";
 
 const DATAS = ["2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"];
 const vazio = Array(5).fill(null);
@@ -38,23 +38,49 @@ test("dado ausente some da frase, nunca vira zero", () => {
   assert.ok(!numeros(banco([1e6, 1e6, 1e6, 1e6, 1e6])).some(([nome]) => nome === "Perdas com crédito"));
 });
 
-test("resposta dos trimestres conta altas e prejuízos", () => {
-  assert.match(respostaTrimestres(banco([11306, 11907, 11636, 11979, 12227])), /subiu em 3 dos últimos 4/);
-  assert.equal(respostaTrimestres(banco([1, 2, 3, 4, 5])), "O lucro subiu a cada trimestre.");
-  assert.equal(respostaTrimestres(banco([1, -2, 3, 4, 5])), "Houve prejuízo em 1 dos 5 trimestres.");
-  assert.equal(respostaTrimestres(banco([1, null, 3, 4, 5])), null);
+test("resposta da evolução conta altas e prejuízos, por trimestre ou por ano", () => {
+  assert.match(respostaEvolucao(banco([11306, 11907, 11636, 11979, 12227]), 5), /subiu em 3 dos últimos 4 trimestres/);
+  assert.equal(respostaEvolucao(banco([1, 2, 3, 4, 5]), 5), "O lucro subiu a cada trimestre.");
+  assert.equal(respostaEvolucao(banco([1, -2, 3, 4, 5]), 5), "Houve prejuízo em 1 dos 5 trimestres.");
+  assert.equal(respostaEvolucao(banco([1, 2, 3, 2, 5]), 5, true), "O lucro subiu em 3 dos últimos 4 anos, sempre comparando com o ano anterior.");
+  assert.equal(respostaEvolucao(banco([1, null, 3, 4, 5]), 5), null);
 });
 
 test("conclusão do gráfico em valores e em porcentagem", () => {
   assert.equal(concluir("O lucro", [100, 0, 0, 0, 108], DATAS), "O lucro subiu 8,0% em um ano");
   assert.equal(concluir("O lucro", [100, 0, 0, 0, 99], DATAS), "O lucro ficou estável em um ano");
-  assert.equal(concluir("O retorno", [0.1, 0, 0, 0, 0.15], DATAS, true), "O retorno subiu de 10,0% para 15,0% em um ano");
-  assert.equal(concluir("O lucro", vazio, DATAS), "O lucro: sem dado no 3T26");
+  assert.equal(concluir("O retorno", [0.1, 0, 0, 0, 0.15], DATAS, { porcento: true }), "O retorno subiu de 10,0% para 15,0% em um ano");
+  assert.equal(concluir("O lucro", vazio, DATAS), "O lucro: sem dado em 3T26");
 });
 
-test("conclusão do preço usa o mesmo mês do ano anterior", () => {
+test("conclusão em anos compara as pontas; sem dado no começo, usa o mais antigo e diz qual", () => {
+  const anos = ["2016", "2017", "2018", "2019"].map((a) => `${a}-12-31`);
+  const op = { n: 10, anual: true };
+  assert.equal(concluir("O lucro", [100, 1, 1, 150], anos, op), "O lucro subiu 50,0% de 2016 a 2019");
+  assert.equal(concluir("O lucro", [null, 100, 1, 90], anos, op), "O lucro caiu 10,0% de 2017 a 2019");
+  assert.equal(concluir("O lucro", [100, 1, 1, 250], anos, op), "O lucro chegou a 2,5 vezes o valor de 2016");
+  assert.equal(concluir("O retorno", [0.1, 0, 0, 0.2], anos, { ...op, porcento: true }), "O retorno foi de 10,0% em 2016 para 20,0% em 2019");
+  assert.equal(semNbsp(concluir("O lucro", [null, null, null, 2e6], anos, op)), "O lucro: R$ 2,0 bi em 2019");
+});
+
+test("conclusão do preço compara as pontas do período", () => {
   const h = [{ data: "2025-12-30", preco: 20 }, { data: "2026-11-30", preco: 9 }, { data: "2026-12-23", preco: 10 }];
-  assert.equal(concluirPreco(h), "A ação está 50,0% abaixo do preço do fim de dez/25");
+  assert.equal(semNbsp(concluirPreco(h, "1 ano")), "Em 1 ano, o preço caiu 50,0%: de R$ 20,00 para R$ 10,00");
+  assert.equal(semNbsp(concluirPreco([h[2], h[2]], "3 meses")), "Em 3 meses, o preço ficou quase igual: R$ 10,00");
+});
+
+test("recorte do preço guarda o último fechamento de cada dia, semana ou mês", () => {
+  const h = ["2025-12-01", "2025-12-30", "2026-10-05", "2026-10-09", "2026-10-12", "2026-12-22", "2026-12-23"].map((data, preco) => ({ data, preco }));
+  assert.deepEqual(recortarPreco(h, "3m").map((p) => p.data), ["2026-10-05", "2026-10-09", "2026-10-12", "2026-12-22", "2026-12-23"]);
+  assert.deepEqual(recortarPreco(h, "1a").map((p) => p.data), ["2025-12-30", "2026-10-09", "2026-10-12", "2026-12-23"]);
+  assert.deepEqual(recortarPreco(h, "5a").map((p) => p.data), ["2025-12-30", "2026-10-12", "2026-12-23"]);
+});
+
+test("só oferece períodos que os dados cobrem", () => {
+  assert.deepEqual(janelasPreco([{ data: "2025-12-30" }, { data: "2026-12-23" }]).map((x) => x[0]), ["3m", "1a"]);
+  const e = (t, a) => ({ trimestral: { datas: Array(t) }, anual: a ? { datas: Array(a) } : null });
+  assert.deepEqual(janelasResultado(e(5, 0)).map((x) => x[0]), ["1a"]);
+  assert.deepEqual(janelasResultado(e(43, 10)).map((x) => x[0]), ["1a", "2a", "5a", "10a"]);
 });
 
 test("nenhuma frase recomenda ou julga a ação", () => {

@@ -3,9 +3,16 @@
     { "ex": "2024-04-16", "fator": 2, "motivo": "Desdobramento de 100%" }
   ],
   "BBDC": [
+    { "ex": "2017-05-02", "fator": 1.1, "motivo": "Bonificação de 10%" },
+    { "ex": "2018-04-02", "fator": 1.1, "motivo": "Bonificação de 10%" },
+    { "ex": "2019-04-01", "fator": 1.2, "motivo": "Bonificação de 20%" },
+    { "ex": "2020-04-14", "fator": 1.1, "motivo": "Bonificação de 10%" },
+    { "ex": "2021-04-19", "fator": 1.1, "motivo": "Bonificação de 10%" },
     { "ex": "2022-04-19", "fator": 1.1, "motivo": "Bonificação de 10%" }
   ],
   "ITUB": [
+    { "ex": "2018-11-21", "fator": 1.5, "motivo": "Desdobramento de 50%" },
+    { "ex": "2021-10-04", "fator": 1, "motivo": "Cisão da participação na XP", "nota": "Em outubro de 2021, o Itaú separou sua participação na XP e a entregou aos acionistas. Parte da queda daquele mês vem daí, não de perda para quem tinha a ação." },
     { "ex": "2025-03-18", "fator": 1.1, "motivo": "Bonificação de 10%" },
     { "ex": "2025-12-26", "fator": 1.03, "motivo": "Bonificação de 3%" }
   ],

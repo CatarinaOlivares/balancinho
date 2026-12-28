@@ -1,10 +1,12 @@
-// Preço de fim de mês dos últimos 5 anos, ajustado por desdobramentos e bonificações.
-// A B3 publica o preço do dia, sem ajuste. Os eventos ficam em desdobramentos.json, pelas
-// quatro letras do código; empresa fora do arquivo não foi conferida e fica sem histórico.
+// Preços de até 10 anos, ajustados por desdobramentos e bonificações: por dia nos últimos 3 meses,
+// por semana até 2 anos e por mês até 10 anos. A B3 publica o preço do dia, sem ajuste. Os eventos
+// ficam em desdobramentos.json, pelas quatro letras do código; empresa fora do arquivo não foi
+// conferida e fica sem histórico.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { baixarDia, lerPregao } from "./cotacoes.mjs";
 
-const MESES = 60;
+const DIA = 864e5;
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** Traz um preço antigo para a quantidade de ações de hoje. Não desconta proventos. */
 export function ajustar(preco, data, eventos) {
@@ -13,41 +15,59 @@ export function ajustar(preco, data, eventos) {
   return Math.round((preco / fator) * 100) / 100;
 }
 
-/** A B3 marcou um evento recente que ainda não está em desdobramentos.json? */
+/** A B3 marcou um evento que não está em desdobramentos.json? */
 export function eventoSemRegistro(marcadoEm, eventos) {
   if (!marcadoEm) return false;
-  const limite = new Date(Date.parse(marcadoEm) - 60 * 864e5).toISOString().slice(0, 10);
+  const limite = iso(Date.parse(marcadoEm) - 120 * DIA);
   return !eventos.some((e) => e.ex <= marcadoEm && e.ex >= limite);
 }
 
-/** Série [{ data, preco }] com um ponto por mês e o último fechamento; null se não for confiável. */
+/** Série [{ data, preco }], do mais antigo ao último fechamento; null se não for confiável. */
 export function historicoDe(ticker, fechamentos, eventos, atual) {
-  if (!eventos || !atual || eventoSemRegistro(atual.evento, eventos)) return null;
-  const serie = fechamentos.map(({ data, precos }) => ({ data, preco: ajustar(precos[ticker] ?? null, data, eventos) }));
-  while (serie.length && serie[0].preco == null) serie.shift();
+  if (!eventos || !atual) return null;
+  const marcas = [atual.evento, ...fechamentos.filter((f) => f.marcados.includes(ticker)).map((f) => f.data)];
+  if (marcas.some((m) => eventoSemRegistro(m, eventos))) return null;
+  const serie = fechamentos.filter((f) => f.precos[ticker] != null && f.data < atual.data)
+    .map((f) => ({ data: f.data, preco: ajustar(f.precos[ticker], f.data, eventos) }));
   return serie.length ? [...serie, { data: atual.data, preco: atual.preco }] : null;
 }
 
-async function fechamentoDoMes(ano, mes) {
-  const fim = Date.UTC(ano, mes + 1, 0);
-  for (let i = 0; i < 10; i++) {
-    const d = new Date(fim - i * 864e5);
-    if (d.getUTCDay() % 6 === 0) continue;
-    const texto = await baixarDia(d);
-    if (texto) return { data: d.toISOString().slice(0, 10), precos: Object.fromEntries([...lerPregao(texto)].map(([t, c]) => [t, c.preco])) };
-  }
-  throw new Error(`Sem pregão no fim de ${mes + 1}/${ano}`);
+/** Períodos a buscar, como [último dia, quantos dias recuar até achar um pregão]. */
+export function calendario(hoje) {
+  const lista = [];
+  const [a, m] = [hoje.getUTCFullYear(), hoje.getUTCMonth()];
+  const base = Date.UTC(a, m, hoje.getUTCDate());
+  const diario = base - 95 * DIA, semanal = Date.UTC(a - 2, m, 1);
+  for (let k = 121; k >= 24; k--) lista.push([Date.UTC(a, m - k + 1, 0), 10]);
+  for (let d = semanal; d < diario; d += DIA) if (new Date(d).getUTCDay() === 5) lista.push([d, 5]);
+  for (let d = diario; d < base; d += DIA) lista.push([d, 1]);
+  return lista;
 }
 
-/** Último pregão de cada um dos 60 meses já encerrados. Mês encerrado não muda, então o cache não vence. */
+/** Fechamentos de todas as ações em cada período. Pregão passado não muda, então o cache não vence. */
 export async function baixarFechamentos(arquivo, hoje = new Date()) {
-  const guardados = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, "utf8")) : {};
-  const meses = Array.from({ length: MESES }, (_, i) => new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() - MESES + i, 1)));
-  const id = (d) => d.toISOString().slice(0, 7);
-  const faltam = meses.filter((d) => !guardados[id(d)]);
-  for (let i = 0; i < faltam.length; i += 6) {
-    await Promise.all(faltam.slice(i, i + 6).map(async (d) => { guardados[id(d)] = await fechamentoDoMes(d.getUTCFullYear(), d.getUTCMonth()); }));
-  }
-  if (faltam.length) writeFileSync(arquivo, JSON.stringify(guardados));
-  return meses.map((d) => guardados[id(d)]);
+  const antigos = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, "utf8")) : {};
+  const usados = {};
+  const doDia = async (ms) => {
+    if (new Date(ms).getUTCDay() % 6 === 0) return null;
+    const data = iso(ms);
+    if (!(data in usados)) usados[data] = data in antigos ? antigos[data] : baixarDia(new Date(ms)).then((texto) => {
+      if (!texto) return null;
+      const pregao = [...lerPregao(texto)];
+      return { data, precos: Object.fromEntries(pregao.map(([t, c]) => [t, c.preco])), marcados: pregao.filter(([, c]) => c.evento).map(([t]) => t) };
+    });
+    return (usados[data] = await usados[data]);
+  };
+  const periodos = calendario(hoje);
+  let proximo = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (proximo < periodos.length) {
+      const [fim, recuo] = periodos[proximo++];
+      for (let i = 0; i < recuo; i++) if (await doDia(fim - i * DIA)) break;
+    }
+  }));
+  // Sem pregão pode ser arquivo ainda não publicado: nos últimos dias, tenta de novo na próxima vez.
+  const recente = iso(hoje.getTime() - 7 * DIA);
+  writeFileSync(arquivo, JSON.stringify(Object.fromEntries(Object.entries(usados).filter(([d, x]) => x || d < recente))));
+  return Object.values(usados).filter(Boolean).sort((x, y) => (x.data < y.data ? -1 : 1));
 }

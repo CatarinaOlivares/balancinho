@@ -1,7 +1,7 @@
 import { grafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirPreco, numeros, posicaoAntes, respostaNumeros, respostaPreco, respostaTrimestres, resumir } from "./leitura.js";
+import { concluir, concluirPreco, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPreco, resumir } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -185,7 +185,7 @@ function inicio(todas) {
 }
 
 // ---------- Página da empresa ----------
-const estado = { visao: "trimestral", tabela: "dre" };
+const estado = { visao: "trimestral", tabela: "dre", resultado: "1a", preco: "5a" };
 
 /** Cartões com valor, variação e como ler. Item: [nome, formato, série, como ler, subir é bom, verbete]. */
 function blocos(lista, i, j, per) {
@@ -230,33 +230,71 @@ function precos(e) {
     outras ? el("p", { class: "sec outras" }, `Outros códigos da mesma empresa: ${outras}`) : null];
 }
 
-/** Um gráfico por pergunta, com a conclusão no título. Sempre os últimos 5 trimestres. */
-function graficosLeigos(d) {
+/** Um gráfico por pergunta, com a conclusão no título, para os últimos `n` trimestres ou anos. */
+function graficosLeigos(d, n, anual) {
+  const fim = (sujeito, s, porcento = false) => concluir(sujeito, s, d.datas, { porcento, n, anual });
+  const quando = anual ? ` no fim de ${periodo(d.datas.at(-1), true)}` : "";
   const v = d.valores, r = d.razoes, i = d.datas.length - 1;
-  const lucro = { pergunta: "O lucro está crescendo?", cabeca: concluir("O lucro", v.lucro, d.datas), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
-  const roe = { pergunta: "O dinheiro dos sócios está rendendo?", cabeca: concluir("O retorno", r.roe, d.datas, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
-  const receita = { pergunta: "Está vendendo mais?", cabeca: concluir("A receita", v.receita, d.datas), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
-  const patrimonio = { pergunta: "O patrimônio está aumentando?", cabeca: concluir("O patrimônio", v.plControl, d.datas), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
+  const lucro = { pergunta: "O lucro está crescendo?", cabeca: fim("O lucro", v.lucro), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
+  const roe = { pergunta: "O dinheiro dos sócios está rendendo?", cabeca: fim("O retorno", r.roe, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
+  const receita = { pergunta: "Está vendendo mais?", cabeca: fim("A receita", v.receita), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
+  const patrimonio = { pergunta: "O patrimônio está aumentando?", cabeca: fim("O patrimônio", v.plControl), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
   const dl = v.dividaLiquida?.[i];
   const itens = {
-    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: concluir("A reserva para perdas", v.perdasCredito, d.datas), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, patrimonio],
+    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, patrimonio],
     seguradora: [receita, lucro, roe, patrimonio],
     geral: [receita, lucro,
-      { pergunta: "Quanto das vendas vira lucro?", cabeca: concluir("A margem líquida", r.margemLiquida, d.datas, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
-      { pergunta: "A dívida cabe no caixa?", cabeca: dl == null ? "Dívida e caixa" : dl <= 0 ? `O caixa cobre a dívida e sobram ${abreviado(-dl)}` : `A dívida supera o caixa em ${abreviado(dl)}`, titulo: "Dívida e caixa", termo: "divida-bruta", f: abreviado, series: [["Dívida bruta", v.divida], ["Caixa e aplicações", v.caixa]] },
-      { pergunta: "Entrou dinheiro de verdade?", cabeca: concluir("O caixa da operação", v.fco, d.datas), titulo: "Caixa da operação", termo: "caixa-operacional", f: abreviado, series: [["Caixa da operação", v.fco]] },
+      { pergunta: "Quanto das vendas vira lucro?", cabeca: fim("A margem líquida", r.margemLiquida, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
+      { pergunta: "A dívida cabe no caixa?", cabeca: dl == null ? "Dívida e caixa" : dl <= 0 ? `O caixa cobre a dívida e sobram ${abreviado(-dl)}${quando}` : `A dívida supera o caixa em ${abreviado(dl)}${quando}`, titulo: "Dívida e caixa", termo: "divida-bruta", f: abreviado, series: [["Dívida bruta", v.divida], ["Caixa e aplicações", v.caixa]] },
+      { pergunta: "Entrou dinheiro de verdade?", cabeca: fim("O caixa da operação", v.fco), titulo: "Caixa da operação", termo: "caixa-operacional", f: abreviado, series: [["Caixa da operação", v.fco]] },
       roe],
   }[d.tipo];
-  const rotulos = d.datas.slice(-5).map((x) => periodo(x));
+  const rotulos = d.datas.slice(-n).map((x) => periodo(x, anual));
   return itens.filter((g) => g.series.some(([, s]) => s?.[i] != null)).map((g) => grafico({ tipo: "barra", largura: 340, ...g, rotulos,
-    sub: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-5), cor: `var(--s${k + 1})` })) }));
+    sub: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) }));
+}
+
+/** Botões de período: guardam a escolha e redesenham só a própria área. */
+function comPeriodos(rotulo, opcoes, chaveEstado, desenhar) {
+  const area = el("div");
+  const botoes = opcoes.map(([id, nome]) => {
+    const b = el("button", { class: "botao", type: "button" }, nome);
+    b.addEventListener("click", () => { estado[chaveEstado] = id; pintar(); });
+    return [id, b];
+  });
+  const pintar = () => {
+    // A empresa pode não ter o período escolhido na página anterior: usa o mais longo disponível.
+    const atual = (opcoes.find(([id]) => id === estado[chaveEstado]) ?? opcoes.at(-1));
+    for (const [id, b] of botoes) b.setAttribute("aria-pressed", String(id === atual[0]));
+    area.replaceChildren(...desenhar(atual).filter(Boolean));
+  };
+  pintar();
+  return [el("div", { class: "periodos", role: "group", "aria-label": rotulo }, ...botoes.map(([, b]) => b)), area];
+}
+
+function evolucao(e) {
+  return comPeriodos("Período dos resultados", janelasResultado(e), "resultado", ([, , base, n]) => {
+    const anual = base === "anual";
+    const d = { ...e[base], tipo: e.tipo };
+    const resposta = respostaEvolucao(d, n, anual);
+    return [resposta ? el("p", { class: "resposta", role: "status" }, resposta) : null,
+      anual ? el("p", { class: "sec" }, `Um ponto por ano completo, até ${periodo(d.datas.at(-1), true)}. Os valores não descontam a inflação.`) : null,
+      el("div", { class: "cartas" }, ...graficosLeigos(d, n, anual))];
+  });
 }
 
 function graficoPreco(c) {
-  if (!c?.historico) return null;
-  return grafico({ pergunta: "O preço subiu ou caiu?", cabeca: concluirPreco(c.historico), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
-    sub: "Fechamento de cada mês em 5 anos, ajustado por desdobramentos e bonificações. Não inclui dividendos.",
-    rotulos: c.historico.map((p) => mesAno(p.data)), series: [{ nome: c.principal, valores: c.historico.map((p) => p.preco), cor: "var(--s1)" }] });
+  if (!c?.historico) return [];
+  return comPeriodos("Período do preço", janelasPreco(c.historico), "preco", ([id, nome, , por]) => {
+    const pontos = recortarPreco(c.historico, id);
+    const datas = pontos.map((p) => p.data);
+    const notas = (c.notas ?? []).filter((x) => x.data > datas[0]);
+    return [grafico({ pergunta: "O preço subiu ou caiu?", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
+      sub: `Fechamento de cada ${por === "mes" ? "mês" : por}, ajustado por desdobramentos e bonificações. Não inclui dividendos nem desconta a inflação.`,
+      rotulos: por === "mes" ? datas.map(mesAno) : datas.map(dia), eixo: por === "dia" ? datas.map((x) => dia(x).slice(0, 5)) : datas.map(mesAno),
+      series: [{ nome: c.principal, valores: pontos.map((p) => p.preco), cor: "var(--s1)" }] }),
+    ...notas.map((x) => el("p", { class: "sec outras" }, x.texto))];
+  });
 }
 
 function graficos(d, n, anual) {
@@ -281,8 +319,9 @@ function graficos(d, n, anual) {
     .map(grafico);
 }
 
-function composicao(d, i, qual, titulo, sub) {
+function composicao(d, qual, titulo, sub) {
   const linhas = d.linhas[qual];
+  const i = (linhas[0]?.v.length ?? 0) - 1; // as linhas trazem só os últimos períodos
   const total = linhas.find((l) => /^\d$/.test(l.c))?.v[i];
   if (!total) return null;
   // Abre o 1º nível no 2º, menos o patrimônio líquido, que se lê melhor inteiro.
@@ -305,14 +344,13 @@ function composicao(d, i, qual, titulo, sub) {
 }
 
 function tabela(d, anual) {
-  const n = Math.min(d.datas.length, 6);
-  const ini = d.datas.length - n;
-  const linhas = d.linhas[estado.tabela].filter((l) => l.v.slice(ini).some((x) => x));
+  const linhas = d.linhas[estado.tabela];
+  const n = linhas[0]?.v.length ?? 0;
   return el("div", { class: "rola" }, el("table", {},
-    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "R$ milhões"), ...d.datas.slice(ini).reverse().map((x) => el("th", { scope: "col" }, periodo(x, anual))))),
+    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "R$ milhões"), ...d.datas.slice(d.datas.length - n).reverse().map((x) => el("th", { scope: "col" }, periodo(x, anual))))),
     el("tbody", {}, ...linhas.map((l) => el("tr", { class: l.c.length <= 4 ? "n1" : "n3" },
       el("td", { class: "conta" }, comTermo(l.d, termoDaConta(l.d))),
-      ...l.v.slice(ini).reverse().map((x) => el("td", {}, x == null ? "–" : (x / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }))))))));
+      ...[...l.v].reverse().map((x) => el("td", {}, x == null ? "–" : (x / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }))))))));
 }
 
 function grupoBotoes(rotulo, opcoes, atual, aoEscolher) {
@@ -358,12 +396,12 @@ function aprofundamento(e) {
     area.replaceChildren(
       el("div", { class: "filtros" }, grupoBotoes("Período", visoes, anual ? "anual" : "trimestral", (x) => { estado.visao = x; pintar(); })),
       el("h3", {}, `O balanço em ${d.datas[i].split("-").reverse().join("/")}`),
-      el("div", { class: "cartas" }, composicao(d, i, "ativo", "O que a empresa tem", "Ativo: bens, dinheiro e valores a receber"),
-        composicao(d, i, "passivo", "De onde veio o dinheiro", "Passivo: dívidas, obrigações e capital dos sócios")),
+      el("div", { class: "cartas" }, composicao(d, "ativo", "O que a empresa tem", "Ativo: bens, dinheiro e valores a receber"),
+        composicao(d, "passivo", "De onde veio o dinheiro", "Passivo: dívidas, obrigações e capital dos sócios")),
       el("h3", {}, `Outros números, ${periodo(d.datas[i], anual)}`),
       el("div", { class: "blocos" }, ...blocos(outrosNumeros(d), i, j, anual ? "ano anterior" : j < 0 ? "" : periodo(d.datas[j]))),
-      el("h3", {}, anual ? "Os últimos 5 anos" : "Os últimos 12 trimestres"),
-      el("div", { class: "cartas" }, ...graficos(d, anual ? 5 : 12, anual)),
+      el("h3", {}, anual ? "Os últimos anos" : "Os últimos 12 trimestres"),
+      el("div", { class: "cartas" }, ...graficos(d, anual ? 10 : 12, anual)),
       el("h3", {}, "Demonstrações completas"), areaTabela);
   };
   pintar();
@@ -438,10 +476,10 @@ function paginaEmpresa(e, ficha) {
     ficha && ["noticias", "Notícias", secaoNoticias(ficha)],
     ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
       [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], "Um trimestre sozinho diz pouco. Veja o caminho até aqui.")],
-    ["trimestres", "Trimestres", secao("trimestres", "Como foram os últimos 5 trimestres?", respostaTrimestres(d),
-      [el("div", { class: "cartas" }, ...graficosLeigos(d))], e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
+    ["trimestres", "Evolução", secao("trimestres", "Como o resultado evoluiu?", null,
+      evolucao(e), e.cotacao ? "E quanto a bolsa paga por isso?" : null)],
     e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação?", respostaPreco(e.cotacao),
-      [graficoPreco(e.cotacao), ...precos(e)])],
+      [...graficoPreco(e.cotacao), ...precos(e)])],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
     ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),

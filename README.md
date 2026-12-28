@@ -31,7 +31,7 @@ O GitHub pausa agendamentos em repositórios públicos após 60 dias sem commits
 
 ## Desdobramentos e bonificações
 
-A B3 publica o preço do dia, sem ajuste. Para o histórico de uma empresa aparecer, registre os eventos dos últimos 5 anos em `scripts/desdobramentos.json`: `ex` é o primeiro dia de negociação após o evento e `fator`, quantas ações cada ação antiga virou (1,1 em uma bonificação de 10%).
+A B3 publica o preço do dia, sem ajuste. Para o histórico de uma empresa aparecer, registre os eventos dos últimos 10 anos em `scripts/desdobramentos.json`: `ex` é o primeiro dia de negociação após o evento e `fator`, quantas ações cada ação antiga virou (1,1 em uma bonificação de 10%). Para explicar uma queda que não é desdobramento, como uma cisão, use `fator` 1 e escreva a `nota`.
 
 ## Código de negociação errado ou ausente
 

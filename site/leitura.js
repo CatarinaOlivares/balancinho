@@ -1,5 +1,5 @@
 // Frases em português claro a partir dos números. Funções puras: descrevem, nunca opinam sobre a ação.
-import { abreviado, mesAno, pct, periodo, reais, vezes } from "./formato.js";
+import { abreviado, pct, periodo, reais, vezes } from "./formato.js";
 
 const ESTAVEL = 0.02; // variação menor que 2% é tratada como estabilidade
 const ESTAVEL_PP = 0.005; // em porcentagens, meio ponto percentual
@@ -92,28 +92,49 @@ export function respostaNumeros(d) {
   return `Em 12 meses, teve ${ganhou(l)}: ${reais(Math.abs(r * 100))} ${r < 0 ? "perdidos" : "ganhos"} para cada R$ 100 dos sócios.`;
 }
 
-/** Primeira frase da seção de trimestres: em quantos dos últimos 4 o lucro subiu. */
-export function respostaTrimestres(d) {
-  const s = d.valores.lucro.slice(-5);
-  if (s.length < 5 || s.some((x) => x == null)) return null;
-  const perdas = s.filter((x) => x < 0).length;
-  if (perdas) return perdas === 5 ? "Houve prejuízo em todos eles." : `Houve prejuízo em ${perdas} dos 5 trimestres.`;
-  const altas = s.slice(1).filter((x, k) => x > s[k]).length;
-  return altas === 0 ? "O lucro caiu a cada trimestre." : altas === 4 ? "O lucro subiu a cada trimestre."
-    : `O lucro subiu em ${altas} dos últimos 4 trimestres, sempre comparando com o trimestre anterior.`;
+/** Períodos à escolha nos resultados: [id, nome, base, quantos pontos]. De 5 anos em diante, um ponto por ano. */
+export const JANELAS_RESULTADO = [["1a", "1 ano", "trimestral", 5], ["2a", "2 anos", "trimestral", 9], ["5a", "5 anos", "anual", 5], ["10a", "10 anos", "anual", 10]];
+
+/** Só oferece o período que mostra mais do que o anterior. */
+export function janelasResultado(e) {
+  const tem = (base) => e[base]?.datas.length ?? 0;
+  return JANELAS_RESULTADO.filter(([id, , base]) => ({ "1a": true, "2a": tem(base) > 5, "5a": tem(base) >= 3, "10a": tem(base) > 5 })[id]);
 }
 
-/** Conclusão que vira título do gráfico, sempre contra um ano antes. */
-export function concluir(sujeito, s, datas, porcento = false) {
-  const i = datas.length - 1, j = posicaoAntes(datas, 12);
-  const [a, b] = [s?.[i], s?.[j]];
+/** Primeira frase da evolução: em quantos períodos o lucro subiu. */
+export function respostaEvolucao(d, n, anual = false) {
+  const s = d.valores.lucro.slice(-n);
+  const [nome, artigo, plural] = anual ? ["ano", "o ano", "anos"] : ["trimestre", "o trimestre", "trimestres"];
+  if (s.length < 2 || s.some((v) => v == null)) return null;
+  const perdas = s.filter((v) => v < 0).length;
+  if (perdas) return perdas === s.length ? "Houve prejuízo em todo o período." : `Houve prejuízo em ${perdas} dos ${s.length} ${plural}.`;
+  const altas = s.slice(1).filter((v, k) => v > s[k]).length;
+  const total = s.length - 1;
+  return altas === 0 ? `O lucro caiu a cada ${nome}.` : altas === total ? `O lucro subiu a cada ${nome}.`
+    : `O lucro subiu em ${altas} dos últimos ${total} ${plural}, sempre comparando com ${artigo} anterior.`;
+}
+
+/** Conclusão que vira título do gráfico: compara o fim com o começo do período de `n` pontos. */
+export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = false } = {}) {
+  const i = datas.length - 1;
+  const nome = (k) => periodo(datas[k], anual);
   const f = porcento ? pct : abreviado;
-  if (a == null) return `${sujeito}: sem dado no ${periodo(datas[i])}`;
-  if (b == null) return `${sujeito}: ${f(a)} no ${periodo(datas[i])}`;
-  if (porcento) return Math.abs(a - b) < ESTAVEL_PP ? `${sujeito} ficou estável em um ano: ${pct(a)}` : `${sujeito} ${a > b ? "subiu" : "caiu"} de ${pct(b)} para ${pct(a)} em um ano`;
-  if (b <= 0 || a < 0) return `${sujeito} foi de ${abreviado(b)} para ${abreviado(a)} em um ano`;
+  const a = s?.[i];
+  if (a == null) return `${sujeito}: sem dado em ${nome(i)}`;
+  let j = anual ? Math.max(0, datas.length - n) : posicaoAntes(datas, (n - 1) * 3);
+  const inteiro = !anual && s[j] != null;
+  // Sem dado no começo do período, compara com o mais antigo que houver e diz qual é.
+  if (s[j] == null) j = s.findIndex((v, k) => v != null && k > i - n);
+  if (j < 0 || j >= i) return `${sujeito}: ${f(a)} em ${nome(i)}`;
+  const b = s[j];
+  const quando = inteiro ? (n === 5 ? "em um ano" : `em ${(n - 1) / 4} anos`) : `de ${nome(j)} a ${nome(i)}`;
+  if (porcento) return Math.abs(a - b) < ESTAVEL_PP ? `${sujeito} ficou estável ${quando}: ${pct(a)}`
+    : inteiro ? `${sujeito} ${a > b ? "subiu" : "caiu"} de ${pct(b)} para ${pct(a)} ${quando}` : `${sujeito} foi de ${pct(b)} em ${nome(j)} para ${pct(a)} em ${nome(i)}`;
+  if (b <= 0 || a < 0) return inteiro ? `${sujeito} foi de ${abreviado(b)} para ${abreviado(a)} ${quando}` : `${sujeito} foi de ${abreviado(b)} em ${nome(j)} para ${abreviado(a)} em ${nome(i)}`;
   const r = a / b - 1;
-  return Math.abs(r) < ESTAVEL ? `${sujeito} ficou estável em um ano` : `${sujeito} ${r > 0 ? "subiu" : "caiu"} ${pct(Math.abs(r))} em um ano`;
+  if (Math.abs(r) < ESTAVEL) return `${sujeito} ficou estável ${quando}`;
+  if (r >= 1) return `${sujeito} chegou a ${vezes(a / b).replace("x", "")} vezes o valor de ${nome(j)}`;
+  return `${sujeito} ${r > 0 ? "subiu" : "caiu"} ${pct(Math.abs(r))} ${quando}`;
 }
 
 const dia = (x) => x.split("-").reverse().join("/");
@@ -123,14 +144,38 @@ export function respostaPreco(c) {
   return `A ação ${c.principal} fechou a ${reais(c.preco)} em ${dia(c.data)}.`;
 }
 
-/** Conclusão do gráfico de preço: contra o fim do mesmo mês do ano anterior ou o mais antigo disponível. */
-export function concluirPreco(historico) {
-  const ult = historico.at(-1);
-  const [a, m] = ult.data.split("-");
-  const antes = historico.find((p) => p.data.startsWith(`${a - 1}-${m}`) && p.preco != null);
-  if (!antes) return `A ação está em ${reais(ult.preco)}`;
-  const r = ult.preco / antes.preco - 1;
-  const quando = `no fim de ${mesAno(antes.data)}`;
-  if (Math.abs(r) < ESTAVEL) return `A ação está quase no mesmo preço que ${quando}`;
-  return `A ação está ${pct(Math.abs(r))} ${r > 0 ? "acima" : "abaixo"} do preço ${quando.replace("no fim", "do fim")}`;
+/** Períodos à escolha no preço: [id, nome, meses, um ponto por]. */
+export const JANELAS_PRECO = [["3m", "3 meses", 3, "dia"], ["1a", "1 ano", 12, "semana"], ["2a", "2 anos", 24, "semana"], ["5a", "5 anos", 60, "mes"], ["10a", "10 anos", 120, "mes"]];
+
+const recuar = (data, meses) => {
+  const [a, m, d] = data.split("-").map(Number);
+  const fimDoMes = new Date(Date.UTC(a, m - meses, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m - 1 - meses, Math.min(d, fimDoMes))).toISOString().slice(0, 10);
+};
+const GRUPO = {
+  dia: (d) => d,
+  semana: (d) => Math.floor((Date.parse(d) / 864e5 + 3) / 7), // semana que começa na segunda
+  mes: (d) => d.slice(0, 7),
+};
+
+/** Pontos do período, com o último fechamento de cada dia, semana ou mês. */
+export function recortarPreco(historico, id) {
+  const [, , meses, por] = JANELAS_PRECO.find((x) => x[0] === id);
+  const inicio = recuar(historico.at(-1).data, meses);
+  const grupos = new Map();
+  for (const p of historico) if (p.data >= inicio) grupos.set(GRUPO[por](p.data), p);
+  return [...grupos.values()];
+}
+
+/** Só os períodos que o histórico cobre desde o começo, com folga de 45 dias. */
+export function janelasPreco(historico) {
+  return JANELAS_PRECO.filter(([, , meses]) => Date.parse(historico[0].data) <= Date.parse(recuar(historico.at(-1).data, meses)) + 45 * 864e5);
+}
+
+/** Conclusão do gráfico de preço: do primeiro ao último ponto do período. */
+export function concluirPreco(pontos, nomeJanela) {
+  const [a, b] = [pontos[0].preco, pontos.at(-1).preco];
+  const r = b / a - 1;
+  if (Math.abs(r) < ESTAVEL) return `Em ${nomeJanela}, o preço ficou quase igual: ${reais(b)}`;
+  return `Em ${nomeJanela}, o preço ${r > 0 ? "subiu" : "caiu"} ${pct(Math.abs(r))}: de ${reais(a)} para ${reais(b)}`;
 }

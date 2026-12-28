@@ -81,7 +81,20 @@ test("histórico do BB sai ajustado pelo desdobramento de 2024", (t) => {
   const h = porTicker("BBAS3").cotacao?.historico;
   if (!h) return t.skip("histórico de preços indisponível nesta execução");
   assert.equal(h.find((p) => p.data === "2023-12-28").preco, 27.7);
-  assert.ok(h.filter((p) => p.data < "2026-12-24").every((p) => p.preco < 30));
+  assert.ok(h.filter((p) => p.data > "2021-12-24" && p.data < "2026-12-24").every((p) => p.preco < 30));
+});
+
+test("histórico de 10 anos não tem saltos de desdobramento esquecido", () => {
+  for (const t of ["ITUB4", "BBAS3", "BBDC4", "SANB11"]) {
+    const h = porTicker(t).cotacao?.historico ?? [];
+    h.slice(1).forEach((p, i) => assert.ok(p.preco / h[i].preco > 0.55 && p.preco / h[i].preco < 1.6, `${t} ${p.data}: ${h[i].preco} -> ${p.preco}`));
+  }
+});
+
+test("balanços anuais do Itaú vão de 2016 em diante", () => {
+  const { datas, valores } = porTicker("ITUB4").anual;
+  assert.equal(datas[0], "2016-12-31");
+  assert.ok(valores.lucro.every((x) => x > 0));
 });
 
 test("perdas com crédito do Itaú não têm buraco no 4T25", () => {
