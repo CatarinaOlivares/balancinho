@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { lerZip } from "./zip.mjs";
 import { avaliar, baixarCotacoes } from "./cotacoes.mjs";
 import { baixarFechamentos, historicoDe } from "./historico.mjs";
-import { baixarBasileia } from "./capital.mjs";
+import { baixarBasileia, baixarInadimplencia } from "./capital.mjs";
 import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
 import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
@@ -310,13 +310,16 @@ try {
   console.warn(`::warning::Proventos por ação indisponíveis: ${e.message}`);
 }
 
-let basileia = new Map();
-try {
-  basileia = await baixarBasileia(JSON.parse(readFileSync(join(RAIZ, "scripts", "conglomerados.json"), "utf8")), ANOS[0]);
-  console.log("Índice de Basileia ok");
-} catch (e) {
-  console.warn(`::warning::Índice de Basileia indisponível: ${e.message}`);
-}
+const conglomerados = JSON.parse(readFileSync(join(RAIZ, "scripts", "conglomerados.json"), "utf8"));
+const doBancoCentral = {}; // cada série pode falhar sem derrubar a outra
+await Promise.all([["basileia", () => baixarBasileia(conglomerados, ANOS[0])], ["inadimplencia", () => baixarInadimplencia(conglomerados)]].map(async ([nome, baixarSerie]) => {
+  try {
+    doBancoCentral[nome] = await baixarSerie();
+    console.log(`Banco Central: ${nome} ok`);
+  } catch (e) {
+    console.warn(`::warning::Banco Central, ${nome} indisponível: ${e.message}`);
+  }
+}));
 
 let fatos = new Map();
 try {
@@ -344,7 +347,7 @@ for (const [cnpj, e] of empresas) {
   const tri = usaCon ? con : ind;
   if (!tri || tri.datas.at(-1) < limite) continue;
   const anual = montar(e, usaCon ? b.con : b.ind, true);
-  if (basileia.has(e.cvm)) for (const p of [tri, anual]) if (p) p.razoes.basileia = p.datas.map((d) => basileia.get(e.cvm)[d] ?? null);
+  for (const [nome, serie] of Object.entries(doBancoCentral)) if (serie.has(e.cvm)) for (const p of [tri, anual]) if (p) p.razoes[nome] = p.datas.map((d) => serie.get(e.cvm)[d] ?? null);
   const ult = tri.datas.length - 1;
   const doc = docs.get(cnpj)?.get(tri.datas[ult]);
   const fim = tri.datas[ult];

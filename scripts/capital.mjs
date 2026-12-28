@@ -1,4 +1,4 @@
-// Índice de Basileia dos bancos, do IF.data (Banco Central). O balanço da CVM não traz esse número.
+// Índice de Basileia e inadimplência dos bancos, do IF.data (Banco Central). O balanço da CVM não traz esses números.
 // conglomerados.json liga o código CVM ao conglomerado prudencial; banco fora do arquivo fica sem o dado.
 
 const BASE = "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@T,Relatorio=@R)";
@@ -23,22 +23,46 @@ export function lerIndices(linhas) {
   return r;
 }
 
+/**
+ * Linhas do IF.data -> Map conglomerado -> inadimplência ÷ carteira total. O Banco Central conta a dívida
+ * inteira quando uma parcela atrasa mais de 90 dias, então o número difere do que cada banco divulga.
+ */
+export function lerInadimplencia(linhas) {
+  const r = new Map();
+  for (const cod of new Set(linhas.map((l) => l.CodInst))) {
+    const unico = (nome) => {
+      const v = new Set(linhas.filter((l) => l.CodInst === cod && l.NomeColuna.trim() === nome && l.Saldo != null && l.Saldo !== "").map((l) => Number(l.Saldo)));
+      return v.size === 1 ? [...v][0] : null;
+    };
+    const [atraso, total] = [unico("Inadimplência"), unico("Total Geral")];
+    if (atraso >= 0 && atraso != null && total > 0 && atraso <= total) r.set(cod, Math.round((atraso / total) * 1e4) / 1e4);
+  }
+  return r;
+}
+
+export const baixarBasileia = (conglomerados, anoInicial, hoje) =>
+  baixarSerie(conglomerados, anoInicial, { relatorio: 5, colunas: "startswith(NomeColuna,'Índice de Basileia')", ler: lerIndices }, hoje);
+
+/** O relatório por carteiras começa em março de 2025. */
+export const baixarInadimplencia = (conglomerados, hoje) =>
+  baixarSerie(conglomerados, 2025, { relatorio: 16, colunas: "(startswith(NomeColuna,'Inadimplência') or startswith(NomeColuna,'Total Geral'))", ler: lerInadimplencia }, hoje);
+
 /** Map código CVM -> { "2026-09-30": 0.1545 }. */
-export async function baixarBasileia(conglomerados, anoInicial, hoje = new Date()) {
+async function baixarSerie(conglomerados, anoInicial, { relatorio, colunas, ler }, hoje = new Date()) {
   const saida = new Map(Object.keys(conglomerados).map((cvm) => [cvm, {}]));
   const codigos = Object.values(conglomerados).map((c) => `CodInst eq '${c}'`).join(" or ");
-  const filtro = encodeURIComponent(`(${codigos}) and startswith(NomeColuna,'Índice de Basileia')`);
+  const filtro = encodeURIComponent(`(${codigos}) and ${colunas}`);
   const fila = trimestres(anoInicial, hoje);
   let proximo = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (proximo < fila.length) {
       const am = fila[proximo++];
-      const url = `${BASE}?@AnoMes=${am}&@T=1&@R='5'&$format=json&$select=CodInst,NomeColuna,Saldo&$filter=${filtro}`;
+      const url = `${BASE}?@AnoMes=${am}&@T=1&@R='${relatorio}'&$format=json&$select=CodInst,NomeColuna,Saldo&$filter=${filtro}`;
       for (let tentativa = 1; ; tentativa++) {
         try {
           const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          const indices = lerIndices((await r.json()).value);
+          const indices = ler((await r.json()).value);
           const data = new Date(Date.UTC(Math.floor(am / 100), am % 100, 0)).toISOString().slice(0, 10);
           for (const [cvm, c] of Object.entries(conglomerados)) if (indices.get(c) != null) saida.get(cvm)[data] = indices.get(c);
           break;

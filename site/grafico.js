@@ -34,12 +34,12 @@ export function minigrafico(valores) {
     el("circle", { cx: x(valores.length - 1), cy: y(valores.at(-1)), r: 3, fill: "var(--s1)" }));
 }
 
-/** `cabeca` é a conclusão; `pergunta` vem acima dela e `sub`, texto ou elemento, abaixo.
+/** `cabeca` é a conclusão; `rotulo`, o nome da medida, vem acima dela e `sub`, abaixo. Ambos aceitam texto ou elemento.
  * `eixo` traz rótulos mais curtos para o eixo, quando os da dica são longos.
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo.
  * `ajustado`: o eixo acompanha os valores em vez de começar no zero. Só para linhas: em barras, distorceria.
  * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
-export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, volume = null }) {
+export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, volume = null }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const alto = volume ? A + FAIXA_VOLUME : A;
@@ -125,7 +125,7 @@ export function grafico({ titulo, pergunta, cabeca, sub, tipo, f, rotulos, eixo 
     if (passo) { ev.preventDefault(); apontar((atual < 0 ? ult : atual) + passo); }
   });
 
-  return el("div", { class: "carta" }, pergunta ? el("p", { class: "pergunta" }, pergunta) : null, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
+  return el("div", { class: "carta" }, rotulo ? el("p", { class: "rotulo" }, rotulo) : null, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
     series.length > 1 ? el("div", { class: "legenda" }, ...series.map((s) => el("span", {}, el("i", { class: tipo === "linha" ? "linha" : "", style: `background:${s.cor}` }), s.nome))) : null,
     svg);
 }

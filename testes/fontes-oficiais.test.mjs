@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lerIndices, trimestres } from "../scripts/capital.mjs";
+import { lerInadimplencia, lerIndices, trimestres } from "../scripts/capital.mjs";
 import { lerFatos, titulo } from "../scripts/fatos.mjs";
 import { contaDeProventos } from "../scripts/proventos.mjs";
 import { concluirProventos } from "../site/leitura.js";
@@ -10,6 +10,13 @@ test("Basileia: ignora vazio, aceita repetição igual e anula valores em confli
   assert.equal(r.get("A"), 0.1545);
   assert.equal(r.has("B"), false);
   assert.equal(r.get("C"), null);
+});
+
+test("inadimplência: divide pela carteira total e recusa dado ausente ou em conflito", () => {
+  const l = (CodInst, NomeColuna, Saldo) => ({ CodInst, NomeColuna, Saldo });
+  const r = lerInadimplencia([l("A", "Inadimplência ", "28446301847.13"), l("A", "Total Geral", "1211388486510.49"), l("A", "Total Geral", "1211388486510.49"),
+    l("B", "Inadimplência", null), l("B", "Total Geral", "10"), l("C", "Inadimplência", "1"), l("C", "Inadimplência", "2"), l("C", "Total Geral", "10"), l("D", "Inadimplência", "1"), l("E", "Inadimplência", "0"), l("E", "Total Geral", "5")]);
+  assert.deepEqual([...r], [["A", 0.0235], ["E", 0]]);
 });
 
 test("Basileia: só pede trimestres já encerrados", () => {

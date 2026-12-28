@@ -108,6 +108,7 @@ test("proventos, Basileia e fatos do Itaú conferem com as fontes", (t) => {
   assert.equal(e.anual.valores.proventos[e.anual.datas.indexOf("2025-12-31")], 48299000);
   if (e.trimestral.razoes.basileia) assert.equal(e.trimestral.razoes.basileia[e.trimestral.datas.indexOf("2026-09-30")], 0.1545);
   else t.diagnostic("IF.data indisponível nesta execução");
+  if (e.trimestral.razoes.inadimplencia) assert.equal(e.trimestral.razoes.inadimplencia[e.trimestral.datas.indexOf("2026-09-30")], 0.0235);
   for (const f of e.fatos) assert.match(f.link, /^https:\/\/www\.rad\.cvm\.gov\.br\//);
 });
 

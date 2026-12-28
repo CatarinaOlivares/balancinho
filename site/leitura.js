@@ -71,9 +71,9 @@ export function numeros(d) {
   const lista = {
     banco: [lucro, roe,
       ["Perdas com crédito", abreviado, v.perdasCredito, "Dinheiro separado para cobrir clientes que podem não pagar. Quanto maior, menos sobra de lucro.", -1, "perdas-credito"],
-      basileia(d),
-      pl,
-      ["Resultado da intermediação", abreviado, v.resultadoBruto, "O que o banco ganha emprestando e investindo, menos o que paga para captar. Cada banco soma itens diferentes: compare só com o próprio passado.", 1, "intermediacao"]],
+      doBancoCentral(d, "Índice de Basileia", r.basileia, () => "Capital que o banco tem para cada R$ 100 de risco nos empréstimos e investimentos. O Banco Central exige um mínimo.", 1, "basileia"),
+      doBancoCentral(d, "Inadimplência", r.inadimplencia, (x) => `De cada R$ 100 emprestados, ${reais(x * 100)} são de contratos com parcela atrasada há mais de 90 dias.`, -1, "inadimplencia"),
+      pl],
     seguradora: [receita, lucro, roe, pl],
     geral: [receita, lucro,
       ["Margem líquida", pct, r.margemLiquida, `De cada R$ 100 vendidos, ${r.margemLiquida?.[i] < 0 ? "faltaram" : "sobraram"} ${reais(Math.abs((r.margemLiquida?.[i] ?? 0) * 100))}.`, 1, "margem"],
@@ -84,13 +84,11 @@ export function numeros(d) {
   return lista.filter(([, , s]) => s?.[i] != null);
 }
 
-/** Índice de Basileia: o Banco Central publica depois do balanço, então pode valer o trimestre anterior. */
-function basileia(d) {
-  const s = d.razoes.basileia ?? [];
+/** O Banco Central publica depois do balanço, então o número pode ser do trimestre anterior; o nome diz qual. */
+function doBancoCentral(d, nome, serie = [], como, sinal, verbete) {
   const i = d.datas.length - 1;
-  const como = "Capital que o banco tem para cada R$ 100 de risco nos empréstimos e investimentos. O Banco Central exige um mínimo.";
-  if (s[i] != null || s[i - 1] == null) return ["Índice de Basileia", pct, s, como, 1, "basileia"];
-  return [`Índice de Basileia (${periodo(d.datas[i - 1])})`, pct, s.map((_, k) => (k === i ? s[i - 1] : null)), como, 1, "basileia"];
+  if (serie[i] != null || serie[i - 1] == null) return [nome, pct, serie, serie[i] == null ? "" : como(serie[i]), sinal, verbete];
+  return [`${nome} (${periodo(d.datas[i - 1])})`, pct, serie.map((_, k) => (k === i ? serie[i - 1] : null)), como(serie[i - 1]), sinal, verbete];
 }
 
 /** Conclusão do gráfico de proventos: quanto pagou no último ano completo e quanto isso é do lucro. */
@@ -135,7 +133,7 @@ export function respostaEvolucao(d, n, anual = false) {
 }
 
 /** Conclusão que vira título do gráfico: compara o fim com o começo do período de `n` pontos. */
-export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = false } = {}) {
+export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = false, estavel = ESTAVEL_PP } = {}) {
   const i = datas.length - 1;
   const nome = (k) => periodo(datas[k], anual);
   const f = porcento ? pct : abreviado;
@@ -148,7 +146,7 @@ export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = f
   if (j < 0 || j >= i) return `${sujeito}: ${f(a)} em ${nome(i)}`;
   const b = s[j];
   const quando = inteiro ? (n === 5 ? "em um ano" : `em ${(n - 1) / 4} anos`) : `de ${nome(j)} a ${nome(i)}`;
-  if (porcento) return Math.abs(a - b) < ESTAVEL_PP ? `${sujeito} ficou estável ${quando}: ${pct(a)}`
+  if (porcento) return Math.abs(a - b) < estavel ? `${sujeito} ficou estável ${quando}: ${pct(a)}`
     : inteiro ? `${sujeito} ${a > b ? "subiu" : "caiu"} de ${pct(b)} para ${pct(a)} ${quando}` : `${sujeito} foi de ${pct(b)} em ${nome(j)} para ${pct(a)} em ${nome(i)}`;
   if (b <= 0 || a < 0) return inteiro ? `${sujeito} foi de ${abreviado(b)} para ${abreviado(a)} ${quando}` : `${sujeito} foi de ${abreviado(b)} em ${nome(j)} para ${abreviado(a)} em ${nome(i)}`;
   const r = a / b - 1;

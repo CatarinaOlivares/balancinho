@@ -27,7 +27,7 @@ Consulta feita em 28/12/2026. Valores do 3T26; preço de 23/12/2026.
 | P/L | 9,64 | 7,48 | 5,52 | 7,63 | já no site |
 | P/VP | 2,01 | 0,44 | 0,74 | 0,78 | já no site |
 | Dividend yield em 12 meses | 2,37% | 3,97% | 11,35% | 8,05% | já no site (B3) |
-| Inadimplência ÷ carteira total | 2,35% | 6,40% | 4,26% | 4,11% | IF.data, relatório 16 |
+| Inadimplência ÷ carteira total | 2,35% | 6,40% | 4,26% | 4,11% | já no site (IF.data, relatório 16) |
 
 - **Inadimplência:** o relatório 16 tem o mesmo formato para os quatro bancos, mas só começa em março de 2025. O percentual difere do que cada banco divulga (o Itaú informa 2,0%). A página precisa dizer isso.
 - **Dividend yield:** usa a data de corte dos últimos 12 meses. O do Itaú é baixo porque o dividendo extra de R$ 1,87 por ação, de 09/12/2025, acabou de sair da janela.
@@ -38,7 +38,7 @@ Consulta feita em 28/12/2026. Valores do 3T26; preço de 23/12/2026.
 
 | Problema | Solução |
 |---|---|
-| Tudo tinha o mesmo peso visual | Pergunta maior, resposta em destaque, explicação mais leve e uma linha entre seções |
+| Tudo tinha o mesmo peso visual | Título maior, dado principal em destaque, explicação mais leve e uma linha entre seções |
 | Era preciso rolar para achar o básico | Painel no topo com lucro, preço e valor na bolsa |
 | O cartão mostrava o número, mas não o caminho | Minigráfico dos últimos 9 trimestres e variação em etiqueta colorida, com seta |
 | No celular, seis cartões altos | Uma lista só, com nome e valor na mesma linha |
@@ -49,18 +49,20 @@ O design vale para as 340 empresas. Depois da aprovação, em 28/12/2026, entrar
 
 ## Teste com leitores
 
-Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular, com 3 perguntas. As etapas 2 e 3 só começam se 2 das 3 pessoas acertarem cada pergunta e chegarem à seção de preço. Se não, corrigir primeiro o ponto em que pararam.
+Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular, com 3 perguntas. A etapa 2 só começa se 2 das 3 pessoas acertarem cada pergunta e chegarem à seção de preço. Se não, corrigir primeiro o ponto em que pararam.
 
 ## Etapa 2: comparar
 
-1. **Pares.** `scripts/pares.json` define o grupo `bancos-grandes`. Uma seção nova, "Como o banco está perto dos outros?", mostra uma medida por vez, em barras, com o banco da página em destaque: ROE, P/L, P/VP, dividend yield e Basileia. A frase diz "o maior dos quatro", nunca "o melhor".
+1. **Pares.** `scripts/pares.json` define o grupo `bancos-grandes`. Uma seção nova, "Comparação entre bancos", mostra uma medida por vez, em barras, com o banco da página em destaque: ROE, P/L, P/VP, dividend yield e Basileia. A frase diz "o maior dos quatro", nunca "o melhor".
 2. **Inflação.** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
 
 **Pronto quando:** valores conferidos com a tabela acima, seção ausente em quem não tem pares, e fonte fora do ar não derruba a publicação.
 
-## Etapa 3: inadimplência
+## Etapa 3: inadimplência (pronta)
 
-`scripts/capital.mjs` passa a ler também o relatório 16. O número entra no lugar de "Resultado da intermediação", que não é comparável entre bancos e vai para o aprofundamento. Assim, a página continua com 6 números.
+Adiantada em 28/12/2026, por decisão da dona do repositório. `scripts/capital.mjs` lê o relatório 16, e o número entrou no lugar de "Resultado da intermediação", que foi para o balanço completo. O gráfico aparece só em 1 e 2 anos, porque a série começa em 2025.
+
+Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, como "Dados financeiros".
 
 ## Etapa 4: replicar nos bancos
 
@@ -97,4 +99,3 @@ Publicar a etapa 1 e fazer o teste já previsto: 3 pessoas, no próprio celular,
 ## Decisões pendentes
 
 1. Fazer o teste com leitores antes da etapa 2 (recomendado) ou depois.
-2. Trocar "Resultado da intermediação" por inadimplência no destaque.

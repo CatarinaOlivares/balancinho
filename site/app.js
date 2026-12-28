@@ -212,6 +212,7 @@ function outrosNumeros(d) {
     ["Lucro líquido", abreviado, v.lucro, "O que sobrou para os sócios", 1, "lucro-liquido"],
     ["Liquidez corrente", multiplo, r.liquidez, "Acima de 1, os recursos de curto prazo cobrem as contas de curto prazo", 1, "liquidez"],
     ["Patrimônio líquido", abreviado, v.pl, "Inclui a parte dos sócios não controladores", 1, "patrimonio-liquido"],
+    ["Resultado da intermediação", abreviado, d.tipo === "banco" ? v.resultadoBruto : null, "O que o banco ganha emprestando e investindo, menos o que paga para captar. Cada banco soma itens diferentes: compare só com o próprio passado.", 1, "intermediacao"],
   ].filter(([, , s]) => s?.some((x) => x != null));
 }
 
@@ -235,29 +236,31 @@ function precos(e) {
     outras ? el("p", { class: "sec outras" }, `Outros códigos da mesma empresa: ${outras}`) : null];
 }
 
-/** Um gráfico por pergunta, com a conclusão no título, para os últimos `n` trimestres ou anos. */
+/** Um gráfico por medida, com a conclusão no título, para os últimos `n` trimestres ou anos. */
 function graficosLeigos(d, n, anual) {
   const fim = (sujeito, s, porcento = false) => concluir(sujeito, s, d.datas, { porcento, n, anual });
   const quando = anual ? ` no fim de ${periodo(d.datas.at(-1), true)}` : "";
   const v = d.valores, r = d.razoes, i = d.datas.length - 1;
-  const lucro = { pergunta: "O lucro está crescendo?", cabeca: fim("O lucro", v.lucro), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
-  const roe = { pergunta: "O dinheiro dos sócios está rendendo?", cabeca: fim("O retorno", r.roe, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
-  const basileia = { pergunta: "O banco tem folga para perdas?", cabeca: fim("O capital", r.basileia, true), titulo: "Índice de Basileia", termo: "basileia", tipo: "linha", f: pct, series: [["Índice de Basileia", r.basileia]] };
-  const receita = { pergunta: "Está vendendo mais?", cabeca: fim("A receita", v.receita), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
-  const patrimonio = { pergunta: "O patrimônio está aumentando?", cabeca: fim("O patrimônio", v.plControl), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
+  const lucro = { cabeca: fim("O lucro", v.lucro), titulo: "Lucro líquido", termo: "lucro-liquido", f: abreviado, series: [["Lucro líquido", v.lucro]] };
+  const roe = { cabeca: fim("O retorno", r.roe, true), titulo: "ROE", termo: "roe", tipo: "linha", f: pct, series: [["ROE", r.roe]] };
+  const basileia = { cabeca: fim("O capital", r.basileia, true), titulo: "Índice de Basileia", termo: "basileia", tipo: "linha", f: pct, series: [["Índice de Basileia", r.basileia]] };
+  // A série começa em 2025: com um ponto só, não há evolução para mostrar.
+  const inadimplencia = r.inadimplencia?.slice(-n).filter((x) => x != null).length > 1 && { cabeca: concluir("A inadimplência", r.inadimplencia, d.datas, { porcento: true, n, anual, estavel: 0.001 }), titulo: "Inadimplência", termo: "inadimplencia", tipo: "linha", f: pct, series: [["Inadimplência", r.inadimplencia]] };
+  const receita = { cabeca: fim("A receita", v.receita), titulo: "Receita", termo: "receita", f: abreviado, series: [["Receita", v.receita]] };
+  const patrimonio = { cabeca: fim("O patrimônio", v.plControl), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
   const dl = v.dividaLiquida?.[i];
   const itens = {
-    banco: [lucro, { pergunta: "Mais clientes podem deixar de pagar?", cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, roe, basileia, patrimonio],
+    banco: [lucro, { cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, inadimplencia, roe, basileia, patrimonio],
     seguradora: [receita, lucro, roe, patrimonio],
     geral: [receita, lucro,
-      { pergunta: "Quanto das vendas vira lucro?", cabeca: fim("A margem líquida", r.margemLiquida, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
-      { pergunta: "A dívida cabe no caixa?", cabeca: dl == null ? "Dívida e caixa" : dl <= 0 ? `O caixa cobre a dívida e sobram ${abreviado(-dl)}${quando}` : `A dívida supera o caixa em ${abreviado(dl)}${quando}`, titulo: "Dívida e caixa", termo: "divida-bruta", f: abreviado, series: [["Dívida bruta", v.divida], ["Caixa e aplicações", v.caixa]] },
-      { pergunta: "Entrou dinheiro de verdade?", cabeca: fim("O caixa da operação", v.fco), titulo: "Caixa da operação", termo: "caixa-operacional", f: abreviado, series: [["Caixa da operação", v.fco]] },
+      { cabeca: fim("A margem líquida", r.margemLiquida, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
+      { cabeca: dl == null ? "Dívida e caixa" : dl <= 0 ? `O caixa cobre a dívida e sobram ${abreviado(-dl)}${quando}` : `A dívida supera o caixa em ${abreviado(dl)}${quando}`, titulo: "Dívida e caixa", termo: "divida-bruta", f: abreviado, series: [["Dívida bruta", v.divida], ["Caixa e aplicações", v.caixa]] },
+      { cabeca: fim("O caixa da operação", v.fco), titulo: "Caixa da operação", termo: "caixa-operacional", f: abreviado, series: [["Caixa da operação", v.fco]] },
       roe],
   }[d.tipo];
   const rotulos = d.datas.slice(-n).map((x) => periodo(x, anual));
-  return itens.filter((g) => g.series.some(([, s]) => s?.[i] != null)).map((g) => grafico({ tipo: "barra", largura: 340, ...g, rotulos,
-    sub: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) }));
+  return itens.filter((g) => g && g.series.some(([, s]) => s?.[i] != null)).map((g) => grafico({ tipo: "barra", largura: 340, ...g, rotulos,
+    rotulo: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) }));
 }
 
 /** Botões de período: guardam a escolha e redesenham só a própria área. */
@@ -293,7 +296,7 @@ function evolucao(e) {
 function graficoProventos(e) {
   const cabeca = e.anual && concluirProventos(e.anual);
   if (!cabeca) return el("p", { class: "sec outras" }, comTermo("Proventos", termo("proventos")), ": o balanço anual mais recente não detalha quanto foi pago aos acionistas.");
-  return grafico({ pergunta: "Quanto distribuiu aos acionistas em cada ano?", cabeca, sub: el("span", {}, comTermo("Proventos pagos", termo("proventos")), " em cada ano fechado, por data de pagamento.", e.cotacao?.dividendos ? " O dividend yield usa os últimos 12 meses." : null), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
+  return grafico({ rotulo: comTermo("Proventos por ano", termo("proventos")), cabeca, sub: el("span", {}, "Total pago em cada ano fechado, por data de pagamento.", e.cotacao?.dividendos ? " O dividend yield usa os últimos 12 meses." : null), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
     largura: innerWidth < 600 ? 340 : 720, rotulos: e.anual.datas.slice(-10).map((x) => periodo(x, true)),
     series: [{ nome: "Proventos pagos", valores: e.anual.valores.proventos.slice(-10), cor: "var(--s1)" }] });
 }
@@ -306,7 +309,7 @@ function graficoPreco(c) {
     const unidade = por === "mes" ? "mês" : por;
     const volume = volumeDosPontos(pontos, c.volumes, id);
     const notas = (c.notas ?? []).filter((x) => x.data > datas[0]);
-    return [grafico({ pergunta: "O preço subiu ou caiu?", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
+    return [grafico({ rotulo: "Preço da ação", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
       sub: el("span", {}, `Fechamento de cada ${unidade}, ajustado por desdobramentos e bonificações, sem dividendos nem inflação. O eixo acompanha o período e não começa no zero.`,
         volume ? " Barras: " : null, volume ? comTermo("volume negociado", termo("volume")) : null, volume ? ` em cada ${unidade}.` : null),
       ajustado: true, volume: volume && { nome: "Volume", valores: volume, f: abreviado },
@@ -380,9 +383,9 @@ function grupoBotoes(rotulo, opcoes, atual, aoEscolher) {
   }));
 }
 
-/** Seção que abre com uma pergunta e responde na primeira frase. `ponte` leva à seção seguinte. */
-function secao(id, pergunta, resposta, conteudo, ponte) {
-  return el("section", { class: "secao", id }, el("h2", { tabindex: "-1" }, pergunta), resposta ? el("p", { class: "resposta" }, resposta) : null,
+/** Seção com título curto e neutro; a primeira frase traz o dado principal. `ponte` leva à seção seguinte. */
+function secao(id, titulo, resposta, conteudo, ponte) {
+  return el("section", { class: "secao", id }, el("h2", { tabindex: "-1" }, titulo), resposta ? el("p", { class: "resposta" }, resposta) : null,
     ...conteudo.filter(Boolean), ponte ? el("p", { class: "ponte" }, ponte) : null);
 }
 
@@ -436,6 +439,7 @@ const NOTAS = [
   "O preço antigo é dividido pela proporção de cada desdobramento ou bonificação posterior, para ser comparável ao de hoje. Dividendos não são descontados. O gráfico só aparece para empresas com esses eventos conferidos.",
   "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte.",
   "Dividend yield: dividendos e JCP por ação informados pela B3, com direito adquirido nos últimos 12 meses, antes de impostos, divididos pelo último preço. Valores anteriores a desdobramentos, bonificações e grupamentos são ajustados.",
+  "Inadimplência dos bancos: dado do Banco Central. Soma os contratos com parcela atrasada há mais de 90 dias e divide pela carteira total, inclusive no exterior. Por isso difere do que cada banco divulga.",
   "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
 ];
@@ -464,30 +468,30 @@ function listaFatos(fatos) {
 /** Sem ficha, a seção mostra só o que a empresa entregou à CVM. */
 function secaoFatos(fatos) {
   if (!fatos.length) return null;
-  return secao("noticias", "O que aconteceu recentemente?", fatos.length === 1 ? "Este é o fato relevante mais recente." : `Estes são os ${fatos.length} fatos relevantes mais recentes.`, [
+  return secao("noticias", "Fatos relevantes", fatos.length === 1 ? "Este é o fato relevante mais recente." : `Estes são os ${fatos.length} fatos relevantes mais recentes.`, [
     el("p", { class: "sec" }, el("span", { class: "selo oficial" }, SELOS.oficial), " ", comTermo("Fato relevante", termo("fato-relevante")), ": título dado pela própria empresa, com o documento entregue à CVM."),
-    listaFatos(fatos)], "Agora, os números.");
+    listaFatos(fatos)], "A seguir, os dados financeiros.");
 }
 
 function secaoNoticias(ficha, fatos) {
   const { principais, outros } = separar(ficha);
   if (!principais.length) return null;
-  return secao("noticias", "O que aconteceu recentemente?", `${principais.length === 1 ? "Um fato ajuda" : `${{ 2: "Dois", 3: "Três" }[principais.length]} fatos ajudam`} a entender o momento.`, [
+  return secao("noticias", "Notícias recentes", null, [
     ficha.revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: notícias e opiniões ainda sem revisão. Só aparecem neste computador."),
     el("div", { class: "fontes" }, ...principais.map((x) => cartaoFonte(x))),
     outros.length ? el("details", { class: "dobra" }, el("summary", {}, "Mais notícias"), el("div", { class: "fontes" }, ...outros.map((x) => cartaoFonte(x)))) : null,
     fatos.length ? el("details", { class: "dobra" }, el("summary", {}, "Últimos fatos relevantes na CVM"), listaFatos(fatos)) : null,
-  ], "Agora, os números.");
+  ], "A seguir, os dados financeiros.");
 }
 
 function secaoOpinioes(ficha, balanco) {
   const { opinioes } = separar(ficha);
   if (!opinioes.length) return null;
-  return secao("opinioes", "O que dizem os especialistas?", ficha.sintese, [
+  return secao("opinioes", "Opiniões de analistas", ficha.sintese, [
     el("p", { class: "sec" }, `São opiniões de terceiros, consultadas em ${dia(ficha.consultadoEm)}. O Balancinho não recomenda compra nem venda, e as casas podem ter negócios com a empresa.`),
     el("div", { class: "fontes" }, ...opinioes.slice(0, 3).map((x) => cartaoFonte(x, balanco))),
     opinioes.length > 3 ? el("details", { class: "dobra" }, el("summary", {}, `Mais opiniões (${opinioes.length - 3})`), el("div", { class: "fontes" }, ...opinioes.slice(3).map((x) => cartaoFonte(x, balanco)))) : null,
-    ficha.estudos.length ? el("details", { class: "dobra" }, el("summary", {}, "Os analistas costumam acertar?"),
+    ficha.estudos.length ? el("details", { class: "dobra" }, el("summary", {}, "Estudos sobre previsões"),
       el("div", { class: "fontes" }, ...ficha.estudos.map((x) => el("article", { class: "carta fonte" }, el("p", { class: "sec" }, `${x.autor} · ${x.ano}`), el("h3", {}, x.titulo), el("p", {}, x.resumo), linkFonte(x.link, "Ler o estudo"))))) : null,
   ]);
 }
@@ -508,7 +512,6 @@ function paginaEmpresa(e, ficha) {
   document.title = `${chave(e)} – Balancinho`;
   const d = { ...e.trimestral, tipo: e.tipo };
   const i = d.datas.length - 1, j = posicaoAntes(d.datas, 12);
-  const quem = { banco: "o banco", seguradora: "a seguradora", geral: "a empresa" }[e.tipo];
 
   const fav = el("button", { class: "botao" });
   const pintarFav = () => { const f = favoritas.has(e.id); fav.setAttribute("aria-pressed", String(f)); fav.textContent = f ? "★ Favorita" : "☆ Favoritar"; };
@@ -516,18 +519,19 @@ function paginaEmpresa(e, ficha) {
   pintarFav();
 
   const [abertura, ...frases] = resumir(d);
-  const caminho = "Um trimestre sozinho diz pouco. Veja o caminho até aqui.";
+  const caminho = "A seguir, a evolução dos resultados.";
+  const curadas = ficha && secaoNoticias(ficha, e.fatos);
   const secoes = [
-    ["resumo", "Resumo", secao("resumo", `Como foi o último trimestre d${quem}?`, abertura,
+    ["resumo", "Resumo", secao("resumo", "Último trimestre", abertura,
       [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
-    ["noticias", "Notícias", (ficha && secaoNoticias(ficha, e.fatos)) ?? secaoFatos(e.fatos)],
-    ["numeros", "Números", secao("numeros", `Como está a saúde d${quem}?`, respostaNumeros(d),
-      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "E quanto a bolsa paga por isso?" : caminho)],
-    e.cotacao && ["preco", "Preço", secao("preco", "Quanto custa a ação e quanto ela distribui?", respostaValor(e.cotacao),
+    curadas ? ["noticias", "Notícias", curadas] : ["noticias", "Fatos", secaoFatos(e.fatos)],
+    ["numeros", "Dados", secao("numeros", "Dados financeiros", respostaNumeros(d),
+      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
+    e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
       [...precos(e), ...graficoPreco(e.cotacao), graficoProventos(e)], caminho)],
-    ["trimestres", "Evolução", secao("trimestres", "Como o resultado evoluiu?", null, evolucao(e))],
+    ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e))],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
-    ["fundo", "Aprofundar", secao("fundo", "Quer se aprofundar?", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
+    ["fundo", "Balanço", secao("fundo", "Balanço completo", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
       el("details", { class: "dobra" }, el("summary", {}, "Como os números são calculados"), el("ul", { class: "notas" }, ...NOTAS.map((n) => el("li", {}, n)))),
       /^https:\/\/www\.rad\.cvm\.gov\.br\//.test(e.documento ?? "") ? el("a", { class: "botao", href: e.documento, target: "_blank", rel: "noopener" }, "Baixar o balanço da CVM") : null])],

@@ -87,3 +87,15 @@ test("nenhuma frase recomenda ou julga a ação", () => {
   const textos = [...resumir(banco([1e6, 2e6, 3e6, 4e6, 5e6])), ...numeros(banco([1e6, 2e6, 3e6, 4e6, 5e6])).map((n) => n[3])].join(" ");
   assert.doesNotMatch(textos, /compr|vend[ae] a|barat|car[ao]\b|recomend/i);
 });
+
+test("inadimplência entra nos números do banco; atrasada, diz de qual trimestre é", () => {
+  const com = (inadimplencia) => { const d = banco([1e6, 1e6, 1e6, 1e6, 1e6]); d.razoes.inadimplencia = inadimplencia; return numeros(d); };
+  const achar = (lista) => lista.find(([nome]) => nome.startsWith("Inadimplência"));
+  const [nome, , , frase, sinal] = achar(com([null, 0.02, 0.021, 0.0233, 0.0235]));
+  assert.equal(nome, "Inadimplência");
+  assert.equal(sinal, -1);
+  assert.match(semNbsp(frase), /^De cada R\$ 100 emprestados, R\$ 2,35 /);
+  assert.equal(achar(com([null, 0.02, 0.021, 0.0233, null]))[0], "Inadimplência (2T26)");
+  assert.equal(achar(com(undefined)), undefined);
+  assert.ok(!com([null, 0.02, 0.021, 0.0233, 0.0235]).some(([n]) => n === "Resultado da intermediação"));
+});
