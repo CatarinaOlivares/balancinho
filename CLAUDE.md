@@ -64,4 +64,5 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.
 - Proventos por ação, IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
+- Logos vêm de `icons.brapi.dev` direto para o navegador do visitante, sem cópia no repositório: a brapi não publica licença para copiar os arquivos. Sem logo, ou com a brapi fora do ar, fica a inicial do nome (`inicial`).
 - No site, crie elementos com `el()`, sem `innerHTML`: os nomes vêm de arquivos externos.

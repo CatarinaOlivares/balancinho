@@ -29,7 +29,7 @@ h3 { font-size: 1rem; }
 input, select, button { font: inherit; color: inherit; }
 input[type=search], select { width: 100%; padding: 8px 12px; background: var(--plano); border: 1px solid var(--eixo); border-radius: 8px; }
 #sugestoes { position: absolute; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 4px; list-style: none; background: var(--sup); border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-#sugestoes li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; gap: 10px; }
+#sugestoes li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 #sugestoes li[aria-selected=true], #sugestoes li:hover { background: var(--lavado); }
 #sugestoes b { min-width: 64px; }
 main { max-width: 1152px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -50,9 +50,9 @@ tbody tr:hover { background: var(--lavado); }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--sup); }
 thead button { all: unset; cursor: pointer; }
 thead button:focus-visible { outline: 2px solid var(--s1); }
-.emp { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; text-decoration: none; color: inherit; }
-.emp b { display: block; color: var(--link); }
-.emp span { color: var(--tinta2); font-size: .8rem; }
+.emp { display: flex; align-items: center; gap: 10px; max-width: 240px; text-decoration: none; color: inherit; }
+.emp .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--tinta2); font-size: .8rem; }
+.emp b { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--link); font-size: .9rem; }
 .conta { white-space: normal; min-width: 210px; max-width: 380px; }
 .n1 { font-weight: 650; }
 .n3 .conta { padding-left: 28px; color: var(--tinta2); }
@@ -85,7 +85,7 @@ thead button:focus-visible { outline: 2px solid var(--s1); }
 @media (max-width: 560px) {
   .marca { font-size: 0; gap: 0; }
   main { padding-top: 16px; }
-  .emp { max-width: 150px; }
+  .emp { max-width: 176px; }
   .conta { min-width: 160px; }
 }
 .atalho { margin-left: auto; white-space: nowrap; }
@@ -233,6 +233,14 @@ a.botao { display: inline-block; text-decoration: none; }
   .secao > .blocos.valores > .bloco > .valor { font-size: 1.5rem; text-align: left; }
   .dobra summary, .leitura .cabeca .botao, a.botao { min-height: 44px; }
 }
+/* Logo da empresa: a letra fica no lugar até a imagem chegar, sem mexer no texto ao lado */
+.logo { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden; border-radius: 8px; background: var(--lavado); box-shadow: inset 0 0 0 1px var(--borda); color: var(--tinta2); font-size: .95rem; font-weight: 650; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.identidade { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.identidade > div { min-width: 0; }
+.identidade .logo { width: 56px; height: 56px; border-radius: 14px; font-size: 1.5rem; }
+@media (max-width: 560px) { .identidade { gap: 12px; align-items: flex-start; } .identidade .logo { width: 48px; height: 48px; } }
+
 /* Notícias e opiniões: uma lista. Título, fonte e data à vista; o resto ao tocar */
 .itens { list-style: none; margin: 12px 0; padding: 0; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }
 .itens > li + li { border-top: 1px solid var(--grade); }

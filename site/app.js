@@ -1,5 +1,5 @@
 import { grafico, minigrafico } from "./grafico.js";
-import { abreviado, el, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
+import { abreviado, el, inicial, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
 import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
@@ -8,6 +8,21 @@ const $ = (s) => document.querySelector(s);
 const tela = $("#tela");
 const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const chave = (e) => e.tickers[0] ?? e.id;
+
+/** Logo servido pela brapi, sem cópia no projeto. Tenta cada código da empresa; se nenhum tiver, fica a inicial do nome. */
+function logo(e) {
+  const caixa = el("span", { class: "logo", "aria-hidden": "true" }, inicial(e.nome));
+  const tentar = (k) => {
+    if (k >= e.tickers.length) return;
+    const img = el("img", { alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+    img.addEventListener("load", () => caixa.replaceChildren(img));
+    img.addEventListener("error", () => { img.remove(); tentar(k + 1); });
+    img.src = `https://icons.brapi.dev/icons/${encodeURIComponent(e.tickers[k])}.svg`;
+    caixa.append(img);
+  };
+  tentar(0);
+  return caixa;
+}
 
 // ---------- Favoritas (ficam só neste navegador) ----------
 const favoritas = new Set((() => {
@@ -48,7 +63,7 @@ function fecharBusca() { lista.hidden = true; campo.setAttribute("aria-expanded"
 function abrir(e) { campo.value = ""; fecharBusca(); location.hash = `#/${chave(e)}`; }
 function pintarBusca() {
   lista.replaceChildren(...achadas.map((e, i) => {
-    const li = el("li", { role: "option", id: `op${i}`, "aria-selected": String(i === marcada) }, el("b", {}, e.tickers[0] ?? "–"), e.nome);
+    const li = el("li", { role: "option", id: `op${i}`, "aria-selected": String(i === marcada) }, logo(e), el("b", {}, e.tickers[0] ?? "–"), el("span", {}, e.nome));
     li.addEventListener("pointerdown", (ev) => { ev.preventDefault(); abrir(e); });
     return li;
   }));
@@ -165,7 +180,7 @@ function inicio(todas) {
       return el("th", { scope: "col", "aria-sort": ordem === k ? (desc ? "descending" : "ascending") : "none" }, b);
     });
     const corpo = linhas.slice(0, filtro.limite).map((e) => el("tr", {},
-      el("td", {}, el("a", { class: "emp", href: `#/${chave(e)}`, title: e.nome }, el("b", {}, e.tickers.join(" · ") || "Sem código"), el("span", {}, e.nome))),
+      el("td", {}, el("a", { class: "emp", href: `#/${chave(e)}`, title: e.nome }, logo(e), el("span", { class: "nome" }, el("b", {}, e.tickers.join(" · ") || "Sem código"), e.nome))),
       ...COLUNAS.slice(1).map(([, k, f]) => el("td", {}, e[k] == null ? "–" : f(e[k])))));
     const rolagem = area.firstElementChild?.scrollLeft ?? 0;
     area.replaceChildren(el("div", { class: "rola" }, el("table", {}, el("thead", {}, el("tr", {}, ...cab)), el("tbody", {}, ...corpo))));
@@ -588,8 +603,8 @@ function paginaEmpresa(e, ficha) {
 
   tela.replaceChildren(el("div", { class: "pagina" }, indicePagina(secoes), el("article", { class: "leitura" },
     el("div", { class: "cabeca" },
-      el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
-        el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`)),
+      el("div", { class: "identidade" }, logo(e), el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
+        el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`))),
       fav),
     painel(e, d, i),
     ...secoes.map(([, , s]) => s))));

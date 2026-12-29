@@ -37,6 +37,12 @@ export function escala(min, max) {
   return marcas;
 }
 
+/** Letra que ocupa o lugar do logo: a primeira do nome, sem "Banco", "Companhia" e afins. */
+export function inicial(nome) {
+  const semPrefixo = nome.replace(/^((banco|bco|companhia|cia|empresa|grupo)\b\.?\s*|(d[aeo]s?|e)\s+)+/i, "");
+  return ((semPrefixo || nome).match(/[\p{L}\d]/u)?.[0] ?? "?").toUpperCase();
+}
+
 /** Evita que "R$ 47,7 bi" se parta no fim da linha. */
 export const semQuebra = (x) => (typeof x === "string" ? x.replace(/R\$ (?=\d)/g, "R$\u00a0").replace(/(\d) (?=(?:mil|mi|bi|tri)\b)/g, "$1\u00a0") : x);
 
