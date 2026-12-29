@@ -509,7 +509,7 @@ const linkFonte = (link, texto) => (/^https:\/\//.test(link) ? el("a", { href: l
 /** Notícia ou opinião em uma linha. À vista: título, selo, autor, data, preço-alvo e aviso de idade. Ao tocar: resumo, argumento e link. */
 function itemFonte(x, balanco) {
   const hoje = new Date().toISOString().slice(0, 10);
-  const aviso = x.tipo === "opiniao" ? avisoIdade(x.data, hoje, balanco) : null;
+  const aviso = x.tipo === "opiniao" ? avisoIdade(x, hoje, balanco) : null;
   const alvo = x.precoAlvo != null ? ` · Preço-alvo ${reais(x.precoAlvo)}${x.prazo ? ` (${x.prazo})` : ""}` : "";
   return el("li", {}, el("details", { class: "item" },
     el("summary", {}, el("span", { class: "titulo" }, x.titulo),
@@ -619,7 +619,7 @@ function paginaEmpresa(e, ficha) {
       [...precos(e), ...graficoPreco(e.cotacao), ...graficosMultiplos(e), graficoProventos(e)], caminho)],
     ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
     ["pares", "Comparação", comparacao],
-    ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, e.entregue)],
+    ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, { entregue: e.entregue, trimestre: e.trimestral.datas.at(-1) })],
     ["fundo", "Balanço", secao("fundo", "Balanço completo", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
       el("details", { class: "dobra" }, el("summary", {}, "Como os números são calculados"), el("ul", { class: "notas" }, ...NOTAS.map((n) => el("li", {}, n)))),

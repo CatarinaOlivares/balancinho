@@ -16,6 +16,8 @@ Atualize a ficha de {TICKER}. Última consulta: {DATA}.
 6. Responda só com um array JSON de itens novos, com os campos:
    tipo ("fato" ou "opiniao"), origem ("oficial", "imprensa" ou "casa"),
    data, autor, titulo, resumo, argumento, precoAlvo, prazo, link, consultadoEm.
+   Em opinião sobre um balanço, inclua também trimestre, com o último dia dele
+   (exemplo: "2026-09-30").
    Em fato, argumento e precoAlvo são null. Sem novidade, responda [].
 ```
 

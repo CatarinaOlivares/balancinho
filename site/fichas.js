@@ -14,10 +14,11 @@ export function separar(ficha) {
   return { principais, outros: fatos.filter((x) => !principais.includes(x)), opinioes: ordenados.filter((x) => x.tipo === "opiniao") };
 }
 
-/** Aviso de opinião antiga; null se ainda for recente. */
-export function avisoIdade(data, hoje, balanco) {
+/** Aviso de opinião antiga; null se ainda for recente. `balanco` é o último entregue à CVM: { entregue, trimestre }.
+ * Se a opinião já analisa esse trimestre, não é anterior a ele: o banco pode divulgar o resultado dias antes de entregá-lo à CVM. */
+export function avisoIdade({ data, trimestre }, hoje, balanco) {
   const dias = Math.floor((Date.parse(hoje) - Date.parse(data)) / 864e5);
-  if (balanco && data < balanco) return "Anterior ao último balanço: pode estar desatualizada.";
+  if (balanco?.entregue && data < balanco.entregue && !(trimestre && trimestre === balanco.trimestre)) return "Anterior ao último balanço: pode estar desatualizada.";
   return dias > DIAS_ANTIGA ? `Opinião de ${dias} dias atrás: pode estar desatualizada.` : null;
 }
 
@@ -39,6 +40,7 @@ export function problemas(ficha, hoje) {
     if (x.tipo === "opiniao" && !x.argumento) erro("opinião sem argumento");
     if (x.tipo === "fato" && (x.argumento != null || x.precoAlvo != null)) erro("fato não tem argumento nem preço-alvo");
     if (x.precoAlvo != null && !(x.precoAlvo > 0)) erro("preço-alvo inválido");
+    if (x.trimestre != null && !dataOk(x.trimestre)) erro("trimestre inválido");
   });
   return erros;
 }

@@ -54,7 +54,13 @@ test("no máximo 3 fatos em destaque, do mais novo ao mais antigo", () => {
 });
 
 test("avisa quando a opinião é antiga ou anterior ao balanço", () => {
-  assert.equal(avisoIdade("2026-11-04", "2026-12-28", "2026-11-03"), null);
-  assert.match(avisoIdade("2026-11-02", "2026-12-28", "2026-11-03"), /último balanço/);
-  assert.match(avisoIdade("2026-11-04", "2027-02-20", "2026-11-03"), /108 dias/);
+  assert.equal(avisoIdade({ data: "2026-11-04" }, "2026-12-28", { entregue: "2026-11-03", trimestre: "2026-09-30" }), null);
+  assert.match(avisoIdade({ data: "2026-11-02" }, "2026-12-28", { entregue: "2026-11-03", trimestre: "2026-09-30" }), /último balanço/);
+  assert.match(avisoIdade({ data: "2026-11-04" }, "2027-02-20", { entregue: "2026-11-03", trimestre: "2026-09-30" }), /108 dias/);
+});
+
+test("opinião sobre o último balanço não é anterior a ele, mesmo publicada antes da entrega à CVM", () => {
+  const bradesco = { data: "2026-10-23", trimestre: "2026-09-30" };
+  assert.equal(avisoIdade(bradesco, "2026-12-28", { entregue: "2026-10-26", trimestre: "2026-09-30" }), null);
+  assert.match(avisoIdade(bradesco, "2027-02-10", { entregue: "2027-02-05", trimestre: "2026-12-31" }), /último balanço/, "com balanço novo, o aviso volta");
 });
