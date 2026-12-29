@@ -147,6 +147,33 @@ const COLUNAS = [
 ];
 const filtro = { setor: "", favoritas: false, ordem: "receita12", desc: true, limite: 50 };
 
+/**
+ * Tabela larga cujos títulos acompanham a rolagem da página. A caixa que rola para o lado impede o `sticky` do próprio
+ * cabeçalho, então uma cópia dele fica presa ao topo e aparece quando o original some. Leitores de tela só veem o original.
+ */
+function comTitulosFixos(tabela) {
+  const cab = tabela.tHead;
+  const copia = cab.cloneNode(true);
+  const originais = [...cab.querySelectorAll("button")];
+  copia.querySelectorAll("button").forEach((b, i) => { b.tabIndex = -1; b.addEventListener("click", () => originais[i].click()); });
+  const janela = el("div", { class: "janela" }, el("table", {}, copia));
+  const titulos = el("div", { class: "titulos", "aria-hidden": "true", hidden: "" }, janela);
+  const rola = el("div", { class: "rola" }, tabela);
+  const alinhar = () => {
+    janela.firstElementChild.style.width = `${tabela.offsetWidth}px`;
+    [...copia.rows[0].cells].forEach((c, i) => { c.style.width = `${cab.rows[0].cells[i].getBoundingClientRect().width}px`; });
+    janela.scrollLeft = rola.scrollLeft;
+  };
+  new ResizeObserver(alinhar).observe(tabela);
+  rola.addEventListener("scroll", () => { janela.scrollLeft = rola.scrollLeft; }, { passive: true });
+  new IntersectionObserver(([x]) => {
+    // Só quando o original passou por baixo da barra do topo, e não quando a tabela ainda está abaixo da tela.
+    titulos.hidden = x.isIntersecting || x.boundingClientRect.top > innerHeight / 2;
+    if (!titulos.hidden) alinhar();
+  }, { rootMargin: "-62px 0px 0px", threshold: 1 }).observe(cab.rows[0].cells[0]);
+  return el("div", { class: "quadro" }, titulos, rola);
+}
+
 function inicio(todas) {
   document.title = "Balancinho";
   const setores = [...new Set(todas.map((e) => e.setor))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -175,16 +202,16 @@ function inicio(todas) {
         if (filtro.ordem === k) filtro.desc = !filtro.desc;
         else Object.assign(filtro, { ordem: k, desc: k !== "nome" });
         pintar();
-        area.querySelectorAll("thead button")[COLUNAS.findIndex((c) => c[1] === k)].focus();
+        area.querySelectorAll(".rola thead button")[COLUNAS.findIndex((c) => c[1] === k)].focus();
       });
       return el("th", { scope: "col", "aria-sort": ordem === k ? (desc ? "descending" : "ascending") : "none" }, b);
     });
     const corpo = linhas.slice(0, filtro.limite).map((e) => el("tr", {},
       el("td", {}, el("a", { class: "emp", href: `#/${chave(e)}`, title: e.nome }, logo(e), el("span", { class: "nome" }, el("b", {}, e.tickers.join(" · ") || "Sem código"), e.nome))),
       ...COLUNAS.slice(1).map(([, k, f]) => el("td", {}, e[k] == null ? "–" : f(e[k])))));
-    const rolagem = area.firstElementChild?.scrollLeft ?? 0;
-    area.replaceChildren(el("div", { class: "rola" }, el("table", {}, el("thead", {}, el("tr", {}, ...cab)), el("tbody", {}, ...corpo))));
-    area.firstElementChild.scrollLeft = rolagem;
+    const rolagem = area.querySelector(".rola")?.scrollLeft ?? 0;
+    area.replaceChildren(comTitulosFixos(el("table", {}, el("thead", {}, el("tr", {}, ...cab)), el("tbody", {}, ...corpo))));
+    area.querySelector(".rola").scrollLeft = rolagem;
     if (linhas.length > filtro.limite) {
       const mais = el("button", { class: "botao", style: "margin-top:12px" }, "Mostrar mais");
       mais.addEventListener("click", () => { filtro.limite += 100; pintar(); });

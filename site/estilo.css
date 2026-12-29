@@ -48,9 +48,13 @@ th { color: var(--tinta2); font-weight: 500; }
 tbody tr { border-top: 1px solid var(--grade); }
 tbody tr:hover { background: var(--lavado); }
 th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--sup); }
-thead button { all: unset; cursor: pointer; }
+thead button { all: unset; cursor: pointer; scroll-margin-top: 80px; }
+/* Títulos da lista presos sob a barra do topo; a altura zero não empurra a tabela */
+.titulos { position: sticky; top: 62px; z-index: 3; height: 0; }
+.titulos .janela { overflow: hidden; background: var(--sup); border: 1px solid var(--borda); border-top: 0; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+.titulos table { table-layout: fixed; }
 thead button:focus-visible { outline: 2px solid var(--s1); }
-.emp { display: flex; align-items: center; gap: 10px; max-width: 240px; text-decoration: none; color: inherit; }
+.emp { display: flex; align-items: center; gap: 10px; max-width: 218px; text-decoration: none; color: inherit; }
 .emp .nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--tinta2); font-size: .8rem; }
 .emp b { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--link); font-size: .9rem; }
 .conta { white-space: normal; min-width: 210px; max-width: 380px; }
