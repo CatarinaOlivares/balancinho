@@ -17,8 +17,9 @@ const achar = (q) => buscar(lista, q).map((e) => e.tickers[0]);
 test("nome conhecido na tela, com a razão social guardada", () => {
   assert.equal(lista[2].nome, "Banco do Brasil");
   assert.equal(lista[2].razaoSocial, "BCO BRASIL S.A.");
-  assert.equal(lista[0].nome, "PETROLEO BRASILEIRO S.A. PETROBRAS");
-  assert.equal(lista[0].razaoSocial, undefined);
+  const nova = identificar({ id: "99999", tickers: ["NOVA3"], nome: "NOVA S.A.", setor: "Outros" });
+  assert.equal(nova.nome, "NOVA S.A.", "sem nome conhecido, fica o da CVM");
+  assert.equal(nova.razaoSocial, undefined);
 });
 
 test("'banco' acha todos os bancos, na ordem recebida", () => {
@@ -38,4 +39,17 @@ test("exige todas as palavras e ignora texto sem letras", () => {
   assert.deepEqual(achar(" - "), []);
   assert.equal(buscar(lista, "banco", 2).length, 2);
   assert.ok(termosDeBusca(lista[1]).includes("banco"));
+});
+
+test("recuperação judicial e liquidação continuam junto do nome", () => {
+  const nome = (id, razao) => identificar({ id, tickers: [], nome: razao, setor: "" }).nome;
+  assert.equal(nome("11312", "OI S.A. - EM RECUPERAÇÃO JUDICIAL"), "Oi – em recuperação judicial");
+  assert.equal(nome("7595", "INEPAR S.A. INDUSTRIA E CONSTRUCOES EM RECUPERACAO JUDICIAL"), "Inepar – em recuperação judicial");
+  assert.equal(nome("16438", "SUL 116 PARTICIPAÇÕES S.A. - Em liquidação"), "Sul 116 Participações – em liquidação");
+  assert.equal(nome("11312", "OI S.A."), "Oi", "o aviso some quando a CVM o retira");
+});
+
+test("nome inteiro digitado vem antes de empresa maior com a mesma palavra", () => {
+  const suzanos = [["9067", "NEMO3", "SUZANO HOLDING S.A."], ["13986", "SUZB3", "SUZANO S.A."]].map(([id, t, nome]) => identificar({ id, tickers: [t], nome, setor: "" }));
+  assert.deepEqual(buscar(suzanos, "suzano").map((e) => e.id), ["13986", "9067"]);
 });
