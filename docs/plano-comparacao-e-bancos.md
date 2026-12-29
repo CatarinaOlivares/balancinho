@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos e comparação com o próprio passado publicadas; médias de vários anos prontas para revisão, na branch `medias-varios-anos`.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos e comparação com o próprio passado e médias de vários anos publicadas; notícias e opiniões em lista compacta prontas para revisão, na branch `leitura-compacta`.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -76,9 +76,19 @@ O design vale para as 340 empresas. Depois da aprovação, em 28/12/2026, entrar
 
 ## Teste com leitores
 
-3 pessoas, no próprio celular, com 3 perguntas. Em 28/12/2026, a dona do repositório decidiu começar a comparação antes do teste. Ele continua valendo antes da etapa 4: 2 das 3 pessoas devem acertar cada pergunta e chegar à seção de preço.
+Dispensado em 28/12/2026 pela dona do repositório, que leu a página e achou o conteúdo bom, mas longo. No lugar do teste, a página foi encurtada com regras de leitura publicadas (veja "Página mais curta").
 
 Pergunta extra, para a seção nova: "Por que o P/VP do Itaú é maior que o do Banco do Brasil?". Serve qualquer resposta que cite o ROE ou o lucro sobre o patrimônio.
+
+## Página mais curta, em 28/12/2026
+
+| Regra | Fonte | O que mudou |
+|---|---|---|
+| Pirâmide invertida: o principal primeiro, para quem para no meio levar o essencial | [Nielsen Norman Group](https://www.nngroup.com/articles/inverted-pyramid/) | Notícias e opiniões mostram título, fonte, data e preço-alvo; o resumo abre ao tocar |
+| Revelação progressiva: o detalhe fica a um toque | [Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/) | Idem |
+| Não esconder o que todos precisam ver; evitar sanfona dentro de sanfona | [GOV.UK Design System](https://design-system.service.gov.uk/components/accordion) | Aviso de opinião antiga, selo e preço-alvo ficam à vista; "Mais notícias" e "Mais opiniões" viraram parte da lista |
+
+Medido na página do Itaú, com 390 px de largura: de 11.842 px para 10.973 px. Notícias, de 1.091 para 704 px, mostrando 5 em vez de 3; opiniões, de 1.382 para 900 px, mostrando 5 em vez de 3.
 
 ## Etapa 2: comparar
 
@@ -130,5 +140,6 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 ## Decisões pendentes
 
-1. Revisar e publicar as médias de vários anos.
-2. Depois do teste com leitores, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).
+1. Revisar e publicar a lista compacta de notícias e opiniões.
+2. Escolher quais seções longas encurtar: preço, evolução e comparação.
+3. Depois, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).

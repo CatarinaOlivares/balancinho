@@ -6,7 +6,7 @@ const DIAS_ANTIGA = 90;
 /** Ficha sem data de revisão só aparece no computador de quem edita. */
 export const visivel = (ficha, local) => !!ficha && (!!ficha.revisadoEm || local);
 
-/** Separa e ordena do mais novo ao mais antigo. Fato com `destaque: false` vai para "mais notícias". */
+/** Separa e ordena do mais novo ao mais antigo. Fato com `destaque: false` vem depois dos 3 principais. */
 export function separar(ficha) {
   const ordenados = [...ficha.itens].sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
   const fatos = ordenados.filter((x) => x.tipo === "fato");

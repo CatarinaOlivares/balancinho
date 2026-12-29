@@ -466,18 +466,20 @@ const NOTAS = [
 const dia = (x) => x.split("-").reverse().join("/");
 const linkFonte = (link, texto) => (/^https:\/\//.test(link) ? el("a", { href: link, target: "_blank", rel: "noopener" }, texto) : null);
 
-/** Cartão de notícia ou opinião, sempre com autor, data e link. */
-function cartaoFonte(x, balanco) {
+/** Notícia ou opinião em uma linha. À vista: título, selo, autor, data, preço-alvo e aviso de idade. Ao tocar: resumo, argumento e link. */
+function itemFonte(x, balanco) {
   const hoje = new Date().toISOString().slice(0, 10);
   const aviso = x.tipo === "opiniao" ? avisoIdade(x.data, hoje, balanco) : null;
-  return el("article", { class: "carta fonte" },
-    el("p", { class: "sec" }, el("span", { class: `selo ${x.origem}` }, SELOS[x.origem]), ` ${x.autor} · ${dia(x.data)}`),
-    el("h3", {}, x.titulo), el("p", {}, x.resumo),
-    x.argumento ? el("p", {}, el("b", {}, "Por quê: "), x.argumento) : null,
-    x.precoAlvo != null ? el("p", { class: "sec" }, comTermo("Preço-alvo", termo("preco-alvo")), ` de ${x.autor.split(",")[0]}: ${reais(x.precoAlvo)}${x.prazo ? `, para o ${x.prazo}` : ""}`) : null,
-    aviso ? el("p", { class: "antiga" }, aviso) : null,
-    linkFonte(x.link, x.tipo === "opiniao" ? "Ler a fonte" : "Ler a notícia"));
+  const alvo = x.precoAlvo != null ? ` · Preço-alvo ${reais(x.precoAlvo)}${x.prazo ? ` (${x.prazo})` : ""}` : "";
+  return el("li", {}, el("details", { class: "item" },
+    el("summary", {}, el("span", { class: "titulo" }, x.titulo),
+      el("span", { class: "sec" }, el("span", { class: `selo ${x.origem}` }, SELOS[x.origem]), ` ${x.autor} · ${dia(x.data)}${alvo}`),
+      aviso ? el("span", { class: "antiga" }, aviso) : null),
+    el("div", { class: "corpo" }, el("p", {}, x.resumo),
+      x.argumento ? el("p", {}, el("b", {}, "Por quê: "), x.argumento) : null,
+      linkFonte(x.link, x.tipo === "opiniao" ? "Ler a fonte" : "Ler a notícia"))));
 }
+const listaFontes = (itens, balanco) => el("ul", { class: "itens" }, ...itens.map((x) => itemFonte(x, balanco)));
 
 /** Fatos relevantes da CVM: título escrito pela empresa, sem resumo nosso. */
 function listaFatos(fatos) {
@@ -497,8 +499,8 @@ function secaoNoticias(ficha, fatos) {
   if (!principais.length) return null;
   return secao("noticias", "Notícias recentes", null, [
     ficha.revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: notícias e opiniões ainda sem revisão. Só aparecem neste computador."),
-    el("div", { class: "fontes" }, ...principais.map((x) => cartaoFonte(x))),
-    outros.length ? el("details", { class: "dobra" }, el("summary", {}, "Mais notícias"), el("div", { class: "fontes" }, ...outros.map((x) => cartaoFonte(x)))) : null,
+    el("p", { class: "sec" }, "Toque em uma notícia para ler o resumo."),
+    listaFontes([...principais, ...outros]),
     fatos.length ? el("details", { class: "dobra" }, el("summary", {}, "Últimos fatos relevantes na CVM"), listaFatos(fatos)) : null,
   ], "A seguir, os dados financeiros.");
 }
@@ -507,9 +509,9 @@ function secaoOpinioes(ficha, balanco) {
   const { opinioes } = separar(ficha);
   if (!opinioes.length) return null;
   return secao("opinioes", "Opiniões de analistas", ficha.sintese, [
-    el("p", { class: "sec" }, `São opiniões de terceiros, consultadas em ${dia(ficha.consultadoEm)}. O Balancinho não recomenda compra nem venda, e as casas podem ter negócios com a empresa.`),
-    el("div", { class: "fontes" }, ...opinioes.slice(0, 3).map((x) => cartaoFonte(x, balanco))),
-    opinioes.length > 3 ? el("details", { class: "dobra" }, el("summary", {}, `Mais opiniões (${opinioes.length - 3})`), el("div", { class: "fontes" }, ...opinioes.slice(3).map((x) => cartaoFonte(x, balanco)))) : null,
+    el("p", { class: "sec" }, `São opiniões de terceiros, consultadas em ${dia(ficha.consultadoEm)}. O Balancinho não recomenda compra nem venda, e as casas podem ter negócios com a empresa. O `,
+      comTermo("preço-alvo", termo("preco-alvo")), " é a estimativa de cada casa, não uma promessa. Toque em uma opinião para ler o argumento."),
+    listaFontes(opinioes, balanco),
     ficha.estudos.length ? el("details", { class: "dobra" }, el("summary", {}, "Estudos sobre previsões"),
       el("div", { class: "fontes" }, ...ficha.estudos.map((x) => el("article", { class: "carta fonte" }, el("p", { class: "sec" }, `${x.autor} · ${x.ano}`), el("h3", {}, x.titulo), el("p", {}, x.resumo), linkFonte(x.link, "Ler o estudo"))))) : null,
   ]);

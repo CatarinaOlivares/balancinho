@@ -233,4 +233,15 @@ a.botao { display: inline-block; text-decoration: none; }
   .secao > .blocos.valores > .bloco > .valor { font-size: 1.5rem; text-align: left; }
   .dobra summary, .leitura .cabeca .botao, a.botao { min-height: 44px; }
 }
+/* Notícias e opiniões: uma lista. Título, fonte e data à vista; o resto ao tocar */
+.itens { list-style: none; margin: 12px 0; padding: 0; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }
+.itens > li + li { border-top: 1px solid var(--grade); }
+.item summary { position: relative; display: grid; gap: 4px; min-height: 44px; padding: 12px 44px 12px 16px; cursor: pointer; list-style: none; }
+.item summary::-webkit-details-marker { display: none; }
+.item summary::after { content: ""; position: absolute; top: 18px; right: 20px; width: 7px; height: 7px; border-right: 2px solid var(--tinta2); border-bottom: 2px solid var(--tinta2); transform: rotate(45deg); }
+.item[open] summary::after { top: 22px; transform: rotate(-135deg); }
+.item summary:hover { background: var(--lavado); }
+.item .titulo { font-weight: 600; }
+.item .antiga { justify-self: start; }
+.item .corpo { display: grid; gap: 8px; max-width: 72ch; padding: 0 16px 16px; }
 @media print { .indice, #progresso { display: none; } }
