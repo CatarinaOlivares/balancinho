@@ -170,7 +170,7 @@ Anotar também onde cada pessoa parou de ler e o que não entendeu.
 
 ## Fase 4: replicar
 
-BBAS3, BBDC4 e SANB11: uma ficha por banco e conferência manual dos números. O SANB11 exige atenção, porque é uma unit (pacote de ações ON e PN) e tem contas do 4T25 vazias na demonstração. Só depois, outros setores.
+BBAS3, BBDC4 e SANB11: uma ficha por banco e conferência manual dos números. O SANB11 exige atenção, porque é uma unit (pacote de ações ON e PN) e tem contas do 4T25 vazias na demonstração. Só depois, energia elétrica e saneamento, nesta ordem (etapa 5 do [plano de comparação](plano-comparacao-e-bancos.md)).
 
 **Arquivos:** `site/fontes/*.json` e ajustes pontuais nos scripts.
 **Testes:** os mesmos da fase 3, com valores fixos de cada banco.

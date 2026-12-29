@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos e comparação com o próprio passado e médias de vários anos publicadas; notícias e opiniões em lista compacta prontas para revisão, na branch `leitura-compacta`.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos, comparação com o próprio passado, médias de vários anos, lista compacta de notícias e opiniões, logos, títulos fixos na lista de empresas e busca dos bancos pelo nome conhecido publicadas. Depois dos bancos vêm energia e saneamento (etapa 5).
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -129,7 +129,53 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 | 2 | BBDC4 | Nenhuma pendência conhecida nos dados |
 | 3 | SANB11 | É uma unit, e o balanço não detalha os proventos |
 
-**Pronto quando:** os quatro passam em `conferir` e nenhum exige código próprio em `app.js`. Para outro setor, criar o grupo de pares e escolher os 6 números do tipo de empresa.
+**Pronto quando:** os quatro passam em `conferir` e nenhum exige código próprio em `app.js`. Os próximos setores estão na etapa 5.
+
+## Etapa 5: energia e saneamento
+
+Ordem definida em 28/12/2026 pela dona do repositório: primeiro os bancos, depois **energia elétrica** e, em seguida, **saneamento**. Começa quando a etapa 4 estiver pronta.
+
+**O que já existe.** O site tem 29 empresas de energia elétrica e 9 do setor "Saneamento, Serv. Água e Gás" da CVM. Resumo, dados financeiros, evolução e balanço já funcionam nelas. Faltam o preço em 10 anos, o volume, o P/L e o P/VP por ano, a comparação e as fichas.
+
+**Grupos propostos, a confirmar.** Empresas do mesmo setor podem ter negócios diferentes, e a comparação só vale entre parecidas. A divisão abaixo ainda precisa ser conferida no formulário de referência de cada empresa.
+
+| Ordem | Grupo | Empresas |
+|---|---|---|
+| 1 | Energia: várias atividades | Cemig, Copel, CPFL Energia |
+| 2 | Energia: transmissão | Taesa, ISA Energia Brasil, Alupar |
+| 3 | Energia: distribuição | Equatorial, Energisa |
+| 4 | Energia: geração | Axia Energia, Engie Brasil, Auren Energia, Eneva |
+| 5 | Saneamento | Sabesp, Copasa, Sanepar |
+
+No saneamento, Comgás, Compass e CEG são de gás, e a Orizon é de resíduos: ficam fora do grupo. Casan e Iguá não têm valor de mercado no site.
+
+**Dados de hoje no saneamento** (3T26; preço de 23/12/2026):
+
+| | Sabesp | Copasa | Sanepar |
+|---|---|---|---|
+| ROE em 12 meses | 15,5% | 14,0% | 4,1% |
+| P/VP | 2,07 | 2,40 | 0,84 |
+| P/L | 13,31 | 17,24 | 20,47 |
+| Dividend yield em 12 meses | 3,3% | 2,2% | 1,6% |
+| Dívida líquida ÷ EBITDA | 2,27 | 2,66 | 0,84 |
+| Margem EBITDA do 3T26 | 39,3% | 34,3% | 37,8% |
+
+**Três duplas para a comparação:** ROE e P/VP, P/L e dividend yield, dívida líquida ÷ EBITDA e margem EBITDA. A última substitui inadimplência e Basileia, que só existem em bancos.
+
+**O que fazer:**
+
+1. Em `pares.mjs`, deixar cada grupo escolher suas medidas. Hoje a lista é fixa e serve só a bancos.
+2. Conferir os desdobramentos e bonificações de cada empresa e incluir em `desdobramentos.json`. Sem isso, não há histórico de preço nem P/L e P/VP por ano.
+3. Gerar o volume com `gerar-volumes.mjs`.
+4. Criar as fichas com o roteiro da etapa 4.
+
+**A conferir antes de comparar:**
+
+- **Receita de obras.** Concessões podem registrar as obras como receita, o que aumenta a receita e reduz a margem. Ver quanto isso pesa em cada empresa.
+- **Transmissoras.** O lucro do balanço pode diferir bastante do lucro regulatório que elas divulgam. A página precisa dizer qual usa.
+- **Dados do setor.** Ver se Aneel e SNIS têm dados abertos e regulares sobre perdas de energia e de água, por empresa.
+
+**Pronto quando:** cada grupo aparece na página das suas empresas, os números conferem com os balanços e os bancos continuam iguais.
 
 ## O que não fazer
 
@@ -140,6 +186,6 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 ## Decisões pendentes
 
-1. Revisar e publicar a lista compacta de notícias e opiniões.
-2. Escolher quais seções longas encurtar: preço, evolução e comparação.
-3. Depois, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).
+1. Escolher quais seções longas encurtar: preço, evolução e comparação.
+2. Depois, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).
+3. Antes da etapa 5, confirmar os grupos de energia e saneamento.
