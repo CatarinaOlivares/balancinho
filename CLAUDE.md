@@ -58,6 +58,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Na página da empresa, os títulos têm 2 ou 3 palavras e são neutros ("Dados financeiros"), sem perguntas nem adjetivos. O dado principal vem na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Dividend yield e proventos por ano são contas diferentes: o primeiro é por ação, em 12 meses e pela data de corte; o segundo é o total pago no ano fechado. Não divida um pelo valor de mercado para obter o outro.
 - Na comparação entre pares, ROE, inadimplência e Basileia são do mesmo trimestre para todos. P/VP fica ao lado do ROE. A ordem das empresas é fixa: sem ranking, nota nem "melhor".
+- Médias de vários anos (ROE em 5, lucro em 3) só usam anos fechados e somem se faltar um deles. Os limites de Graham (P/L até 15, P/VP até 1,5) não entram no site: seriam uma nota.
 - P/L e P/VP antigos usam preço, quantidade de ações e balanço da mesma data, sem ajuste por desdobramento. Antes de 2020 a CVM não traz a quantidade de ações: não estime.
 - Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.
 - Proventos por ação, IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.

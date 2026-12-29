@@ -61,15 +61,53 @@ export function resumir(d) {
   return frases.filter(Boolean).slice(0, 4);
 }
 
+/** Média dos últimos `n` anos fechados: { valor, anos: "2021 a 2025" }. Null se faltar algum ano. */
+export function mediaAnual(anual, serie, n) {
+  const datas = anual?.datas.slice(-n) ?? [], s = serie?.slice(-n) ?? [];
+  if (datas.length < n || s.length < n || s.some((v) => v == null)) return null;
+  if (+datas.at(-1).slice(0, 4) - +datas[0].slice(0, 4) !== n - 1) return null;
+  return { valor: s.reduce((a, b) => a + b, 0) / n, anos: `${periodo(datas[0], true)} a ${periodo(datas.at(-1), true)}` };
+}
+
+/** Média de 5 anos do ROE. Um ano acima de 100%, para mais ou para menos, vem de patrimônio quase zero e distorceria a média. */
+export function mediaRoe(anual) {
+  const roe = anual?.razoes.roe;
+  return roe?.slice(-5).some((v) => Math.abs(v) > 1) ? null : mediaAnual(anual, roe, 5);
+}
+
+/** P/L sobre o lucro médio de 3 anos, para um ano fora do comum não decidir o número. Null se a média não for positiva. */
+export function precoLucroMedio(e) {
+  const media = mediaAnual(e.anual, e.anual?.valores.lucro, 3);
+  if (e.cotacao?.valorMercado == null || !(media?.valor > 0)) return null;
+  return { valor: e.cotacao.valorMercado / media.valor, anos: media.anos };
+}
+
+/** Em quantos dos últimos 10 anos houve lucro e pagamento de proventos. Balanço sem o dado não conta como "não pagou". */
+export function respostaRegularidade(anual) {
+  const datas = anual?.datas.slice(-10) ?? [];
+  const lucro = anual?.valores.lucro.slice(-10) ?? [];
+  if (datas.length < 5 || lucro.some((v) => v == null)) return null;
+  const quantos = (n, total) => (n === total ? `em todos os ${total} anos` : `em ${n} dos ${total} anos`);
+  const comLucro = lucro.filter((v) => v > 0).length;
+  const abertura = `${comLucro ? `Teve lucro ${quantos(comLucro, datas.length)}` : `Não teve lucro em nenhum dos ${datas.length} anos`}, de ${periodo(datas[0], true)} a ${periodo(datas.at(-1), true)}`;
+  const p = anual.valores.proventos.slice(-10).filter((v) => v != null);
+  if (!p.length) return `${abertura}.`;
+  const pagou = p.filter((v) => v > 0).length;
+  if (p.length === datas.length) return `${abertura}. ${pagou ? `Pagou proventos ${pagou === p.length ? `em todos os ${pagou}` : `em ${pagou} dos ${p.length}`}` : `Não pagou proventos em nenhum dos ${p.length}`}.`;
+  const detalha = p.length === 1 ? "no único ano em que o balanço detalha esse valor" : `${quantos(pagou, p.length)} em que o balanço detalha esse valor`;
+  return `${abertura}. ${pagou ? `Pagou proventos ${detalha}` : `Não pagou proventos nos anos em que o balanço detalha esse valor`}.`;
+}
+
 /** Até 6 números: [nome, formato, série, como ler, subir é bom (1) ou ruim (-1) ou neutro (0), verbete]. */
-export function numeros(d) {
+export function numeros(d, anual = null) {
   const v = d.valores, r = d.razoes, i = d.datas.length - 1;
   const receita = ["Receita", abreviado, v.receita, "Tudo que entrou com vendas, antes de descontar os gastos.", 1, "receita"];
   const lucro = ["Lucro líquido", abreviado, v.lucro, "O que sobrou para os sócios depois de todos os gastos e impostos.", 1, "lucro-liquido"];
-  const roe = ["ROE (12 meses)", pct, r.roe, `Para cada R$ 100 dos sócios, ${r.roe[i] < 0 ? "perdeu" : "gerou"} ${reais(Math.abs((r.roe[i] ?? 0) * 100))} em um ano.`, 1, "roe"];
+  const roe5 = mediaRoe(anual);
+  const roe = ["ROE (12 meses)", pct, r.roe, `Para cada R$ 100 dos sócios, ${r.roe[i] < 0 ? "perdeu" : "gerou"} ${reais(Math.abs((r.roe[i] ?? 0) * 100))} em um ano.${roe5 ? ` Média de ${roe5.anos}: ${pct(roe5.valor)}.` : ""}`, 1, "roe"];
   const pl = ["Patrimônio dos sócios", abreviado, v.plControl, "O que sobraria para os sócios depois de pagar todas as obrigações.", 1, "patrimonio-liquido"];
   const lista = {
-    banco: [lucro, roe,
+    banco: [roe, lucro,
       ["Perdas com crédito", abreviado, v.perdasCredito, "Dinheiro separado para cobrir clientes que podem não pagar. Quanto maior, menos sobra de lucro.", -1, "perdas-credito"],
       doBancoCentral(d, "Índice de Basileia", r.basileia, () => "Capital que o banco tem para cada R$ 100 de risco nos empréstimos e investimentos. O Banco Central exige um mínimo.", 1, "basileia"),
       doBancoCentral(d, "Inadimplência", r.inadimplencia, (x) => `De cada R$ 100 emprestados, ${reais(x * 100)} são de contratos com parcela atrasada há mais de 90 dias.`, -1, "inadimplencia"),

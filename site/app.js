@@ -1,7 +1,7 @@
 import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
+import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 
 const $ = (s) => document.querySelector(s);
@@ -225,9 +225,11 @@ function precos(e) {
   const rendimento = bdr ? null : cartao("Dividend yield (12 meses)", "dividend-yield", y ? pct2(y.rendimento) : "–",
     !y ? "Sem dados suficientes na B3" : y.porAcao ? `Distribuiu ${reais(y.porAcao)} por ação, antes de impostos` : "Não distribuiu dividendos nem JCP em 12 meses");
   const outras = c.precos.slice(1).map((p) => `${p.t} ${reais(p.preco)}`).join(" · ");
+  const medio = precoLucroMedio(e);
+  const sobreMedia = medio ? `. Sobre o lucro médio de ${medio.anos}: ${multiplo(medio.valor)}` : "";
   const semLucro = e.trimestral.valores.lucro12.at(-1) <= 0;
   const cartoes = c.valorMercado == null ? [rendimento] : [
-    cartao("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : semLucro ? "Não existe: houve prejuízo em 12 meses" : "Sem dados suficientes para calcular"),
+    cartao("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), (c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : semLucro ? "Não existe: houve prejuízo em 12 meses" : "Sem dados suficientes para calcular") + sobreMedia),
     cartao("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : "Não existe: o patrimônio está negativo"),
     rendimento,
     cartao("Valor de mercado", "valor-mercado", abreviado(c.valorMercado), "Quanto a bolsa avalia que a empresa toda vale")];
@@ -451,6 +453,7 @@ const NOTAS = [
   "Dívida soma empréstimos, financiamentos e debêntures. Arrendamentos só entram quando a empresa os informa nessas contas.",
   "O preço antigo é dividido pela proporção de cada desdobramento ou bonificação posterior, para ser comparável ao de hoje. Dividendos não são descontados. O gráfico só aparece para empresas com esses eventos conferidos.",
   "A cotação é o último fechamento publicado pela B3. O valor de mercado usa o número de ações do último balanço, então desdobramentos, grupamentos ou emissões feitos depois dele distorcem P/L e P/VP até o balanço seguinte.",
+  "A média do ROE usa os 5 últimos anos fechados. O P/L sobre o lucro médio divide o valor de mercado atual pela média do lucro dos 3 últimos anos fechados, sem descontar a inflação. Se faltar um dos anos, a média não aparece. A do ROE também some se algum ano passar de 100%, o que acontece quando o patrimônio é quase zero.",
   "P/L e P/VP por ano usam o preço do último pregão de dezembro e o balanço daquele ano, que só foi publicado no começo do ano seguinte. A série começa em 2020 porque, antes disso, os arquivos da CVM não trazem a quantidade de ações.",
   "Dividend yield: dividendos e JCP por ação informados pela B3, com direito adquirido nos últimos 12 meses, antes de impostos, divididos pelo último preço. Valores anteriores a desdobramentos, bonificações e grupamentos são ajustados.",
   "Inadimplência dos bancos: dado do Banco Central. Soma os contratos com parcela atrasada há mais de 90 dias e divide pela carteira total, inclusive no exterior. Por isso difere do que cada banco divulga.",
@@ -562,13 +565,14 @@ function paginaEmpresa(e, ficha) {
   const [abertura, ...frases] = resumir(d);
   const caminho = "A seguir, a evolução dos resultados.";
   const comparacao = secaoPares(e);
+  const regularidade = respostaRegularidade(e.anual);
   const curadas = ficha && secaoNoticias(ficha, e.fatos);
   const secoes = [
     ["resumo", "Resumo", secao("resumo", "Último trimestre", abertura,
       [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
     curadas ? ["noticias", "Notícias", curadas] : ["noticias", "Fatos", secaoFatos(e.fatos)],
     ["numeros", "Dados", secao("numeros", "Dados financeiros", respostaNumeros(d),
-      [el("div", { class: "blocos" }, ...blocos(numeros(d), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
+      [regularidade ? el("p", {}, regularidade) : null, el("div", { class: "blocos" }, ...blocos(numeros(d, e.anual), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
     e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
       [...precos(e), ...graficoPreco(e.cotacao), ...graficosMultiplos(e), graficoProventos(e)], caminho)],
     ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],

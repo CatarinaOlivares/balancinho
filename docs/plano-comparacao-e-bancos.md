@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3 e a comparação entre bancos publicadas; comparação com o próprio passado pronta para revisão, na branch `historico-indicadores`.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos e comparação com o próprio passado publicadas; médias de vários anos prontas para revisão, na branch `medias-varios-anos`.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -29,6 +29,19 @@ Segunda rodada de leitura, sobre avaliação de bancos, bolsa e como leigos leem
 | [Einar Rivero, no portal da B3, 2025](https://borainvestir.b3.com.br/colunistas/einar-rivero/einar-rivero-a-bolsa-brasileira-esta-barata-uma-leitura-do-p-vpa-em-15-anos-de-mercado/), coluna de opinião | P/VP abaixo de 1 pode ser desconto ou risco. O número pede contexto, como o próprio histórico | Verbete do P/VP manda ler junto com o ROE |
 
 **Limites:** o estudo da SEC testou taxas de fundos e o da Cornell, indicadores ESG. Aplicar os dois a bancos é uma inferência; quem confirma é o teste com leitores.
+
+### Médias de vários anos, em 28/12/2026
+
+Sugestões tiradas de *O investidor inteligente* (Benjamin Graham) e *O jeito Warren Buffett de investir* (Robert G. Hagstrom). Os livros não foram lidos para este plano: a base são resumos públicos e as cartas de Buffett. Confira nos livros antes de citá-los no site.
+
+| Ideia | Fonte consultada | O que muda na página |
+|---|---|---|
+| O ROE em média de 3 a 5 anos, sem dívida excessiva, diz mais que o lucro por ação de um ano | [AAII, sobre Hagstrom](https://www.aaii.com/stockideas/article/364449-a-buffett-blueprint-how-robert-hagstrom-identifies-strong-undervalued-stocks) | Nos bancos, o ROE é o primeiro cartão. Em todas as empresas, o cartão traz a média de 5 anos |
+| Lucro em cada um dos últimos 10 anos e dividendos sem falha | [Resumo do capítulo 14 de Graham](https://blossawe.blogspot.com/2018/06/intelligent-investor-chapter-14-summary.html) | Uma frase conta os anos com lucro e com proventos |
+| O P/L deve usar o lucro médio de 3 anos | Mesmo resumo | O cartão do P/L traz também o P/L sobre o lucro médio |
+| Em bancos, um erro pequeno nos ativos consome boa parte do patrimônio | [Carta de Buffett de 1990](https://berkshirehathaway.com/letters/1990.html) | A fazer: ativo ÷ patrimônio na dupla "Atrasos e capital" |
+
+**Fora da página:** os limites de Graham como nota, o valor justo e a margem de segurança, porque seriam recomendação ou projeção. O teste de R$ 1 de valor na bolsa para cada R$ 1 retido espera: muda muito com as datas, e faltam os proventos do Santander desde 2021.
 
 ## Dados testados
 
@@ -70,7 +83,7 @@ Pergunta extra, para a seção nova: "Por que o P/VP do Itaú é maior que o do 
 ## Etapa 2: comparar
 
 1. **Pares (publicado).** `scripts/pares.json` define o grupo, e `scripts/pares.mjs` monta a comparação. A seção "Comparação entre bancos" traz três duplas: ROE e P/VP, P/L e dividend yield, inadimplência e Basileia. A frase diz "o maior", nunca "o melhor". A ordem dos bancos é fixa, para não virar ranking.
-2. **Próprio passado (pronto para revisão).** `scripts/multiplos.mjs` calcula o P/L e o P/VP de cada fim de ano, com preço, ações e balanço da mesma data. Dois gráficos na seção "Preço e dividendos" põem o valor atual, em azul, ao lado dos anos anteriores, em cinza. A série começa em 2020, quando a CVM passa a informar a quantidade de ações. Ela é anual porque, antes de 2022, Banco do Brasil e Bradesco não têm todos os trimestres.
+2. **Próprio passado (publicado).** `scripts/multiplos.mjs` calcula o P/L e o P/VP de cada fim de ano, com preço, ações e balanço da mesma data. Dois gráficos na seção "Preço e dividendos" põem o valor atual, em azul, ao lado dos anos anteriores, em cinza. A série começa em 2020, quando a CVM passa a informar a quantidade de ações. Ela é anual porque, antes de 2022, Banco do Brasil e Bradesco não têm todos os trimestres.
 3. **Inflação (a fazer).** No gráfico de preço, uma frase compara a variação com o IPCA do mesmo período. O CDI só entra com o aviso de que o preço não inclui proventos.
 
 **Conferido:** os 24 valores são os da tabela acima; a seção não aparece em quem não tem pares; sem a B3 ou o Banco Central, as medidas deles somem e o resto continua.
@@ -117,5 +130,5 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 ## Decisões pendentes
 
-1. Revisar e publicar a comparação com o próprio passado.
+1. Revisar e publicar as médias de vários anos.
 2. Depois do teste com leitores, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).
