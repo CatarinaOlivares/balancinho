@@ -3,10 +3,10 @@ import { abreviado, el, inicial, mesAno, multiplo, pct, pct2, reais, periodo, va
 import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
 import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
+import { buscar, identificar, semAcento, termosDeBusca } from "./nomes.js";
 
 const $ = (s) => document.querySelector(s);
 const tela = $("#tela");
-const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const chave = (e) => e.tickers[0] ?? e.id;
 
 /** Logo servido pela brapi, sem cópia no projeto. Tenta cada código da empresa; se nenhum tiver, fica a inicial do nome. */
@@ -39,9 +39,8 @@ const pegar = async (caminho) => {
   return r.json();
 };
 const pronto = pegar("dados/indice.json").then((d) => {
-  d.empresas.forEach((e) => (e.busca = semAcento(`${e.tickers.join(" ")} ${e.nome}`)));
   $("#gerado").textContent = `, atualizados em ${d.geradoEm.split("-").reverse().join("/")}`;
-  return d.empresas;
+  return d.empresas.map(identificar).map((e) => ({ ...e, termos: termosDeBusca(e) }));
 });
 
 // Notícias e opiniões: só algumas empresas têm ficha. Sem ela, a página segue igual.
@@ -73,11 +72,10 @@ function pintarBusca() {
   if (achadas.length) campo.setAttribute("aria-activedescendant", `op${marcada}`);
 }
 campo.addEventListener("input", async () => {
-  const q = semAcento(campo.value.trim());
-  if (!q) return fecharBusca();
+  if (!campo.value.trim()) return fecharBusca();
   const todas = await pronto;
-  const nota = (e) => (e.busca.startsWith(q) ? 0 : e.busca.includes(` ${q}`) ? 1 : 2);
-  achadas = todas.filter((e) => e.busca.includes(q)).sort((a, b) => nota(a) - nota(b)).slice(0, 8);
+  if (!campo.value.trim()) return fecharBusca(); // apagou enquanto a lista carregava
+  achadas = buscar(todas, campo.value);
   marcada = 0;
   pintarBusca();
 });
@@ -631,7 +629,7 @@ function paginaEmpresa(e, ficha) {
   tela.replaceChildren(el("div", { class: "pagina" }, indicePagina(secoes), el("article", { class: "leitura" },
     el("div", { class: "cabeca" },
       el("div", { class: "identidade" }, logo(e), el("div", {}, el("h1", {}, e.tickers.join(" · ") || e.nome), e.tickers.length ? el("p", {}, e.nome) : null,
-        el("p", { class: "sec" }, `${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`))),
+        el("p", { class: "sec" }, `${e.razaoSocial ? `${e.razaoSocial} · ` : ""}${e.setor} · ${e.consolidado ? "Balanço consolidado" : "Balanço individual"}${e.entregue ? ` · Último entregue em ${dia(e.entregue)}` : ""}`))),
       fav),
     painel(e, d, i),
     ...secoes.map(([, , s]) => s))));
@@ -677,7 +675,7 @@ async function rotear(ev) {
       const achada = todas.find((e) => e.tickers.includes(id) || e.id === id);
       const [dados, ficha] = achada ? await Promise.all([pegar(`dados/empresas/${achada.id}.json`), pegarFicha(achada.id)]) : [];
       if (meu !== pedido) return;
-      if (dados) { estado.visao = "trimestral"; estado.tabela = "dre"; paginaEmpresa(dados, ficha); }
+      if (dados) { estado.visao = "trimestral"; estado.tabela = "dre"; paginaEmpresa(identificar(dados), ficha); }
       else tela.replaceChildren(el("p", { class: "aviso" }, `Não encontrei "${id}". Tente buscar pelo nome da empresa.`));
     }
   } catch {
