@@ -38,6 +38,19 @@ test("validação aponta data futura, link inseguro, opinião sem argumento e fa
   assert.equal(com({ tipo: "fato", argumento: null, precoAlvo: 10 }), 1);
 });
 
+test("validação da origem dos dividendos: pontos curtos, poucos e com fonte", () => {
+  const ponto = { titulo: "T", texto: "X", fonte: "F", link: "https://a.b" };
+  const com = (extra, dividendos = {}) => problemas({ consultadoEm: "2026-01-02", revisadoEm: null, itens: [], dividendos: { conclusao: "C", motivos: [{ ...ponto, ...extra }], atencao: [ponto], ...dividendos } }, "2026-01-03").length;
+  assert.equal(com({}), 0);
+  assert.equal(com({ fonte: null, link: null }), 0);
+  assert.equal(com({ link: null }), 1);
+  assert.equal(com({ link: "http://a.b" }), 1);
+  assert.equal(com({ texto: "x".repeat(181) }), 1);
+  assert.equal(com({}, { atencao: [] }), 1);
+  assert.equal(com({}, { atencao: Array(5).fill(ponto) }), 1);
+  assert.equal(com({}, { conclusao: "" }), 1);
+});
+
 test("ficha sem revisão só aparece no computador de quem edita", () => {
   assert.equal(visivel({ revisadoEm: null }, false), false);
   assert.equal(visivel({ revisadoEm: null }, true), true);

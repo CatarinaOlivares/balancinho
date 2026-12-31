@@ -35,6 +35,18 @@ export function problemas(ficha, hoje) {
   const dataOk = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? "") && !Number.isNaN(Date.parse(d)) && d <= hoje;
   if (!dataOk(ficha.consultadoEm)) erros.push("consultadoEm inválida");
   if (ficha.revisadoEm !== null && !dataOk(ficha.revisadoEm)) erros.push("revisadoEm inválida");
+  const d = ficha.dividendos;
+  if (d) {
+    if (!d.conclusao?.trim() || d.conclusao.length > 100) erros.push("dividendos: conclusão vazia ou longa");
+    for (const c of ["motivos", "atencao"]) {
+      if (!(d[c]?.length > 0 && d[c].length <= 4)) erros.push(`dividendos: ${c} deve ter de 1 a 4 pontos`);
+      for (const x of d[c] ?? []) {
+        if (!x.titulo?.trim() || !x.texto?.trim() || x.texto.length > 180) erros.push(`dividendos (${x.titulo}): texto vazio ou com mais de 180 caracteres`);
+        // Sem link, só a explicação que não depende de fonte, como a do próprio indicador.
+        if (x.link == null ? x.fonte != null : !x.fonte?.trim() || !/^https:\/\//.test(x.link)) erros.push(`dividendos (${x.titulo}): fonte e link não combinam`);
+      }
+    }
+  }
   ficha.itens.forEach((x, k) => {
     const erro = (m) => erros.push(`item ${k + 1} (${x.titulo ?? "sem título"}): ${m}`);
     if (!["fato", "opiniao"].includes(x.tipo)) erro("tipo desconhecido");

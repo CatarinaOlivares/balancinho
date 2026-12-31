@@ -1,0 +1,195 @@
+{
+  "ticker": "CMIG4",
+  "cvm": "2453",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Nenhuma das casas consultadas recomenda compra. Elas reconhecem a melhora na distribuição de energia, mas citam o controle do estado e dividendos mais limitados.",
+  "dividendos": {
+    "conclusao": "Metade do lucro é distribuída, e a maior parte dos últimos 12 meses só será paga em 2027",
+    "motivos": [
+      {
+        "titulo": "Metade do lucro",
+        "texto": "O estatuto manda distribuir 50% do lucro como dividendo obrigatório.",
+        "fonte": "Cemig, política de dividendos",
+        "link": "https://ri.cemig.com.br/informacoes-financeiras/dividendos/politica-de-dividendos"
+      },
+      {
+        "titulo": "Venda de participação",
+        "texto": "Em 2024, a empresa vendeu por R$ 2,7 bi sua parte na Aliança Energia. Ganhos assim elevam o lucro e os proventos de um período, mas não se repetem.",
+        "fonte": "Money Times",
+        "link": "https://www.moneytimes.com.br/cemig-cmig4-analistas-veem-rendimento-de-dividendos-de-dois-digitos-com-venda-de-fatia-na-alianca-energia/"
+      },
+      {
+        "titulo": "Uso de JCP",
+        "texto": "Dos proventos dos 12 meses até 30/12/2026, 76% são JCP, segundo a B3. Esse JCP será pago em 2027, com 17,5% de imposto já descontado.",
+        "fonte": "Portal Contábeis, sobre o imposto",
+        "link": "https://www.contabeis.com.br/artigos/78742/jcp-2026-entenda-as-novas-regras-e-impactos-para-empresas/"
+      },
+      {
+        "titulo": "Preço da ação",
+        "texto": "O yield também sobe quando o preço é baixo em relação ao lucro. O P/L, no alto desta seção, mostra essa relação.",
+        "fonte": null,
+        "link": null
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Lucro sem dinheiro novo",
+        "texto": "Quase metade do lucro do 3T26 veio de uma revisão contábil. Sem ela, o lucro seria de R$ 922,8 mi, e não de R$ 1,72 bi.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/lucro-cemig-cmig4-3t26"
+      },
+      {
+        "titulo": "Investimentos",
+        "texto": "O plano prevê R$ 40,5 bi de 2027 a 2031. Obras e dividendos disputam o mesmo caixa.",
+        "fonte": "Cemig, fato relevante",
+        "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1600128&numSequencia=1124834&numVersao=1"
+      },
+      {
+        "titulo": "Usinas renovadas",
+        "texto": "As duas maiores usinas foram renovadas até 2057, mas passam a receber uma tarifa regulada, calculada para cobrir custos.",
+        "fonte": "Diário do Comércio",
+        "link": "https://diariodocomercio.com.br/economia/concessoes-cemig-nova-ponte-emborcacao/"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-12-21",
+      "autor": "Cemig",
+      "valeAte": "2027-05-27",
+      "titulo": "Duas maiores usinas renovadas",
+      "resumo": "O governo federal prorrogou por 30 anos as concessões de Emborcação e Nova Ponte, que somam 1.702 MW. Os novos prazos começam em maio e agosto de 2027. As usinas passam ao regime de cotas, com tarifa regulada.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1603546&numSequencia=1128252&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-12-17",
+      "autor": "Cemig",
+      "titulo": "Acordo de R$ 329 milhões",
+      "resumo": "A empresa aceitou pagar R$ 329,5 mi ao estado de Minas Gerais, seu controlador, para encerrar uma disputa sobre dinheiro que o estado havia adiantado. O efeito aparecerá no balanço do 4T26.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1601805&numSequencia=1126511&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-13",
+      "autor": "Melhor Investimento",
+      "titulo": "Lucro dobrou com efeito contábil",
+      "resumo": "O lucro do 3T26 foi de R$ 1,72 bi, alta de 115,5%. Desse total, R$ 774,6 mi vieram da redução de uma reserva para processos, sem dinheiro novo. Sem isso, o lucro ajustado subiu 18%.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://melhorinvestimento.net/noticias/lucro-cemig-cmig4-3t26",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-12-11",
+      "autor": "Cemig",
+      "destaque": false,
+      "valeAte": "2027-03-31",
+      "titulo": "Plano de R$ 40,5 bilhões",
+      "resumo": "É quanto a empresa prevê investir de 2027 a 2031. Em 2027 serão cerca de R$ 7,4 bi, dos quais R$ 6 bi na distribuição de energia. O plano será revisto no primeiro trimestre de 2027.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1600128&numSequencia=1124834&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-01",
+      "autor": "Money Times",
+      "destaque": false,
+      "valeAte": "2027-01-05",
+      "titulo": "Novo presidente em janeiro",
+      "resumo": "O conselho elegeu Otto Alexandre Levy Reis, executivo da CSN Mineração e ex-secretário de Planejamento de Minas Gerais. O mandato começa em 6 de janeiro de 2027.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.moneytimes.com.br/cemig-cmig4-escolhe-executivo-da-csn-mineracao-cmin3-como-novo-presidente-veja-quem-assume-o-comando/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-10-08",
+      "autor": "Estado de Minas",
+      "destaque": false,
+      "valeAte": "2027-01-05",
+      "titulo": "Governador eleito contra a venda",
+      "resumo": "Cleitinho Azevedo, que assume o governo de Minas em janeiro de 2027, indicou ser contra privatizar a Cemig. Disse que quer o lucro voltado à população, sem detalhar como.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.em.com.br/politica/2026/10/7517107-cleitinho-sobre-venda-da-cemig-por-que-venderia-empresa-que-da-lucro.html",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-12-30",
+      "autor": "XP",
+      "titulo": "Neutra, com dividendos limitados",
+      "resumo": "A XP vê ganhos de eficiência e foco maior na distribuição, mas risco e retorno equilibrados.",
+      "argumento": "A distribuição de lucros está limitada a 50% até 2028, e a chance de privatização é baixa.",
+      "precoAlvo": 14.1,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/cmig4/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-23",
+      "autor": "BofA, citado pelo GazeWire",
+      "titulo": "Abaixo da média, após renovação",
+      "resumo": "O banco elevou o preço-alvo de R$ 13 para R$ 14, mas espera desempenho abaixo da média do mercado (underperform).",
+      "argumento": "A tarifa das usinas renovadas cobre só os custos, sem criar valor. O controle do estado e o risco de regras novas também pesam.",
+      "precoAlvo": 14,
+      "prazo": null,
+      "link": "https://gazewire.com/economy/bofa-raises-cemig-target-to-r-14-on-hydro-plant-renewal",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-10-02",
+      "autor": "Bradesco BBI, citado pelo InfoMoney",
+      "titulo": "Neutra, à espera do novo governo",
+      "resumo": "O BBI não espera mudança radical na empresa e projeta crescimento na distribuição, com a revisão de tarifas de 2028.",
+      "argumento": "O preço baixo em relação ao lucro e os dividendos evitam uma visão pior, mas o desconto se explica pelo controle do estado.",
+      "precoAlvo": 13,
+      "prazo": "fim de 2027",
+      "link": "https://www.infomoney.com.br/mercados/cemig-x-copasa-qual-e-a-acao-mineira-preferida-levando-em-conta-o-cenario-eleitoral/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-10-02",
+      "autor": "JPMorgan, citado pelo InfoMoney",
+      "titulo": "Abaixo da média, com dividendo menor",
+      "resumo": "O banco recomenda ter menos da ação do que a média do mercado (underweight) e considera improvável a privatização.",
+      "argumento": "Investimentos perto de R$ 6 bi por ano reduzem o espaço para dividendos, que sustentavam o interesse pela ação.",
+      "precoAlvo": 13,
+      "prazo": "dezembro de 2027",
+      "link": "https://www.infomoney.com.br/mercados/cemig-x-copasa-qual-e-a-acao-mineira-preferida-levando-em-conta-o-cenario-eleitoral/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

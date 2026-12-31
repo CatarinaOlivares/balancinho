@@ -360,12 +360,21 @@ function graficoProventos(e, fechado) {
   return fechado ? { id: "preco proventos", nome: "Proventos por ano", conclusao: cabeca, corpo: [desenho] } : desenho;
 }
 
-/** Gráfico de preço à vista; múltiplos e proventos por ano abrem ao tocar. */
-function graficosValor(e) {
+/** De onde vêm os dividendos e o que pode mudar, escrito à mão na ficha. */
+function origemDividendos({ dividendos: d, revisadoEm, consultadoEm }) {
+  const lista = (nome, pontos) => [el("h4", {}, nome), el("ul", { class: "pontos" }, ...pontos.map((x) => el("li", {}, el("b", {}, `${x.titulo}. `), x.texto, x.link ? " " : null, x.link ? linkFonte(x.link, x.fonte) : null)))];
+  return { id: "preco origem", nome: "Origem dos dividendos", conclusao: d.conclusao, corpo: [
+    revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: ainda sem revisão. Só aparece neste computador."),
+    ...lista("O que explica", d.motivos), ...lista("Pontos de atenção", d.atencao),
+    el("p", { class: "sec" }, `Consultado em ${dia(consultadoEm)}. O passado não garante os próximos pagamentos.`)].filter(Boolean) };
+}
+
+/** Gráfico de preço à vista; múltiplos, proventos por ano e origem dos dividendos abrem ao tocar. */
+function graficosValor(e, ficha) {
   const fechado = !!e.cotacao.historico;
   const proventos = graficoProventos(e, fechado);
   const naLista = fechado && !!proventos.corpo;
-  return [...graficoPreco(e.cotacao), listaAberta([...graficosMultiplos(e), ...(naLista ? [proventos] : [])]), naLista ? null : proventos];
+  return [...graficoPreco(e.cotacao), listaAberta([...graficosMultiplos(e), ...(naLista ? [proventos] : []), ...(ficha?.dividendos ? [origemDividendos(ficha)] : [])]), naLista ? null : proventos];
 }
 
 function graficoPreco(c) {
@@ -648,7 +657,7 @@ function paginaEmpresa(e, ficha) {
     ["numeros", "Dados", secao("numeros", "Dados financeiros", respostaNumeros(d),
       [regularidade ? el("p", {}, regularidade) : null, el("div", { class: "blocos" }, ...blocos(numeros(d, e.anual), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
     e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
-      [...precos(e), ...graficosValor(e)], caminho)],
+      [...precos(e), ...graficosValor(e, ficha)], caminho)],
     ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
     ["pares", "Comparação", comparacao],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, { entregue: e.entregue, trimestre: e.trimestral.datas.at(-1) })],

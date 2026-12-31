@@ -36,6 +36,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM. Valem mais que o cadastro da CVM: retire a empresa daqui quando o cadastro estiver certo.
 - `site/leitura.js`: frases e conclusões em português a partir dos números; funções puras, testáveis no Node.
 - `site/fontes/`: notícias e opiniões por ticker, revisadas à mão; `indice.json` liga o código CVM ao arquivo e `estudos.json` vale para todos. O prompt de atualização está em `prompts/atualizar-ficha.md`.
+  - `dividendos`, opcional na ficha, vira o item "Origem dos dividendos" na seção de preço: até 4 motivos e 4 pontos de atenção, de até 180 caracteres, com fonte. Fica fechado, para não alongar a página. Número que muda todo dia não entra no texto.
 - `site/nomes.js`: nome conhecido das empresas, pelo código CVM, e a busca. Empresa nova aparece com o nome da CVM até entrar em `CONHECIDOS`. A razão social continua na página, e "em recuperação judicial" é acrescentado ao nome sempre que a CVM o traz.
 - `site/fichas.js`: ordenação, avisos de idade e validação das fichas.
 - `site/app.js`: telas, busca e favoritas (no `localStorage`). `grafico.js`: gráficos. `formato.js`: números, datas e criação de elementos. `termos.js`: glossário.

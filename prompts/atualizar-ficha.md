@@ -23,6 +23,8 @@ Atualize a ficha de {TICKER}. Última consulta: {DATA}.
    Em fato, argumento e precoAlvo são null. Sem novidade, responda [].
 ```
 
+Se a ficha tiver `dividendos` ("Origem dos dividendos"), confira também cada ponto: o que mudou desde {DATA} na regra de distribuição, nos ganhos que não se repetem, nos investimentos e nas concessões ou contratos.
+
 Depois:
 
 1. Junte os itens novos em `site/fontes/{TICKER}.json`, atualize `consultadoEm` e volte `revisadoEm` para `null`.
