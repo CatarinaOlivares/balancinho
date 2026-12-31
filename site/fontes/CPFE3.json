@@ -1,0 +1,158 @@
+{
+  "ticker": "CPFE3",
+  "cvm": "18660",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Três das quatro casas consultadas são neutras e uma recomenda compra. As neutras citam preço já ajustado, falta de novidades ou um trimestre mais fraco.",
+  "dividendos": {
+    "conclusao": "Vem tudo de um dividendo anual, aprovado em abril e pago em parcelas até dezembro",
+    "motivos": [
+      {
+        "titulo": "Um dividendo por ano",
+        "texto": "Em abril de 2026, a assembleia aprovou R$ 4,3 bi, ou R$ 3,73 por ação. É esse valor que forma o yield dos 12 meses até 30/12/2026.",
+        "fonte": "BPMoney",
+        "link": "https://bpmoney.com.br/mercado/cpfl-energia-cpfe3-pagara-r-13-bilhao-em-dividendos-neste-mes/"
+      },
+      {
+        "titulo": "Fatia do lucro",
+        "texto": "Os R$ 4,3 bi equivalem a 78% do lucro de 2025 que cabe aos acionistas. A política, de 2019, prevê no mínimo 50% do lucro ajustado.",
+        "fonte": "Suno, sobre a política",
+        "link": "https://www.suno.com.br/noticias/cpfl-energia-dividendos-lucro-50/amp/"
+      },
+      {
+        "titulo": "Queda da ação",
+        "texto": "Com o mesmo dividendo, um preço menor eleva o yield. A XP citou queda de 16% da ação ao deixar de recomendar venda, em dezembro.",
+        "fonte": "Guia do Investidor",
+        "link": "https://guiadoinvestidor.com.br/mercado/xp-eleva-cpfl-cpfe3-de-venda-para-neutra-mas-ve-pouco-espaco-para-novas-altas/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Data de corte",
+        "texto": "Só recebeu quem tinha ações em 29/04/2026. Quem comprou depois não teve direito às parcelas, mesmo às pagas no fim do ano.",
+        "fonte": "BPMoney",
+        "link": "https://bpmoney.com.br/mercado/acoes/cpfl-cpfe3-dividendos-sexta-valor-acao/"
+      },
+      {
+        "titulo": "Investimentos",
+        "texto": "O plano prevê R$ 31,1 bi de 2026 a 2030, o maior da história do grupo. Obras e dividendos disputam o mesmo caixa.",
+        "fonte": "Money Times",
+        "link": "https://www.moneytimes.com.br/cpfl-cpfe3-tem-lucro-no-4o-tri-anuncia-r-43-bi-em-dividendos-e-investimentos-ate-2030-fets/"
+      },
+      {
+        "titulo": "Lucro sob nova regra",
+        "texto": "Uma mudança contábil reduz o resultado, sem tirar dinheiro do caixa. A empresa prevê efeito de R$ 300 mi a R$ 400 mi por trimestre no início de 2027.",
+        "fonte": "Cenário Energia",
+        "link": "https://cenarioenergia.com.br/2026/11/13/cpfl-energia-registra-lucro-de-r-129-bilhao-no-3t26-com-impacto-contabil-da-renovacao-de-concessoes/"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-17",
+      "autor": "Agência iNFRA",
+      "titulo": "Compensação por cortes",
+      "resumo": "A empresa aprovou os termos para pedir compensação por energia eólica que foi impedida de gerar entre setembro de 2023 e novembro de 2025. O valor ainda depende da apuração dos cortes.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://agenciainfra.com/blog/cpfl-aprova-assinatura-de-termo-para-compensacao-por-cortes-de-geracao/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-04",
+      "autor": "Agência Eixos",
+      "titulo": "Projeto de baterias",
+      "resumo": "A CPFL venceu um leilão com um projeto de armazenamento de energia de 90 MW em Santa Catarina. A receita fixa será de R$ 74,2 mi por ano. É a entrada do grupo nesse mercado.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://eixos.com.br/energia-eletrica/projetos-bessin-levam-um-quarto-do-leilao-de-baterias/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-12",
+      "autor": "Reuters, no InfoMoney",
+      "titulo": "Lucro caiu com efeito contábil",
+      "resumo": "O lucro do 3T26 foi de R$ 1,3 bi, queda de 6,4%. Sem a mudança contábil da renovação das concessões, a queda seria de 0,9%. A parcela de contas sem pagamento subiu de 0,91% para 1,16% da receita.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/cpfl-cpfe3-resultados-terceiro-trimestre-2026/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-05-08",
+      "autor": "CPFL Energia",
+      "destaque": false,
+      "titulo": "Concessões por mais 30 anos",
+      "resumo": "As três maiores distribuidoras do grupo, CPFL Paulista, CPFL Piratininga e RGE, assinaram a renovação dos contratos. Os novos prazos começam entre novembro de 2027 e outubro de 2028.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1519069&numSequencia=1043775&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-12-30",
+      "autor": "XP",
+      "titulo": "Neutra, com preço justo",
+      "resumo": "A XP elogia os ativos da empresa, mas não vê novidades capazes de mover a ação no curto prazo.",
+      "argumento": "O retorno estimado, de 10,2% ao ano acima da inflação, está perto do que a casa considera justo e abaixo da média de empresas parecidas, de 13,6%.",
+      "precoAlvo": 44.3,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/cpfe3/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-13",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, após o 3T26",
+      "resumo": "O BTG elevou o preço-alvo de R$ 46,30 para R$ 54, sem mudar a recomendação.",
+      "argumento": "Os resultados da operação foram mais fracos no trimestre, com EBITDA ajustado de R$ 3 bi.",
+      "precoAlvo": 54,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/CPFE3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-10-01",
+      "autor": "Itaú BBA, citado pelo Money Times",
+      "titulo": "Compra, por perfil defensivo",
+      "resumo": "O banco elevou o preço-alvo de R$ 45,90 para R$ 52,50 e vê espaço para dividendos relevantes mesmo com mais investimentos.",
+      "argumento": "A empresa gera caixa de forma constante, tem dívida controlada e deve crescer com as obras nas distribuidoras.",
+      "precoAlvo": 52.5,
+      "prazo": null,
+      "link": "https://www.moneytimes.com.br/cpfl-cpfe3-itau-bba-e-bradesco-bbi-elevam-preco-alvo-mas-so-um-recomenda-compra-mlem/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-10-01",
+      "autor": "Bradesco BBI, citado pelo Money Times",
+      "titulo": "Neutra, com preço acima dos pares",
+      "resumo": "O BBI elevou o preço-alvo de R$ 45 para R$ 53 e espera crescimento em 2027 e 2028, com a revisão das tarifas.",
+      "argumento": "O preço já reflete parte desse crescimento e é mais alto que o de concorrentes em relação aos resultados.",
+      "precoAlvo": 53,
+      "prazo": null,
+      "link": "https://www.moneytimes.com.br/cpfl-cpfe3-itau-bba-e-bradesco-bbi-elevam-preco-alvo-mas-so-um-recomenda-compra-mlem/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}
