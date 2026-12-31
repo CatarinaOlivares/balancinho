@@ -1,0 +1,155 @@
+{
+  "ticker": "ENEV3",
+  "cvm": "21237",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "As quatro casas consultadas recomendam compra e citam contratos de longo prazo. A XP viu um trimestre abaixo do esperado.",
+  "dividendos": {
+    "conclusao": "Não houve proventos em 24 meses: o caixa vai para novas usinas e aquisições",
+    "motivos": [
+      {
+        "titulo": "Prioridade em crescer",
+        "texto": "Desde a oferta de ações de 2017, a empresa dá preferência a expansão e aquisições, o que limitou os dividendos.",
+        "fonte": "Guia do Investidor, sobre o Goldman Sachs",
+        "link": "https://guiadoinvestidor.com.br/mercado/goldman-inicia-cobertura-da-eneva-enev3-com-compra-e-ve-dividendos-de-ate-20/"
+      },
+      {
+        "titulo": "Obras contratadas",
+        "texto": "Os projetos vencidos no leilão de março de 2026 pedem cerca de R$ 18 bi em investimentos até 2031.",
+        "fonte": "Money Times",
+        "link": "https://www.moneytimes.com.br/eneva-enev3-empiricus-eleva-preco-alvo-para-r-32-com-salto-na-geracao-de-caixa/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Dividendo é hipótese",
+        "texto": "O Goldman Sachs projeta distribuição alta em 2029 e 2030, mas só se não surgirem novos investimentos relevantes.",
+        "fonte": "Guia do Investidor",
+        "link": "https://guiadoinvestidor.com.br/mercado/goldman-inicia-cobertura-da-eneva-enev3-com-compra-e-ve-dividendos-de-ate-20/"
+      },
+      {
+        "titulo": "Dívida de R$ 17,3 bi",
+        "texto": "A dívida líquida caiu no 3T26 com a venda da usina Pecém II, mas está acima da de um ano antes.",
+        "fonte": "InfoMoney",
+        "link": "https://www.infomoney.com.br/mercados/eneva-enev3-resultados-terceiro-trimestre-2026/"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2024-12-31",
+      "texto": "Perda contábil nas usinas a carvão",
+      "fonte": "CNN Brasil",
+      "link": "https://www.cnnbrasil.com.br/economia/money/negocios/eneva-registra-prejuizo-liquido-de-r-9626-milhoes-4o-trimestre-de-2024/"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-11",
+      "autor": "Estadão Conteúdo, no InfoMoney",
+      "titulo": "Lucro caiu 8,2%",
+      "resumo": "O lucro do 3T26 foi de R$ 322,9 mi. Contratos antigos terminaram e as usinas a carvão foram vendidas. A dívida caiu de 3,2 para 2,97 vezes o EBITDA em três meses.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/eneva-enev3-resultados-terceiro-trimestre-2026/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-10-21",
+      "autor": "Eneva",
+      "titulo": "Saída de Itaqui",
+      "resumo": "A empresa concluiu a saída da usina a carvão de Itaqui.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1579126&numSequencia=1103832&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-08-31",
+      "autor": "Eneva",
+      "titulo": "Venda de Pecém II",
+      "resumo": "A empresa concluiu a venda da usina a carvão Pecém II.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1563328&numSequencia=1088034&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-04-15",
+      "autor": "Money Times",
+      "titulo": "Maior vencedora do leilão",
+      "resumo": "No leilão de março, a Eneva garantiu 3,5 GW entre renovações e usinas novas. Quando tudo operar, a receita fixa deve crescer cerca de R$ 11,7 bi por ano.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.moneytimes.com.br/eneva-enev3-empiricus-eleva-preco-alvo-para-r-32-com-salto-na-geracao-de-caixa/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-12",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, após o 3T26",
+      "resumo": "O BTG considerou sólidos os números do trimestre.",
+      "argumento": "A ação está entre as preferidas da casa no setor.",
+      "precoAlvo": 36,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/ENEV3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-11",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, com trimestre fraco",
+      "resumo": "A XP viu o EBITDA 9% abaixo do esperado, mas não acredita que a frustração se repita.",
+      "argumento": "Depois do grande leilão, o crescimento deve vir de projetos menores. O retorno estimado é de 10,1% ao ano acima da inflação.",
+      "precoAlvo": 30.3,
+      "prazo": null,
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-eqtl-enev-e-taee/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-04-15",
+      "autor": "Empiricus, citada pelo Money Times",
+      "titulo": "Compra, com novos projetos",
+      "resumo": "A casa elevou o preço-alvo de R$ 25 para R$ 32 depois do leilão de março.",
+      "argumento": "Os projetos novos aumentam a receita fixa e tornam o caixa mais previsível.",
+      "precoAlvo": 32,
+      "prazo": null,
+      "link": "https://www.moneytimes.com.br/eneva-enev3-empiricus-eleva-preco-alvo-para-r-32-com-salto-na-geracao-de-caixa/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-03-09",
+      "autor": "Goldman Sachs, citado pelo Guia do Investidor",
+      "titulo": "Compra, antes do leilão",
+      "resumo": "O banco iniciou a cobertura e destacou que cerca de 82% do EBITDA previsto vem de contratos de receita fixa.",
+      "argumento": "As usinas a gás ajudam o sistema quando falta outra fonte. O alvo é anterior ao leilão de março.",
+      "precoAlvo": 25,
+      "prazo": null,
+      "link": "https://guiadoinvestidor.com.br/mercado/goldman-inicia-cobertura-da-eneva-enev3-com-compra-e-ve-dividendos-de-ate-20/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

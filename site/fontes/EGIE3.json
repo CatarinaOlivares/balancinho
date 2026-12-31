@@ -1,0 +1,148 @@
+{
+  "ticker": "EGIE3",
+  "cvm": "17329",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "As três casas consultadas são neutras. Elas citam a qualidade da empresa, mas veem mais dívida, dividendos no mínimo e poucas novidades.",
+  "dividendos": {
+    "conclusao": "Vem de três pagamentos em 2026, com a fatia do lucro no mínimo indicado pela empresa",
+    "motivos": [
+      {
+        "titulo": "Mínimo de 55%",
+        "texto": "No maior ciclo de investimentos da sua história, a empresa reduziu a fatia do lucro distribuída para o mínimo de 55%.",
+        "fonte": "XP",
+        "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-engi-aure-e-egie/"
+      },
+      {
+        "titulo": "Ganho fora do comum",
+        "texto": "O lucro do 2T26 inclui R$ 1,26 bi da renegociação do que ela paga pelo uso de bem público (UBP). Esse valor não se repete.",
+        "fonte": "CNN Brasil",
+        "link": "https://www.cnnbrasil.com.br/infra/engie-brasil-registra-lucro-liquido-ajustado-de-r-694-milhoes-no-2tri26-alta-anual-de-23/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Mais ações",
+        "texto": "A oferta de julho emitiu ações a R$ 30,50. O lucro e os dividendos passam a ser divididos por mais papéis.",
+        "fonte": "BP Money",
+        "link": "https://bpmoney.com.br/negocios/empresas-na-bolsa/engie-egie3-follow-on-r-30-50-capta-8-36-bilhoes/"
+      },
+      {
+        "titulo": "Dívida acima do alvo",
+        "texto": "A dívida está em 3,1 vezes o EBITDA. A direção quer ficar abaixo de 3, mas novos projetos podem mudar esse caminho.",
+        "fonte": "ADVFN",
+        "link": "https://br.advfn.com/jornal/2026/11/engie-brasil-registra-lucro-ajustado-de-r-716-milhoes-no-3t26-enquanto-receita-cresce-9-8"
+      },
+      {
+        "titulo": "Próximos anos",
+        "texto": "A XP espera dividendos no limite inferior enquanto a empresa busca crescer em transmissão e baterias.",
+        "fonte": "XP",
+        "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-engi-aure-e-egie/"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-06-30",
+      "texto": "R$ 1,26 bi de ganho único (UBP)",
+      "fonte": "CNN Brasil",
+      "link": "https://www.cnnbrasil.com.br/infra/engie-brasil-registra-lucro-liquido-ajustado-de-r-694-milhoes-no-2tri26-alta-anual-de-23/"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-03",
+      "autor": "Cenário Energia",
+      "titulo": "Baterias na Bahia",
+      "resumo": "A Engie venceu 300 MW no primeiro leilão de baterias do país e prevê investir R$ 1,94 bi, com projetos junto a usinas que já tem.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://cenarioenergia.com.br/2026/12/03/engie-brasil-arremata-300-mw-em-leilao-de-baterias-e-preve-investir-r-194-bilhao/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-11",
+      "autor": "ADVFN",
+      "titulo": "Lucro caiu 3,7%",
+      "resumo": "O lucro do 3T26 foi de R$ 711 mi. A receita subiu 9,8%, mas juros e depreciação de usinas novas pesaram mais.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://br.advfn.com/jornal/2026/11/engie-brasil-registra-lucro-ajustado-de-r-716-milhoes-no-3t26-enquanto-receita-cresce-9-8",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-08-06",
+      "autor": "CNN Brasil",
+      "titulo": "Lucro com ganho único",
+      "resumo": "O lucro do 2T26 foi de R$ 1,9 bi por causa de um ganho de R$ 1,26 bi que não se repete. Sem ele, foi de R$ 694 mi, alta de 23%.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.cnnbrasil.com.br/infra/engie-brasil-registra-lucro-liquido-ajustado-de-r-694-milhoes-no-2tri26-alta-anual-de-23/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-07-15",
+      "autor": "BP Money",
+      "titulo": "Oferta de R$ 8,4 bi",
+      "resumo": "A empresa emitiu 274 milhões de ações a R$ 30,50 para ficar com mais 40% da hidrelétrica de Jirau, fatia avaliada em R$ 5,7 bi.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://bpmoney.com.br/negocios/empresas-na-bolsa/engie-egie3-follow-on-r-30-50-capta-8-36-bilhoes/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-02",
+      "autor": "Morgan Stanley, citado pelo InfoMoney",
+      "titulo": "Neutra, após queda da ação",
+      "resumo": "O banco elevou a recomendação depois de a ação cair 20% em seis meses. O preço-alvo passou de R$ 35 para R$ 33.",
+      "argumento": "Para o banco, risco e retorno ficaram mais equilibrados.",
+      "precoAlvo": 33,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/morgan-mantem-recomendacao-de-compra-para-axia-e-copel-e-eleva-engie-para-neutra/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-11",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, com trimestre fraco",
+      "resumo": "O BTG viu números piores que o esperado no 3T26.",
+      "argumento": "A geração das usinas renováveis continuou fraca.",
+      "precoAlvo": 37,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/EGIE3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-10",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, com poucas novidades",
+      "resumo": "A XP viu o trimestre em linha e estima retorno de 10,9% ao ano acima da inflação.",
+      "argumento": "Com a oferta e Jirau já concluídas, a casa vê poucos fatos capazes de mover a ação. Cortes de geração reduziram a margem.",
+      "precoAlvo": 31.4,
+      "prazo": null,
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-engi-aure-e-egie/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "ticker": "TAEE11",
+  "cvm": "20257",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Duas das três casas consultadas são neutras e uma recomenda venda. Todas reconhecem os dividendos, mas veem pouco espaço no preço ou dívida alta.",
+  "dividendos": {
+    "conclusao": "Vem de pagamentos trimestrais que chegam a 100% do lucro regulatório",
+    "motivos": [
+      {
+        "titulo": "Todo o lucro do trimestre",
+        "texto": "No 3T26, a Taesa aprovou R$ 363,8 mi, ou R$ 1,06 por unit. É 100% do lucro regulatório, a medida que ela usa para calcular dividendos.",
+        "fonte": "O Petróleo",
+        "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/"
+      },
+      {
+        "titulo": "Receita previsível",
+        "texto": "Transmissoras recebem uma receita anual autorizada para manter as linhas disponíveis. Ela não depende de quanta energia passa por elas.",
+        "fonte": "O Petróleo",
+        "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/"
+      },
+      {
+        "titulo": "Ativos comprados",
+        "texto": "Cinco concessões compradas da Energisa somam cerca de R$ 305 mi à receita anual autorizada do ciclo 2026-2027.",
+        "fonte": "O Petróleo",
+        "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Dívida em alta",
+        "texto": "A dívida líquida passou de 4,2 para 4,7 vezes o EBITDA com a compra. A conta fica perto de 4,4 com um ano inteiro da receita nova.",
+        "fonte": "O Petróleo",
+        "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/"
+      },
+      {
+        "titulo": "Lucro do ano menor",
+        "texto": "De janeiro a setembro, o lucro regulatório caiu 4,7%, para R$ 763,2 mi, mesmo com mais receita. Juros e depreciação pesaram.",
+        "fonte": "O Petróleo",
+        "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/"
+      },
+      {
+        "titulo": "Ritmo de pagamento",
+        "texto": "Para a XP, manter pagamentos altos fica mais difícil com o tempo se não houver novos projetos para reinvestir.",
+        "fonte": "XP",
+        "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-eqtl-enev-e-taee/"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-22",
+      "autor": "O Petróleo",
+      "valeAte": "2027-01-27",
+      "titulo": "Lucro regulatório subiu 12,5%",
+      "resumo": "O lucro regulatório do 3T26 foi de R$ 363,8 mi, com novas linhas e os ativos comprados da Energisa. O dividendo de R$ 1,06 por unit vale para quem tinha units em 16/11 e será pago em 27/01/2027.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://opetroleo.com.br/taesa-taee11-lucro-cresce-125-e-dividendos-chegam-a-r-3638-milhoes/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-12",
+      "autor": "Taesa",
+      "destaque": false,
+      "titulo": "Incorporação da Ananaí",
+      "resumo": "A empresa comunicou a incorporação da Ananaí, uma transmissora do próprio grupo.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1588152&numSequencia=1112858&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-08-12",
+      "autor": "Taesa",
+      "titulo": "Compra concluída",
+      "resumo": "A Taesa concluiu a compra de cinco ativos de transmissão que eram da Energisa.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1556473&numSequencia=1081179&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-05-21",
+      "autor": "Agência Eixos",
+      "destaque": false,
+      "titulo": "Cinco concessões da Energisa",
+      "resumo": "O negócio de R$ 2,3 bi inclui 1.305 km de linhas e 12 subestações em Goiás, Pará, Tocantins e Bahia. A empresa estima 33% a mais de capacidade de transmissão.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://eixos.com.br/empresas/taesa-compra-cinco-concessoes-de-transmissao-da-energisa-por-r-23-bilhoes/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-12",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Venda, após o 3T26",
+      "resumo": "O BTG considerou bom o resultado regulatório do trimestre, mas manteve a recomendação de venda.",
+      "argumento": "A avaliação geral da casa, mais antiga que o balanço, cita retorno baixo e opções mais baratas no setor.",
+      "precoAlvo": 40,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/TAEE11",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-11",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, com preço pouco atraente",
+      "resumo": "A XP elogia os ativos e o histórico de dividendos, mas estima retorno de 5,9% ao ano acima da inflação.",
+      "argumento": "A dívida deve seguir alta enquanto a empresa paga dividendos e investe. Outras ações do setor também passaram a ter dividendos altos.",
+      "precoAlvo": 40.5,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-eqtl-enev-e-taee/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2025-12-04",
+      "autor": "Itaú BBA, citado pela Suno",
+      "titulo": "Neutra, com alta limitada",
+      "resumo": "O banco elevou o preço-alvo de R$ 37,50 para R$ 44,90 e destacou os dividendos próximos de 100% do lucro regulatório.",
+      "argumento": "A ação já tinha subido bastante em 2025, o que reduziu o retorno esperado.",
+      "precoAlvo": 44.9,
+      "prazo": "fim de 2026",
+      "link": "https://www.suno.com.br/noticias/taesa-taee11-destaca-dividendos-potencial-alta-limitado-go/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

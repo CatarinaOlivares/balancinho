@@ -1,0 +1,163 @@
+{
+  "ticker": "AXIA3",
+  "cvm": "2437",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "As quatro casas consultadas têm visão positiva, e duas reduziram o preço-alvo. O ponto comum é que o resultado depende do preço da energia.",
+  "dividendos": {
+    "conclusao": "Em 2026, boa parte da devolução aos sócios veio do resgate de ações PNC",
+    "motivos": [
+      {
+        "titulo": "Resgate de ações",
+        "texto": "As ações PNC nasceram em dezembro de 2025 para distribuir reservas de lucro. A empresa as recompra por um preço definido.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/resgate-da-axia-pnc-4997"
+      },
+      {
+        "titulo": "Conta diferente",
+        "texto": "Dos R$ 11,7 bi destinados aos acionistas em 2026, parte é operação com preferenciais. Por isso, o total não equivale a dividendos.",
+        "fonte": "Ativo Virtual",
+        "link": "https://www.ativovirtual.com.br/avnews/artigos/axia3-lucro-de-r-1-11-bi-muda-a-tese-o-que-pesa-nos-dividendos"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Preço da energia",
+        "texto": "Parte da energia de 2027 em diante não tem contrato. Se o preço ficar baixo, o JPMorgan calcula dividendos bem menores.",
+        "fonte": "InfoMoney",
+        "link": "https://www.infomoney.com.br/mercados/axia-axia3-jpmorgan-ve-31-de-retorno-mesmo-apos-corte-no-preco-alvo/"
+      },
+      {
+        "titulo": "Disputas judiciais",
+        "texto": "Há cerca de R$ 22 bi reservados para processos. Uma decisão contrária sobre empréstimos compulsórios pode exigir até R$ 16 bi a mais.",
+        "fonte": "InfoMoney",
+        "link": "https://www.infomoney.com.br/mercados/axia-axia3-jpmorgan-ve-31-de-retorno-mesmo-apos-corte-no-preco-alvo/"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2025-09-30",
+      "texto": "Venda da Eletronuclear, sem efeito caixa",
+      "fonte": "Forbes",
+      "link": "https://forbes.com.br/forbes-money/2025/11/axia-anuncia-dividendos-de-r-43-bi-mesmo-apos-prejuizo-com-venda-da-eletronuclear/"
+    },
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2025-12-31",
+      "texto": "R$ 12,3 bi de crédito tributário",
+      "fonte": "Times Brasil",
+      "link": "https://timesbrasil.com.br/brasil/lucro-da-axia-explode-e-cresce-mais-de-12-vezes-no-quarto-trimestre/"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-23",
+      "autor": "Melhor Investimento",
+      "valeAte": "2027-01-14",
+      "titulo": "Fim das ações PNC",
+      "resumo": "Quem tinha PNC em 28/12 pode trocar cada uma por uma AXIA3 de 4 a 6 de janeiro. Quem não trocar recebe R$ 49,97 por ação no dia 14. Corretoras podem fechar o prazo antes.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://melhorinvestimento.net/noticias/resgate-da-axia-pnc-4997",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-27",
+      "autor": "Times Brasil",
+      "titulo": "Troca com a Alupar",
+      "resumo": "A Axia ficará com 100% da TNE, dona da linha Manaus-Boa Vista, entregará 49% da STN e pagará R$ 367,1 mi. O negócio ainda precisa ser concluído.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://timesbrasil.com.br/empresas-e-negocios/alupar-negocia-troca-de-ativos-com-a-axia-energia-saiba-como-ficam-os-negocios-das-empresas/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-27",
+      "autor": "Ativo Virtual",
+      "titulo": "Lucro ajustado caiu 19%",
+      "resumo": "A empresa saiu de prejuízo de R$ 5,45 bi para lucro de R$ 1,11 bi no 3T26. Sem os efeitos que não se repetem, o lucro caiu de R$ 2,17 bi para R$ 1,75 bi.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.ativovirtual.com.br/avnews/artigos/axia3-lucro-de-r-1-11-bi-muda-a-tese-o-que-pesa-nos-dividendos",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-12-23",
+      "autor": "Axia Energia",
+      "destaque": false,
+      "titulo": "Nona rodada das PNC",
+      "resumo": "Documento oficial da última operação de resgate ou conversão das ações PNC.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1604549&numSequencia=1129255&numVersao=2",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-12-17",
+      "autor": "BTG Pactual",
+      "titulo": "Compra, com foco em 2027",
+      "resumo": "Em carta a investidores, o BTG defende que 2027 pode favorecer a Axia.",
+      "argumento": "Poucos dias de calor bastaram para elevar o preço da energia e o ganho das hidrelétricas com a variação de preço ao longo do dia.",
+      "precoAlvo": 83,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/AXIA3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-02",
+      "autor": "Morgan Stanley, citado pelo InfoMoney",
+      "titulo": "Compra, entre as preferidas",
+      "resumo": "O banco reduziu o preço-alvo de R$ 72 para R$ 71 e estima retorno de 14% ao ano acima da inflação.",
+      "argumento": "A dívida é baixa e o preço da energia pode se recuperar no longo prazo. Para 2027, o banco cortou a previsão de R$ 270 para R$ 220 por MWh.",
+      "precoAlvo": 71,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/morgan-mantem-recomendacao-de-compra-para-axia-e-copel-e-eleva-engie-para-neutra/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-05",
+      "autor": "Safra",
+      "trimestre": "2026-09-30",
+      "titulo": "Positiva, com custo controlado",
+      "resumo": "O Safra estima retorno de 16,4% ao ano acima da inflação, maior que o de empresas parecidas.",
+      "argumento": "Os custos ficaram 13% abaixo do esperado, mas a queda do preço da energia reduziu a receita.",
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://oespecialista.safra.com.br/analise/axia-energia-resultados-3t26-custos-portfolio/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-09-29",
+      "autor": "JPMorgan, citado pelo InfoMoney",
+      "titulo": "Compra, com alvo menor",
+      "resumo": "O banco reduziu o preço-alvo de R$ 67,50 para R$ 63 e manteve a visão positiva.",
+      "argumento": "A tese é a geração de caixa. Os riscos são energia mais barata que o previsto e processos judiciais.",
+      "precoAlvo": 63,
+      "prazo": "dezembro de 2027",
+      "link": "https://www.infomoney.com.br/mercados/axia-axia3-jpmorgan-ve-31-de-retorno-mesmo-apos-corte-no-preco-alvo/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

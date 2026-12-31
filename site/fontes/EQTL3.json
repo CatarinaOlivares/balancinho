@@ -1,0 +1,148 @@
+{
+  "ticker": "EQTL3",
+  "cvm": "20010",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "XP e BTG recomendam compra; a Nord não recomenda. A dívida e os juros altos aparecem nas análises como o principal ponto de atenção.",
+  "dividendos": {
+    "conclusao": "Foi baixo em 2026, ano de pagamento mínimo menor e da compra de parte da Copasa",
+    "motivos": [
+      {
+        "titulo": "2025 foi exceção",
+        "texto": "Em novembro de 2025, a empresa pagou R$ 1,45 por ação em JCP. Esse valor já saiu da conta dos últimos 12 meses.",
+        "fonte": "InfoMoney",
+        "link": "https://www.infomoney.com.br/mercados/equatorial-eqtl3-anuncia-proventos-no-valor-de-r-1819-bi-veja-quem-tem-direito/"
+      },
+      {
+        "titulo": "Mínimo de 1%",
+        "texto": "Em 2026, o dividendo mínimo caiu de 25% para 1% do lucro ajustado. A empresa pode pagar mais, mas não é obrigada.",
+        "fonte": "Nord Investimentos",
+        "link": "https://www.nordinvestimentos.com.br/blog/equatorial-eqtl3-resultados-4t25/"
+      },
+      {
+        "titulo": "Compra da Copasa",
+        "texto": "Em junho, a Equatorial pagou R$ 5,6 bi por 30% da empresa de saneamento de Minas Gerais.",
+        "fonte": "Estado de Minas",
+        "link": "https://www.em.com.br/politica/2026/06/7442803-privatizacao-da-copasa-entenda-como-a-equatorial-se-tornou-investidora-de-referencia-com-30-das-acoes.html"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Dívida de R$ 52,8 bi",
+        "texto": "É a dívida líquida de setembro no critério dos contratos. Os juros foram o principal motivo da queda do lucro ajustado.",
+        "fonte": "O Povo",
+        "link": "https://www.opovo.com.br/noticias/economia/2026/11/11/equatorial-tem-lucro-liquido-ajustado-de-rs-535-mi-no-terceiro-trimestre-de-2026.html"
+      },
+      {
+        "titulo": "Modelo de negócio",
+        "texto": "A empresa compra distribuidoras em dificuldade e as recupera. Isso pede dívida maior e deixa menos espaço para dividendos com juros altos.",
+        "fonte": "Nord Investimentos",
+        "link": "https://www.nordinvestimentos.com.br/blog/equatorial-eqtl3-resultados-4t25/"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2025-12-31",
+      "texto": "Perda contábil com a Echoenergia",
+      "fonte": "ADVFN",
+      "link": "https://br.advfn.com/jornal/2026/03/equatorial-energia-registra-prejuizo-de-r-102-milhoes-no-4t25-apos-impacto-de-impairment-bilionario"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-11",
+      "autor": "O Povo",
+      "titulo": "Lucro ajustado caiu 37,1%",
+      "resumo": "Sem efeitos que não se repetem, o lucro do 3T26 foi de R$ 535 mi. A empresa citou o aumento da dívida e menos dinheiro aplicado. Já o EBITDA ajustado subiu 4,1%.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.opovo.com.br/noticias/economia/2026/11/11/equatorial-tem-lucro-liquido-ajustado-de-rs-535-mi-no-terceiro-trimestre-de-2026.html",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-06-17",
+      "autor": "Estado de Minas",
+      "titulo": "Entrada na Copasa",
+      "resumo": "A Equatorial comprou 30% da Copasa por R$ 5,6 bi e virou a investidora de referência da empresa na privatização. É mais um passo do grupo no setor de saneamento.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.em.com.br/politica/2026/06/7442803-privatizacao-da-copasa-entenda-como-a-equatorial-se-tornou-investidora-de-referencia-com-30-das-acoes.html",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-06-12",
+      "autor": "Equatorial",
+      "destaque": false,
+      "titulo": "Ações da Copasa",
+      "resumo": "A empresa comunicou o recebimento das ações da Copasa compradas na oferta.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1534080&numSequencia=1058786&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-03-26",
+      "autor": "ADVFN",
+      "titulo": "Prejuízo no 4T25",
+      "resumo": "A empresa reconheceu perda contábil de R$ 3,5 bi, quase toda na Echoenergia, de energia renovável. Um ganho de R$ 2,2 bi com a venda de linhas de transmissão compensou parte.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://br.advfn.com/jornal/2026/03/equatorial-energia-registra-prejuizo-de-r-102-milhoes-no-4t25-apos-impacto-de-impairment-bilionario",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-26",
+      "autor": "BTG Pactual",
+      "titulo": "Compra, com foco na dívida",
+      "resumo": "Para o BTG, a dívida passou a influenciar o preço da ação mais do que todos os outros fatores somados.",
+      "argumento": "A casa vê bom histórico na recuperação de distribuidoras e confiança do mercado na gestão da Copasa.",
+      "precoAlvo": 69,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/EQTL3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-11",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, com custos em alta",
+      "resumo": "A XP estima retorno de 14,8% ao ano acima da inflação e vê o saneamento como novo caminho de crescimento.",
+      "argumento": "No trimestre, custos e contas não pagas ficaram acima do esperado. A casa considera a compra da Echoenergia um erro.",
+      "precoAlvo": 61.7,
+      "prazo": null,
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-eqtl-enev-e-taee/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-03-26",
+      "autor": "Nord Investimentos",
+      "titulo": "Não recomenda compra",
+      "resumo": "A Nord cita receita maior, mas lucro pressionado pelos juros e pela depreciação.",
+      "argumento": "A dívida faz parte da estratégia, mas pode limitar lucro e dividendos com juros altos. O preço estava perto da média da bolsa.",
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.nordinvestimentos.com.br/blog/equatorial-eqtl3-resultados-4t25/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

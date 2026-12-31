@@ -1,0 +1,129 @@
+{
+  "ticker": "AURE3",
+  "cvm": "26620",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Duas das três casas consultadas são neutras e uma recomenda compra. Todas citam a dívida alta e os cortes de geração de energia.",
+  "dividendos": {
+    "conclusao": "A empresa não teve proventos com data de corte nos últimos 12 meses",
+    "motivos": [
+      {
+        "titulo": "Dívida em primeiro lugar",
+        "texto": "Reduzir a dívida é um dos principais objetivos da empresa. Ela está em 4,7 vezes o EBITDA, e a meta é de 3 a 3,5.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026"
+      },
+      {
+        "titulo": "Compra da AES Brasil",
+        "texto": "A aquisição elevou a dívida do grupo. A direção diz que novos investimentos não devem atrapalhar o plano de reduzi-la.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Antes de cair, sobe",
+        "texto": "A empresa espera que a dívida se aproxime de 5 vezes o EBITDA no início de 2027. A queda viria ao longo de 2027 e 2028.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026"
+      },
+      {
+        "titulo": "Concessões até 2032",
+        "texto": "Cerca de 2 GW em hidrelétricas têm contrato até 2032. A renovação está em discussão e pode exigir pagamento ao governo.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-09-30",
+      "texto": "Compensação por cortes de geração",
+      "fonte": "Melhor Investimento",
+      "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-10",
+      "autor": "Melhor Investimento",
+      "titulo": "Volta ao lucro",
+      "resumo": "O lucro total do 3T26 foi de R$ 150,4 mi, contra prejuízo de R$ 403,7 mi um ano antes. O resultado teve R$ 357,1 mi de compensação por usinas que foram impedidas de gerar.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://melhorinvestimento.net/noticias/auren-energia-aure3-lucro-terceiro-trimestre-2026",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-24",
+      "autor": "Auren Energia",
+      "destaque": false,
+      "titulo": "Mudança na CESP",
+      "resumo": "A CVM aceitou o pedido para mudar a categoria de registro da CESP, empresa do grupo.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1593224&numSequencia=1117930&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-10-19",
+      "autor": "Auren Energia",
+      "titulo": "Recompra de ações",
+      "resumo": "A empresa aprovou seu terceiro programa de compra das próprias ações na bolsa.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1578386&numSequencia=1103092&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-12-14",
+      "autor": "BTG Pactual",
+      "titulo": "Compra, com cenários distantes",
+      "resumo": "O BTG reduziu o preço-alvo de R$ 20,90 para R$ 19 e relatou a dúvida de um investidor sobre a ação.",
+      "argumento": "Nas contas desse investidor, o retorno real iria de 3% ao ano, no pior cenário, a perto de 20%, no melhor.",
+      "precoAlvo": 19,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/AURE3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-02",
+      "autor": "Morgan Stanley, citado pelo InfoMoney",
+      "titulo": "Neutra, com dívida alta",
+      "resumo": "O banco calcula dívida próxima de seis vezes o EBITDA e espera queda para 3,5 vezes até 2029.",
+      "argumento": "Os cortes de geração eólica e solar continuam a pesar nos resultados.",
+      "precoAlvo": 15,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/morgan-mantem-recomendacao-de-compra-para-axia-e-copel-e-eleva-engie-para-neutra/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-10",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, à espera de solução",
+      "resumo": "A XP viu o trimestre em linha, sem contar a compensação de R$ 357 mi.",
+      "argumento": "A ação precisaria de uma solução para os cortes de geração e de menos dívida. Um só desses fatores pode não bastar.",
+      "precoAlvo": 15.8,
+      "prazo": null,
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-engi-aure-e-egie/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

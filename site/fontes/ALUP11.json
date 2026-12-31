@@ -1,0 +1,130 @@
+{
+  "ticker": "ALUP11",
+  "cvm": "21490",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "As duas casas consultadas recomendam compra e citam o histórico de investimentos. Não encontramos opinião recente contrária.",
+  "dividendos": {
+    "conclusao": "Vem de pagamentos trimestrais, menores que os de outras transmissoras",
+    "motivos": [
+      {
+        "titulo": "Pagamento por trimestre",
+        "texto": "No 3T26, a empresa aprovou R$ 69,2 mi, ou R$ 0,21 por unit, para quem tinha units em 12/11.",
+        "fonte": "ADVFN",
+        "link": "https://br.advfn.com/jornal/2026/11/alupar-tem-queda-de-72-7-no-lucro-do-3t26-e-aprova-r-69-2-milhoes-em-dividendos"
+      },
+      {
+        "titulo": "Mínimo de 50%",
+        "texto": "Desde novembro de 2022, a política prevê distribuir ao menos 50% do lucro regulatório.",
+        "fonte": "BTG Pactual",
+        "link": "https://content.btgpactual.com/research/ativo/ALUP11"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Prioridade em obras",
+        "texto": "A empresa segue ganhando projetos, como o do Chile, de US$ 85 mi, que só deve operar em 2031. Obras e dividendos disputam o caixa.",
+        "fonte": "ADVFN",
+        "link": "https://br.advfn.com/jornal/2026/11/alupar-tem-queda-de-72-7-no-lucro-do-3t26-e-aprova-r-69-2-milhoes-em-dividendos"
+      },
+      {
+        "titulo": "Dívida maior",
+        "texto": "A dívida líquida subiu 5,3% em um ano, para R$ 9,7 bi. Passou de 2,8 para 3,1 vezes o EBITDA.",
+        "fonte": "ADVFN",
+        "link": "https://br.advfn.com/jornal/2026/11/alupar-tem-queda-de-72-7-no-lucro-do-3t26-e-aprova-r-69-2-milhoes-em-dividendos"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2025-09-30",
+      "texto": "Ajudado por efeito único da TNE",
+      "fonte": "ADVFN",
+      "link": "https://br.advfn.com/jornal/2026/11/alupar-tem-queda-de-72-7-no-lucro-do-3t26-e-aprova-r-69-2-milhoes-em-dividendos"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-12-04",
+      "autor": "Alupar",
+      "titulo": "Vitória em leilão",
+      "resumo": "A empresa comunicou a vitória em um projeto do leilão de transmissão 06/2026 da Aneel.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1597121&numSequencia=1121827&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-27",
+      "autor": "Times Brasil",
+      "titulo": "Troca com a Axia",
+      "resumo": "A Alupar ficará com 100% da STN, entregará sua parte de 35,39% na TNE e receberá R$ 367,1 mi. O valor ainda pode ser ajustado, e o negócio precisa ser concluído.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://timesbrasil.com.br/empresas-e-negocios/alupar-negocia-troca-de-ativos-com-a-axia-energia-saiba-como-ficam-os-negocios-das-empresas/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-06",
+      "autor": "ADVFN",
+      "titulo": "Lucro caiu 72,7%",
+      "resumo": "A base de comparação explica boa parte da queda: o 3T25 teve um efeito extra de R$ 1 bi na TNE. Pelo critério regulatório, o lucro foi de R$ 214,2 mi, queda de 2,6%.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://br.advfn.com/jornal/2026/11/alupar-tem-queda-de-72-7-no-lucro-do-3t26-e-aprova-r-69-2-milhoes-em-dividendos",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-03",
+      "autor": "Alupar",
+      "destaque": false,
+      "titulo": "Projeto no Chile",
+      "resumo": "A empresa venceu o leilão do projeto Pelarco - El Trueno, no Chile.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1583597&numSequencia=1108303&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-06",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, após o 3T26",
+      "resumo": "O BTG viu resultados um pouco melhores que o esperado.",
+      "argumento": "A avaliação geral da casa, mais antiga que o balanço, cita bons investimentos e espaço para dividendos maiores quando as obras terminarem.",
+      "precoAlvo": 53,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/ALUP11",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-05",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, com crescimento",
+      "resumo": "A XP viu o trimestre em linha e estima retorno de 10,9% ao ano acima da inflação.",
+      "argumento": "O EBITDA cresceu em média 12% ao ano em dez anos. Na geração, cortes de energia e preços menores atrapalharam o trimestre.",
+      "precoAlvo": 43.5,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pacote-de-resultados-3t26-sbsp-e-alup/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

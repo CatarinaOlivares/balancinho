@@ -1,0 +1,136 @@
+{
+  "ticker": "ENGI11",
+  "cvm": "15253",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "As duas casas consultadas recomendam compra e citam o preço e o histórico da gestão. Não encontramos opinião recente contrária.",
+  "dividendos": {
+    "conclusao": "Houve um só pagamento em 2026, menor que os de 2025",
+    "motivos": [
+      {
+        "titulo": "Dividendo de agosto",
+        "texto": "A empresa aprovou R$ 251,5 mi, ou R$ 0,50 por unit, para quem tinha units em 11/08/2026.",
+        "fonte": "BP Money",
+        "link": "https://bpmoney.com.br/mercado/energisa-engi11-tem-prejuizo-de-r-40-milhoes-no-2o-tri-e-anuncia-r-2515-milhoes-em-dividendos/"
+      },
+      {
+        "titulo": "Base menor",
+        "texto": "O dividendo saiu do balanço de junho, trimestre em que a empresa teve prejuízo de R$ 40 mi.",
+        "fonte": "BP Money",
+        "link": "https://bpmoney.com.br/mercado/energisa-engi11-tem-prejuizo-de-r-40-milhoes-no-2o-tri-e-anuncia-r-2515-milhoes-em-dividendos/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Prejuízo contábil",
+        "texto": "O resultado de abril a junho teve efeito negativo de R$ 596 mi com a venda de linhas de transmissão. Sem ele, haveria lucro.",
+        "fonte": "Cenário Energia",
+        "link": "https://cenarioenergia.com.br/2026/08/07/energisa-resultado-2t26-prejuizo-contabil-venda-transmissao-taesa/"
+      },
+      {
+        "titulo": "Mais concentrada",
+        "texto": "Sem as cinco transmissoras, o resultado depende mais do consumo de energia e dos reajustes de tarifa.",
+        "fonte": "Melhor Investimento",
+        "link": "https://melhorinvestimento.net/noticias/lucro-energisa-engi11-3t26"
+      }
+    ]
+  },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2024-12-31",
+      "texto": "Ajudado por crédito tributário",
+      "fonte": "InfoMoney",
+      "link": "https://www.infomoney.com.br/mercados/temperatura-alta-ajuda-lucro-da-energisa-a-disparar-no-4o-tri/"
+    },
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-06-30",
+      "texto": "Perda contábil na venda à Taesa",
+      "fonte": "Cenário Energia",
+      "link": "https://cenarioenergia.com.br/2026/08/07/energisa-resultado-2t26-prejuizo-contabil-venda-transmissao-taesa/"
+    }
+  ],
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-11",
+      "autor": "Melhor Investimento",
+      "titulo": "Lucro subiu 47%",
+      "resumo": "O lucro do 3T26 foi de R$ 951 mi, com ajuda da venda de transmissoras. Sem os efeitos que não se repetem, foi de R$ 792 mi, alta de 85%. A dívida caiu de 3,15 para 2,95 vezes o EBITDA.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://melhorinvestimento.net/noticias/lucro-energisa-engi11-3t26",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-08-12",
+      "autor": "Energisa",
+      "titulo": "Venda para a Taesa",
+      "resumo": "A empresa comunicou a conclusão da venda de cinco ativos de transmissão. O negócio foi de R$ 2,3 bi, incluindo dívidas.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1556474&numSequencia=1081180&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-08-07",
+      "autor": "Cenário Energia",
+      "titulo": "Prejuízo no 2T26",
+      "resumo": "O prejuízo de R$ 40 mi veio de um ajuste contábil de R$ 596 mi nos ativos vendidos à Taesa, sem saída de caixa.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://cenarioenergia.com.br/2026/08/07/energisa-resultado-2t26-prejuizo-contabil-venda-transmissao-taesa/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-30",
+      "autor": "Energisa",
+      "destaque": false,
+      "titulo": "Mudança na Alsol",
+      "resumo": "A empresa comunicou uma reorganização societária da Alsol, do próprio grupo.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1595108&numSequencia=1119814&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-24",
+      "autor": "BTG Pactual",
+      "titulo": "Compra, com ação esquecida",
+      "resumo": "O BTG diz que nunca viu a ação tão barata e com tão pouco interesse em 16 anos cobrindo o setor.",
+      "argumento": "Para a casa, o preço reage mais ao cenário do país do que aos resultados. O 3T26 teve crescimento menor e margens estáveis.",
+      "precoAlvo": 93,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/ENGI11",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-10",
+      "autor": "XP",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, com custos a normalizar",
+      "resumo": "A XP estima retorno de 18,1% ao ano acima da inflação e cita a disciplina da família controladora.",
+      "argumento": "Os custos seguem altos nas distribuidoras de Mato Grosso e Mato Grosso do Sul. A casa espera melhora até 2027.",
+      "precoAlvo": 88.3,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/relatorios/utilities-pack-de-resultados-do-3t26-engi-aure-e-egie/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

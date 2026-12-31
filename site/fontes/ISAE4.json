@@ -1,0 +1,153 @@
+{
+  "ticker": "ISAE4",
+  "cvm": "18376",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Duas das três casas consultadas recomendam compra e uma é neutra. A receita cresce com novos projetos, e a dívida é um dos riscos citados.",
+  "dividendos": {
+    "conclusao": "Vem de JCP em parcelas, calculado sobre pelo menos 75% do lucro regulatório",
+    "motivos": [
+      {
+        "titulo": "Regra de 75%",
+        "texto": "A prática da empresa é distribuir ao menos 75% do lucro regulatório. Em dezembro, ela aprovou R$ 425,6 mi em JCP, ou R$ 0,605 por ação.",
+        "fonte": "Gazeta Mercantil",
+        "link": "https://gazetamercantil.com/isa-energia-isae4-xp-compra-dividendos-2027"
+      },
+      {
+        "titulo": "Projetos prontos",
+        "texto": "Três projetos que entraram em operação entre outubro de 2025 e junho de 2026 somam R$ 478,9 mi de receita anual.",
+        "fonte": "Monte Bravo",
+        "link": "https://www.montebravo.com.br/blog/analise/analise-de-empresas/resultado-isa-energia-3t26/"
+      },
+      {
+        "titulo": "IE Madeira inteira",
+        "texto": "Desde agosto, a empresa tem 100% da IE Madeira, que acrescentou R$ 144,5 mi de receita em dois meses.",
+        "fonte": "Monte Bravo",
+        "link": "https://www.montebravo.com.br/blog/analise/analise-de-empresas/resultado-isa-energia-3t26/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Lucro sem caixa",
+        "texto": "Dos R$ 1,9 bi de lucro regulatório do 3T26, R$ 1,28 bi é efeito contábil da troca de ativos. Ele fica fora da base dos proventos.",
+        "fonte": "Investir e Coçar",
+        "link": "https://investirecocaresocomecar.com.br/isae4-lucro-3t26-dividendo/"
+      },
+      {
+        "titulo": "Quatro datas de corte",
+        "texto": "O JCP de dezembro tem cortes em 10/12, 28/01, 25/02 e 30/03/2027. Quem compra no meio recebe só as parcelas que faltam.",
+        "fonte": "Gazeta Mercantil",
+        "link": "https://gazetamercantil.com/isa-energia-isae4-xp-compra-dividendos-2027"
+      },
+      {
+        "titulo": "Limite da dívida",
+        "texto": "A dívida está em 3,50 vezes o EBITDA. O limite nos contratos com o BNDES é de 3,0, medido no fim do ano.",
+        "fonte": "Investir e Coçar",
+        "link": "https://investirecocaresocomecar.com.br/isae4-lucro-3t26-dividendo/"
+      },
+      {
+        "titulo": "Mais ações",
+        "texto": "A oferta de julho criou 44,4 milhões de ações a R$ 27. O lucro passou a ser dividido por mais papéis.",
+        "fonte": "Investir e Coçar",
+        "link": "https://investirecocaresocomecar.com.br/isae4-lucro-3t26-dividendo/"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-12-09",
+      "autor": "Gazeta Mercantil",
+      "valeAte": "2027-03-30",
+      "titulo": "JCP de R$ 425,6 mi",
+      "resumo": "A empresa aprovou R$ 0,605 por ação, em quatro parcelas. A primeira, de R$ 0,303, valeu para quem tinha ações em 10/12. As outras três têm corte entre janeiro e março de 2027.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://gazetamercantil.com/isa-energia-isae4-xp-compra-dividendos-2027",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-03",
+      "autor": "Investir e Coçar",
+      "titulo": "Lucro com efeito contábil",
+      "resumo": "O lucro regulatório do 3T26 foi de R$ 1,9 bi, mas dois terços vêm da troca de ativos com a Axia e não entraram no caixa. Sem isso, foram R$ 625,5 mi, alta de 13,7%.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://investirecocaresocomecar.com.br/isae4-lucro-3t26-dividendo/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-07-31",
+      "autor": "ISA Energia",
+      "titulo": "Troca com a Axia",
+      "resumo": "A ISA ficou com 100% da IE Madeira e saiu da IE Garanhuns, encerrando a sociedade com a Axia nas duas transmissoras.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1550490&numSequencia=1075196&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-07-24",
+      "autor": "ISA Energia",
+      "destaque": false,
+      "titulo": "Preço da oferta",
+      "resumo": "A empresa definiu o preço da oferta de novas ações, que saiu a R$ 27 cada.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1547623&numSequencia=1072329&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-08",
+      "autor": "XP, citada pela Gazeta Mercantil",
+      "titulo": "Compra, antes era neutra",
+      "resumo": "A XP passou de neutra para compra e estima retorno de 11,6% ao ano acima da inflação, contra média histórica de 7,2%.",
+      "argumento": "A ação depende menos dos juros de longo prazo que outras do setor e deve distribuir mais proventos em 2027.",
+      "precoAlvo": 31.2,
+      "prazo": "fim de 2027",
+      "link": "https://gazetamercantil.com/isa-energia-isae4-xp-compra-dividendos-2027",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-04",
+      "autor": "Monte Bravo",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, com cinco riscos",
+      "resumo": "A corretora viu o trimestre em linha com o esperado e estima retorno de 10% ao ano acima da inflação.",
+      "argumento": "Os riscos são disputas judiciais, o limite de dívida do BNDES, R$ 2,9 bi a receber do governo paulista, imposto sobre JCP e venda de ações pela Axia.",
+      "precoAlvo": 29.6,
+      "prazo": null,
+      "link": "https://www.montebravo.com.br/blog/analise/analise-de-empresas/resultado-isa-energia-3t26/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-04",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Neutra, após bom trimestre",
+      "resumo": "O BTG viu receita 7% acima do que esperava, já sem contar a IE Madeira.",
+      "argumento": "A surpresa veio principalmente de um ajuste de R$ 150,1 mi aprovado no reajuste anual da receita.",
+      "precoAlvo": 32,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/ISAE4",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}

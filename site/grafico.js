@@ -91,10 +91,11 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
     }));
     if (destaque) series[0].valores.forEach((v, i) => i < ult && svg.append(el("text", { x: cx(i), y: v > 0 ? y(v) - 6 : y(0) - 6, "text-anchor": "middle" }, v == null ? "–" : f(v))));
     // Uma linha de texto por nota, acima de todas as barras, para nenhuma ficar por cima de um número.
+    // A segunda começa à direita do fio da primeira, que senão cortaria o texto.
     for (const x of notas) svg.append(el("line", { x1: cx(x.i), x2: cx(x.i), y1: 18 + 18 * notas.indexOf(x), y2: y(Math.max(0, series[0].valores[x.i] ?? 0)) - ((escritos ?? [ult, comparada]).includes(x.i) ? 20 : 4), stroke: "var(--tinta2)" }));
     notas.forEach((x, k) => {
       const meia = x.texto.length * 3.2; // metade da largura estimada do texto
-      svg.append(el("text", { class: "nota", x: Math.max(meia + 2, Math.min(cx(x.i), L - meia - 2)), y: 13 + 18 * k, "text-anchor": "middle" }, x.texto));
+      svg.append(el("text", { class: "nota", x: Math.min(Math.max(meia + 2, cx(x.i), k ? cx(notas[k - 1].i) + 6 + meia : 0), L - meia - 2), y: 13 + 18 * k, "text-anchor": "middle" }, x.texto));
     });
     grupos?.forEach((g, k) => {
       if (k) svg.append(el("line", { x1: M.e + faixa * g.de, x2: M.e + faixa * g.de, y1: 6, y2: A - M.b, stroke: "var(--eixo)", "stroke-dasharray": "2 3" }));
