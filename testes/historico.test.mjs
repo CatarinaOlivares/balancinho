@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ajustar, calendario, eventoSemRegistro, historicoDe } from "../scripts/historico.mjs";
+import { ajustar, calendario, eventoSemRegistro, historicoDe, juntarCodigos } from "../scripts/historico.mjs";
 
 const BB = [{ ex: "2024-04-16", fator: 2 }];
 const ITAU = [{ ex: "2025-03-18", fator: 1.1 }, { ex: "2025-12-26", fator: 1.03 }];
@@ -15,6 +15,12 @@ test("acumula eventos seguidos e mantém dado ausente", () => {
   assert.equal(ajustar(113.3, "2025-01-31", ITAU), 100);
   assert.equal(ajustar(103, "2025-06-30", ITAU), 100);
   assert.equal(ajustar(null, "2025-06-30", ITAU), null);
+});
+
+test("troca de código: preço, volume e marca do código antigo passam para o novo", () => {
+  const f = [{ data: "2024-11-14", precos: { TRPL4: 24, BBAS3: 20 }, volumes: { TRPL4: 5 }, marcados: ["TRPL4"] }, { data: "2024-11-18", precos: { ISAE4: 25 }, marcados: [] }];
+  assert.deepEqual(juntarCodigos(f, { ISAE4: "TRPL4" }), [{ data: "2024-11-14", precos: { ISAE4: 24, BBAS3: 20 }, volumes: { ISAE4: 5 }, marcados: ["ISAE4"] }, { data: "2024-11-18", precos: { ISAE4: 25 }, volumes: undefined, marcados: [] }]);
+  assert.equal(f[0].precos.TRPL4, 24, "não muda o original");
 });
 
 test("evento marcado pela B3 e não registrado derruba o histórico", () => {

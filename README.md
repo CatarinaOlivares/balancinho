@@ -49,7 +49,7 @@ Os trimestres já baixados ficam em `scripts/banco-central.json`, para o site n�
 
 ## Comparação entre empresas
 
-Os grupos ficam em `scripts/pares.json`: título da seção, nome dos membros e a lista de empresas, com código CVM e nome curto, na ordem em que aparecem na página.
+Os grupos ficam em `scripts/pares.json`: título da seção, nome dos membros e a lista de empresas, com código CVM e nome curto, na ordem em que aparecem na página. A `nota`, opcional, explica o que muda de uma empresa para outra.
 
 ## Desdobramentos e bonificações
 

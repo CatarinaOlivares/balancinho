@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 28/12/2026: etapas 1 e 3, comparação entre bancos, comparação com o próprio passado, médias de vários anos, lista compacta de notícias e opiniões, logos, títulos fixos na lista de empresas e busca dos bancos pelo nome conhecido publicadas. Depois dos bancos vêm energia e saneamento (etapa 5).
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 30/12/2026: etapas 1 a 4 publicadas, menos a inflação no gráfico de preço (etapa 2). Os quatro bancos têm notícias e opiniões revisadas. Na etapa 5, a parte técnica da energia elétrica está pronta, à espera de aprovação; faltam as fichas e o saneamento.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -106,7 +106,9 @@ Adiantada em 28/12/2026, por decisão da dona do repositório. `scripts/capital.
 
 Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, como "Dados financeiros".
 
-## Etapa 4: replicar nos bancos
+## Etapa 4: replicar nos bancos (pronta)
+
+As fichas de BBAS3, BBDC4 e SANB11 foram publicadas até 30/12/2026. `npm run conferir` existe e olha o site publicado inteiro, em vez de um banco por vez; `nova-ficha` não foi feito. O texto abaixo é o plano original.
 
 **Já funciona sem código novo** em BBAS3, BBDC4 e SANB11: resumo, números, evolução, preço em 10 anos, Basileia e fatos relevantes. Faltam só notícias e opiniões, que dependem de curadoria.
 
@@ -135,7 +137,14 @@ Na mesma data, as perguntas dos títulos deram lugar a nomes curtos e neutros, c
 
 Ordem definida em 28/12/2026 pela dona do repositório: primeiro os bancos, depois **energia elétrica** e, em seguida, **saneamento**. Começa quando a etapa 4 estiver pronta.
 
-**O que já existe.** O site tem 29 empresas de energia elétrica e 9 do setor "Saneamento, Serv. Água e Gás" da CVM. Resumo, dados financeiros, evolução e balanço já funcionam nelas. Faltam o preço em 10 anos, o volume, o P/L e o P/VP por ano, a comparação e as fichas.
+**Energia elétrica, em 30/12/2026.** As 12 empresas dos grupos 1 a 4 têm preço em 10 anos, volume, P/L e P/VP por ano e comparação. O que foi preciso decidir:
+
+- **Troca de código.** ISA Energia (era TRPL) e Axia (era ELET) somam o código antigo ao novo.
+- **Axia.** A bonificação de dezembro de 2025 veio em outra classe, a AXIA7, conversível em AXIA3. O preço foi ajustado como em uma bonificação comum. O dividend yield fica em branco, porque a empresa distribuiu dinheiro resgatando ações AXIA7.
+- **Copel.** O balanço de 2020 já trazia as ações desdobradas em 2021; o cálculo do P/L e do P/VP leva isso em conta.
+- **Queda de 26/10/2026.** A bolsa inteira caiu no primeiro pregão depois da eleição (Ibovespa: 13,88%, segundo o [Canal Solar](https://canalsolar.com.br/bolsa-cai-apos-eleicoes-empresas-de-energia/)). Não é desdobramento e não foi ajustada.
+
+**Situação em 28/12/2026, antes desse trabalho.** O site tem 29 empresas de energia elétrica e 9 do setor "Saneamento, Serv. Água e Gás" da CVM. Resumo, dados financeiros, evolução e balanço já funcionam nelas. Faltam o preço em 10 anos, o volume, o P/L e o P/VP por ano, a comparação e as fichas.
 
 **Grupos propostos, a confirmar.** Empresas do mesmo setor podem ter negócios diferentes, e a comparação só vale entre parecidas. A divisão abaixo ainda precisa ser conferida no formulário de referência de cada empresa.
 
@@ -164,15 +173,15 @@ No saneamento, Comgás, Compass e CEG são de gás, e a Orizon é de resíduos: 
 
 **O que fazer:**
 
-1. Em `pares.mjs`, deixar cada grupo escolher suas medidas. Hoje a lista é fixa e serve só a bancos.
-2. Conferir os desdobramentos e bonificações de cada empresa e incluir em `desdobramentos.json`. Sem isso, não há histórico de preço nem P/L e P/VP por ano.
-3. Gerar o volume com `gerar-volumes.mjs`.
+1. Em `pares.mjs`, aceitar grupos que não são bancos (feito).
+2. Conferir os desdobramentos e bonificações de cada empresa e incluir em `desdobramentos.json`. Sem isso, não há histórico de preço nem P/L e P/VP por ano (feito na energia).
+3. Gerar o volume com `gerar-volumes.mjs` (feito na energia).
 4. Criar as fichas com o roteiro da etapa 4.
 
 **A conferir antes de comparar:**
 
-- **Receita de obras.** Concessões podem registrar as obras como receita, o que aumenta a receita e reduz a margem. Ver quanto isso pesa em cada empresa.
-- **Transmissoras.** O lucro do balanço pode diferir bastante do lucro regulatório que elas divulgam. A página precisa dizer qual usa.
+- **Receita de obras.** Concessões podem registrar as obras como receita, o que aumenta a receita e reduz a margem. Ver quanto isso pesa em cada empresa: ainda não foi medido, e a página não avisa.
+- **Transmissoras.** O lucro do balanço pode diferir bastante do lucro regulatório que elas divulgam. A página diz que usa o do balanço (feito).
 - **Dados do setor.** Ver se Aneel e SNIS têm dados abertos e regulares sobre perdas de energia e de água, por empresa.
 
 **Pronto quando:** cada grupo aparece na página das suas empresas, os números conferem com os balanços e os bancos continuam iguais.
@@ -186,6 +195,5 @@ No saneamento, Comgás, Compass e CEG são de gás, e a Orizon é de resíduos: 
 
 ## Decisões pendentes
 
-1. Escolher quais seções longas encurtar: preço, evolução e comparação.
-2. Depois, escolher entre a inflação (etapa 2) e as fichas dos outros bancos (etapa 4).
-3. Antes da etapa 5, confirmar os grupos de energia e saneamento.
+1. Confirmar os quatro grupos de energia e, depois, o de saneamento.
+2. Decidir quando entra a inflação no gráfico de preço (etapa 2).

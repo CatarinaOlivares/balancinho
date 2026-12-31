@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lerZip } from "./zip.mjs";
 import { avaliar, baixarCotacoes } from "./cotacoes.mjs";
-import { baixarFechamentos, historicoDe } from "./historico.mjs";
+import { baixarFechamentos, historicoDe, juntarCodigos } from "./historico.mjs";
 import { baixarBasileia, baixarInadimplencia } from "./capital.mjs";
 import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
@@ -302,7 +302,8 @@ const eventos = JSON.parse(readFileSync(join(RAIZ, "scripts", "desdobramentos.js
 const volumes = JSON.parse(readFileSync(join(RAIZ, "scripts", "volumes.json"), "utf8"));
 let fechamentos = [];
 try {
-  if (cotacoes.size) fechamentos = await baixarFechamentos(join(CACHE, "fechamentos.json"), volumes);
+  const trocas = JSON.parse(readFileSync(join(RAIZ, "scripts", "codigos-antigos.json"), "utf8"));
+  if (cotacoes.size) fechamentos = juntarCodigos(await baixarFechamentos(join(CACHE, "fechamentos.json"), volumes), trocas);
 } catch (e) {
   console.warn(`::warning::Histórico de preços indisponível: ${e.message}`);
 }
@@ -368,7 +369,7 @@ for (const [cnpj, e] of empresas) {
     const raiz = cotacao.principal.slice(0, 4);
     cotacao.historico = historicoDe(cotacao.principal, fechamentos, eventos[raiz], cotacoes.get(cotacao.principal));
     cotacao.volumes = cotacao.historico && volumesDe(cotacao.principal, volumes, fechamentos);
-    cotacao.multiplos = cotacao.historico && multiplosPorAno({ ticker: cotacao.principal, anual, acoes: capital.get(cnpj), fechamentos });
+    cotacao.multiplos = cotacao.historico && multiplosPorAno({ ticker: cotacao.principal, anual, acoes: capital.get(cnpj), fechamentos, eventos: eventos[raiz] });
     const bdr = /3[1-9]$/.test(cotacao.principal);
     const porAcao = bdr ? null : proventosPorAcao(proventos.get(raiz), cotacoes.get(cotacao.principal).isin, negociados, new Date().toISOString().slice(0, 10));
     cotacao.dividendos = porAcao == null ? null : { porAcao, rendimento: Math.round((porAcao / cotacao.preco) * 1e4) / 1e4 };

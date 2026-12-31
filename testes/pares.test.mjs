@@ -25,6 +25,20 @@ test("dado ausente fica null; medida de uma empresa só e grupo de uma empresa s
   assert.equal(compararPares(grupo, new Map([["1", empresa("AZUL4", T, [0, 0, 0.3])]])), null);
 });
 
+test("elétricas: dívida ÷ EBITDA e margem de 12 meses; as medidas de banco somem", () => {
+  const eletrica = (ticker, divida, ebitda12, receita12) => {
+    const e = empresa(ticker, T, [0.1, 0.1, 0.1]);
+    e.trimestral.razoes.dividaEbitda = [null, null, divida];
+    e.trimestral.valores = { ebitda12: [null, null, ebitda12], receita12: [null, null, receita12] };
+    return e;
+  };
+  const r = compararPares({ ...grupo, nota: "Aviso" }, new Map([["1", eletrica("AZUL4", 2, 30, 100)], ["2", eletrica("VERD3", 3, 50, 0)], ["3", eletrica("ROSA3", -1, 20, 80)]]));
+  assert.deepEqual(r.medidas.dividaEbitda, { data: "2026-09-30", valores: [2, 3, -1] });
+  assert.deepEqual(r.medidas.margemEbitda, { data: "2026-09-30", valores: [0.3, null, 0.25] });
+  assert.equal(r.nota, "Aviso");
+  for (const m of ["basileia", "inadimplencia"]) assert.equal(r.medidas[m], undefined, m);
+});
+
 test("posição entre os pares, com empate pelo valor da tela", () => {
   const v = [0.3, 0.2, 0.1, null];
   assert.deepEqual(v.map((_, i) => posicaoEntrePares(v, i, "o", pct)), ["o maior", "o 2º maior", "o menor", null]);

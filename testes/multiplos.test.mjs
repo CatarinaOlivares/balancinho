@@ -27,6 +27,20 @@ test("ano sem preço ou sem ações fica null; com menos de 3 anos não há sér
   assert.equal(multiplosPorAno({ ticker: "AZUL4", anual: null, acoes, fechamentos }), null);
 });
 
+test("balanço que já traz as ações desdobradas depois dele usa o preço na mesma base", () => {
+  const eventos = [{ ex: "2023-03-10", fator: 10 }];
+  const com = (on, pn) => multiplosPorAno({ ticker: "AZUL4", anual, fechamentos, eventos, acoes: new Map([...acoes, ["2022-12-31", { on, pn }]]) }).at(-1).precoVp;
+  assert.equal(com(1200000, 800000), 1); // informou 10 vezes mais ações: o preço de dezembro é dividido por 10
+  assert.equal(com(120000, 80000), 1); // informou as ações de dezembro: nada muda
+});
+
+test("com duas classes de preferencial, vale a mais negociada; sem saber qual é, não há múltiplo", () => {
+  const troca = (raiz) => fechamentos.map((f) => ({ ...f, precos: { [raiz + 3]: f.precos.AZUL3, [raiz + 5]: 900, [raiz + 6]: f.precos.AZUL4 } }));
+  const serie = (raiz, ticker) => multiplosPorAno({ ticker, anual, acoes, fechamentos: troca(raiz) });
+  assert.deepEqual(serie("CPLE", "CPLE3").map((x) => x.precoVp), [1, 1.2, 1]);
+  assert.equal(serie("AZUL", "AZUL3"), null);
+});
+
 const c = (valores, atual) => ({ precoLucro: atual, multiplos: valores.map((v, i) => ({ balanco: `${2020 + i}-12-31`, precoLucro: v })) });
 const frase = (valores, atual) => concluirMultiplo("P/L", multiploNoTempo(c(valores, atual), "precoLucro"));
 

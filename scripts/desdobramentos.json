@@ -16,5 +16,41 @@
     { "ex": "2025-03-18", "fator": 1.1, "motivo": "Bonificação de 10%" },
     { "ex": "2025-12-26", "fator": 1.03, "motivo": "Bonificação de 3%" }
   ],
-  "SANB": []
+  "SANB": [],
+  "CMIG": [
+    { "ex": "2020-08-03", "fator": 1.04113, "motivo": "Bonificação de 4,11%" },
+    { "ex": "2021-05-03", "fator": 1.11497, "motivo": "Bonificação de 11,5%" },
+    { "ex": "2022-05-02", "fator": 1.3, "motivo": "Bonificação de 30%" },
+    { "ex": "2024-04-30", "fator": 1.3, "motivo": "Bonificação de 30%" }
+  ],
+  "CPLE": [
+    { "ex": "2021-03-12", "fator": 10, "motivo": "Desdobramento de 1 para 10" }
+  ],
+  "CPFE": [],
+  "TAEE": [],
+  "ISAE": [
+    { "ex": "2019-04-05", "fator": 4, "motivo": "Desdobramento de 1 para 4" }
+  ],
+  "ALUP": [
+    { "ex": "2023-04-18", "fator": 1.04, "motivo": "Bonificação de 4%" },
+    { "ex": "2024-04-22", "fator": 1.04, "motivo": "Bonificação de 4%" },
+    { "ex": "2025-04-17", "fator": 1.04, "motivo": "Bonificação de 4%" }
+  ],
+  "EQTL": [
+    { "ex": "2019-11-28", "fator": 5, "motivo": "Desdobramento de 1 para 5" }
+  ],
+  "ENGI": [
+    { "ex": "2025-11-28", "fator": 1.1, "motivo": "Bonificação de 10%" }
+  ],
+  "AXIA": [
+    { "ex": "2025-12-22", "fator": 1.26283788, "motivo": "Bonificação de 26,28% em ações de outra classe", "nota": "Em dezembro de 2025, cada ação AXIA3 deu direito a 0,26 ação nova, de código AXIA7, que pode ser trocada por AXIA3 na proporção de 1 para 1. O preço anterior foi ajustado por isso. Em 2026, a empresa resgatou parte das AXIA7 em dinheiro, e a B3 não informa esse valor por ação AXIA3: por isso o dividend yield está em branco." }
+  ],
+  "EGIE": [
+    { "ex": "2018-12-12", "fator": 1.25, "motivo": "Bonificação de 25%" },
+    { "ex": "2025-11-27", "fator": 1.4, "motivo": "Bonificação de 40%" }
+  ],
+  "AURE": [],
+  "ENEV": [
+    { "ex": "2021-03-12", "fator": 4, "motivo": "Desdobramento de 1 para 4" }
+  ]
 }

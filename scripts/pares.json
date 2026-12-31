@@ -3,5 +3,29 @@
     "titulo": "Comparação entre bancos",
     "membros": "bancos",
     "empresas": [["19348", "Itaú"], ["1023", "Banco do Brasil"], ["906", "Bradesco"], ["20532", "Santander"]]
+  },
+  "energia-integradas": {
+    "titulo": "Comparação entre elétricas",
+    "membros": "elétricas integradas",
+    "nota": "As três distribuem, geram e transmitem energia, em proporções diferentes.",
+    "empresas": [["2453", "Cemig"], ["14311", "Copel"], ["18660", "CPFL"]]
+  },
+  "energia-transmissoras": {
+    "titulo": "Comparação entre transmissoras",
+    "membros": "transmissoras",
+    "nota": "O lucro aqui é o do balanço oficial, que registra parte da receita dos contratos antes de ela ser recebida. As transmissoras também divulgam o lucro regulatório, que pode ser bem diferente. A Alupar tem ainda usinas de geração.",
+    "empresas": [["20257", "Taesa"], ["18376", "ISA Energia"], ["21490", "Alupar"]]
+  },
+  "energia-distribuidoras": {
+    "titulo": "Comparação entre distribuidoras",
+    "membros": "distribuidoras",
+    "nota": "Distribuir energia é a principal atividade das duas. A Equatorial tem também participação em empresas de saneamento, como a Sabesp.",
+    "empresas": [["20010", "Equatorial"], ["15253", "Energisa"]]
+  },
+  "energia-geradoras": {
+    "titulo": "Comparação entre geradoras",
+    "membros": "geradoras",
+    "nota": "A Axia tem também uma grande operação de transmissão, e a Eneva gera energia principalmente com gás natural.",
+    "empresas": [["2437", "Axia"], ["17329", "Engie"], ["26620", "Auren"], ["21237", "Eneva"]]
   }
 }

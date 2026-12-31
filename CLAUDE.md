@@ -24,13 +24,13 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/calculo.mjs`: regras de cálculo puras, testáveis sem baixar nada.
 - `scripts/cotacoes.mjs`: preços da B3, valor de mercado, P/L e P/VP.
 - `scripts/historico.mjs`: preços de até 10 anos (por dia, semana ou mês, conforme a idade), ajustados por desdobramentos e bonificações.
-- `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
+- `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico. `codigos-antigos.json` liga o código de hoje ao anterior de quem mudou de nome (ISAE4 era TRPL4), para o histórico não começar na troca.
 - `scripts/fatos.mjs`: 3 últimos fatos relevantes de cada empresa em 12 meses (CVM, conjunto IPE, baixado a cada execução).
 - `scripts/capital.mjs`: Índice de Basileia e inadimplência (IF.data do Banco Central, relatórios 5 e 16). A inadimplência começa em março de 2025 e difere da que cada banco divulga. `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial. `banco-central.json` guarda os trimestres já baixados: só os 4 últimos e os que faltam são pedidos de novo, e o valor guardado entra se o serviço falhar. Para atualizar o arquivo, rode `node scripts/guardar-banco-central.mjs` depois de `atualizar`.
 - `scripts/dividendos.mjs`: dividendos e JCP por ação em 12 meses (B3), pela data de corte. É a base do dividend yield.
 - `scripts/volumes.mjs`: volume por dia, semana e mês. `volumes.json` guarda o passado; para incluir uma empresa, rode `node scripts/gerar-volumes.mjs CÓDIGO` (alguns minutos).
-- `scripts/multiplos.mjs`: P/L e P/VP de cada fim de ano desde 2020, só para empresas com histórico de preço conferido.
-- `scripts/pares.mjs`: comparação entre empresas dos grupos de `pares.json`, gravada em `pares` no JSON de cada uma.
+- `scripts/multiplos.mjs`: P/L e P/VP de cada fim de ano desde 2020, só para empresas com histórico de preço conferido. Quem teve mais de uma classe de preferencial na bolsa precisa entrar em `PN_PRINCIPAL`.
+- `scripts/pares.mjs`: comparação entre empresas dos grupos de `pares.json`, gravada em `pares` no JSON de cada uma. Medida que o grupo não tem some sozinha: inadimplência e Basileia só aparecem em bancos; dívida e margem EBITDA, só fora deles. `nota` explica diferenças entre as empresas do grupo.
 - `scripts/proventos.mjs`: reconhece as contas de dividendos e JCP pagos no fluxo de caixa.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
 - `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM. Valem mais que o cadastro da CVM: retire a empresa daqui quando o cadastro estiver certo.
@@ -62,7 +62,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - No celular, os cartões de número viram uma lista (`estilo.css`) e os botões têm pelo menos 44 px. No máximo 6 números em destaque: para entrar um, sai outro.
 - Na página da empresa, os títulos têm 2 ou 3 palavras e são neutros ("Dados financeiros"), sem perguntas nem adjetivos. O dado principal vem na primeira frase. As frases descrevem os números, sem recomendar nem projetar.
 - Dividend yield e proventos por ano são contas diferentes: o primeiro é por ação, em 12 meses e pela data de corte; o segundo é o total pago no ano fechado. Não divida um pelo valor de mercado para obter o outro.
-- Na comparação entre pares, ROE, inadimplência e Basileia são do mesmo trimestre para todos. P/VP fica ao lado do ROE. A ordem das empresas é fixa: sem ranking, nota nem "melhor".
+- Na comparação entre pares, as medidas do balanço são do mesmo trimestre para todos. P/VP fica ao lado do ROE. A ordem das empresas é fixa: sem ranking, nota nem "melhor".
 - Médias de vários anos (ROE em 5, lucro em 3) só usam anos fechados e somem se faltar um deles. Os limites de Graham (P/L até 15, P/VP até 1,5) não entram no site: seriam uma nota.
 - P/L e P/VP antigos usam preço, quantidade de ações e balanço da mesma data, sem ajuste por desdobramento. Antes de 2020 a CVM não traz a quantidade de ações: não estime.
 - Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.

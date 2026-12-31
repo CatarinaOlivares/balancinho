@@ -20,12 +20,15 @@ export function lerSuplemento(resposta) {
 /**
  * Soma por ação de `isin` com corte nos 12 meses até `hoje` (AAAA-MM-DD), na quantidade de ações de hoje.
  * Zero quer dizer que não distribuiu. Null quer dizer que não dá para saber: evento de outro tipo no
- * período, ou provento que só aparece num código que já não negocia (a ação pode ter mudado de código).
+ * período, provento que só aparece num código que já não negocia (a ação pode ter mudado de código) ou
+ * resgate de ações em dinheiro, que também é uma forma de distribuir e não aparece por ação. O resgate
+ * de recibo de subscrição (ISIN com R na sétima letra) só o transforma em ação, então não conta.
  */
 export function proventosPorAcao(dados, isin, negociados, hoje) {
   if (!dados || !isin) return null;
   const inicio = `${hoje.slice(0, 4) - 1}${hoje.slice(4)}`;
   const vale = (x) => x.corte > inicio && x.corte <= hoje;
+  if (dados.eventos.some((x) => /^RESG/.test(x.tipo) && x.isin[6] === "A" && vale(x))) return null;
   const eventos = dados.eventos.filter((x) => x.isin === isin && vale(x));
   if (eventos.some((x) => !FATOR[x.tipo] || !(x.fator > 0))) return null;
   const meus = dados.proventos.filter((x) => x.isin === isin && vale(x));

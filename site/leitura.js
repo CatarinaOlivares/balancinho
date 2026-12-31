@@ -153,9 +153,12 @@ export const DUPLAS_PARES = [
   { titulo: "Retorno e preço", medidas: [["roe", "ROE (12 meses)", "o", pct, "roe"], ["precoVp", "P/VP", "o", multiplo, "pvp"]],
     como: "O P/VP costuma acompanhar o ROE: quem gera mais lucro com o patrimônio tende a valer mais em relação a ele. Risco e crescimento esperado também pesam." },
   { titulo: "Lucro e dividendos", medidas: [["precoLucro", "P/L", "o", multiplo, "pl"], ["dividendYield", "Dividend yield (12 meses)", "o", pct2, "dividend-yield"]],
-    como: "O P/L depende de quanto cada banco separou para perdas com crédito: separar mais reduz o lucro e aumenta o P/L. O dividend yield pode incluir pagamentos que não se repetem." },
+    como: "O P/L sobe quando o lucro cai, mesmo que por um motivo passageiro. O dividend yield pode incluir pagamentos que não se repetem.",
+    comoBanco: "O P/L depende de quanto cada banco separou para perdas com crédito: separar mais reduz o lucro e aumenta o P/L. O dividend yield pode incluir pagamentos que não se repetem." },
   { titulo: "Atrasos e capital", medidas: [["inadimplencia", "Inadimplência", "a", pct, "inadimplencia"], ["basileia", "Índice de Basileia", "o", pct, "basileia"]],
     como: "O Banco Central faz a mesma conta para todos. O nível de atraso também depende de para quem cada banco empresta. Basileia maior é mais folga para absorver perdas." },
+  { titulo: "Dívida e margem", medidas: [["dividaEbitda", "Dívida líquida / EBITDA", "a", vezes, "divida-ebitda"], ["margemEbitda", "Margem EBITDA (12 meses)", "a", pct, "margem"]],
+    como: "Dívida maior pede mais dinheiro para juros, e obras em andamento aumentam a dívida antes de trazer receita. A margem depende da atividade: transmitir energia costuma dar margem maior que distribuir." },
 ];
 
 /** "o maior", "o 2º maior" ou "o menor" do conjunto, pelo valor que aparece na tela; null se faltar o dado. */

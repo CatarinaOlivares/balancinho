@@ -8,6 +8,18 @@ import { baixarDia, lerPregao } from "./cotacoes.mjs";
 const DIA = 864e5;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
+/** Empresa que trocou de código: os preços e volumes do antigo passam para o novo. `trocas` = { ISAE4: "TRPL4" }. */
+export function juntarCodigos(fechamentos, trocas) {
+  const mover = (x) => {
+    if (!x) return x;
+    const y = { ...x };
+    for (const [novo, antigo] of Object.entries(trocas)) if (antigo in y) { y[novo] ??= y[antigo]; delete y[antigo]; }
+    return y;
+  };
+  const nomeNovo = new Map(Object.entries(trocas).map(([novo, antigo]) => [antigo, novo]));
+  return fechamentos.map((f) => ({ ...f, precos: mover(f.precos), volumes: mover(f.volumes), marcados: f.marcados.map((t) => nomeNovo.get(t) ?? t) }));
+}
+
 /** Traz um preço antigo para a quantidade de ações de hoje. Não desconta proventos. */
 export function ajustar(preco, data, eventos) {
   if (preco == null) return null;

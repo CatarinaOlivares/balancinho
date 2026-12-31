@@ -165,5 +165,30 @@ test("comparação dos quatro bancos repete os números da página de cada um", 
     assert.equal(pares.medidas.precoLucro.valores[i], e.cotacao.precoLucro);
     assert.equal(pares.medidas.precoVp.valores[i], e.cotacao.precoVp);
   }
-  assert.ok(todas.filter((e) => e.pares).length === 4);
+});
+
+test("toda empresa de pares.json tem a comparação do seu grupo, com os números da própria página", () => {
+  const grupos = Object.values(JSON.parse(readFileSync(new URL("../scripts/pares.json", import.meta.url), "utf8")));
+  assert.equal(todas.filter((e) => e.pares).length, grupos.flatMap((g) => g.empresas).length);
+  for (const g of grupos) g.empresas.forEach(([id, nome], i) => {
+    const e = todas.find((x) => String(x.id) === id);
+    assert.equal(e.pares.titulo, g.titulo, nome);
+    assert.equal(e.pares.empresas.length, g.empresas.length, nome);
+    if (!e.cotacao) return; // a B3 pode ter falhado
+    assert.equal(e.pares.empresas[i].ticker, e.cotacao.principal);
+    for (const m of ["precoLucro", "precoVp"]) assert.equal(e.pares.medidas[m].valores[i], e.cotacao[m], `${nome} ${m}`);
+  });
+});
+
+test("elétricas: histórico, volume e múltiplos sem evento contado duas vezes nem esquecido", () => {
+  for (const t of ["CMIG4", "CPLE3", "CPFE3", "TAEE11", "ISAE4", "ALUP11", "EQTL3", "ENGI11", "AXIA3", "EGIE3", "AURE3", "ENEV3"]) {
+    const { cotacao: c, anual } = porTicker(t);
+    if (!c?.historico) continue; // a B3 pode ter falhado
+    // Os extremos de um mês são reais: queda de 36% na Cemig (março de 2020) e altas de 54% na Cemig (outubro de 2018) e na Eletrobras (janeiro de 2019).
+    c.historico.slice(1).forEach((p, i) => { const r = p.preco / c.historico[i].preco; assert.ok(r > 0.6 && r < 1.6, `${t} ${p.data}: ${r}`); });
+    assert.ok(Object.keys(c.volumes.dia).length > 60, t);
+    // Ações implícitas, na base de hoje. Emissões de verdade chegam a 47% (Eletrobras, na privatização de 2022).
+    const acoes = c.multiplos.filter((m) => m.precoVp != null).map((m) => (m.precoVp * anual.valores.plControl[anual.datas.indexOf(m.balanco)]) / c.historico.find((p) => p.data === m.pregao).preco);
+    acoes.slice(1).forEach((n, i) => assert.ok(n / acoes[i] > 0.85 && n / acoes[i] < 1.5, `${t}: ${acoes.map(Math.round)}`));
+  }
 });

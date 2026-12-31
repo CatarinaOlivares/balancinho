@@ -34,6 +34,13 @@ test("zero é diferente de não saber", () => {
   assert.equal(soma(monta([paga("1,00", "10/03/2026", "BRXXXXACNPB0"), paga("1,00", "10/03/2026")])), 1);
 });
 
+test("resgate de ações deixa os proventos em branco; resgate de recibo de subscrição, não", () => {
+  const com = (isinCode, lastDatePrior = "17/08/2026") => soma(monta([paga("1,00", "10/03/2026")], [{ isinCode, label: "RESG TOTAL RV", factor: "100,00", lastDatePrior }]));
+  assert.equal(com("BRXXXXA04PC4"), null);
+  assert.equal(com("BRXXXXR02OR9"), 1);
+  assert.equal(com("BRXXXXA04PC4", "17/08/2025"), 1); // fora dos 12 meses
+});
+
 test("volume soma a semana e o mês inteiros e segue depois de volumes.json", () => {
   const base = { datas: ["2026-11-30", "2026-12-01", "2026-12-02"], tickers: { XXXX4: [10, 20, null] } };
   const v = volumesDe("XXXX4", base, [{ data: "2026-12-01", volumes: { XXXX4: 999 } }, { data: "2026-12-04", volumes: { XXXX4: 5 } }]);

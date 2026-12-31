@@ -525,7 +525,7 @@ const NOTAS = [
   "Dividend yield: dividendos e JCP por ação informados pela B3, com direito adquirido nos últimos 12 meses, antes de impostos, divididos pelo último preço. Valores anteriores a desdobramentos, bonificações e grupamentos são ajustados.",
   "Inadimplência dos bancos: dado do Banco Central. Soma os contratos com parcela atrasada há mais de 90 dias e divide pela carteira total, inclusive no exterior. Por isso difere do que cada banco divulga.",
   "A inadimplência subiu também por uma mudança de regra: desde 2025, os bancos podem manter dívidas atrasadas na conta por mais tempo. O Banco Central estima que, sem isso, a taxa de todo o sistema seria 0,78 ponto percentual menor em junho de 2026.",
-  "Na comparação entre bancos, ROE, inadimplência e Basileia são sempre do mesmo trimestre para todos. P/L, P/VP e dividend yield usam o último preço.",
+  "Na comparação entre empresas, os números do balanço são sempre do mesmo trimestre para todas. P/L, P/VP e dividend yield usam o último preço.",
   "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
   "Algumas empresas entregam a receita de certos trimestres já com despesas ou custos descontados. Nesses períodos, a receita e a margem ficam em branco.",
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
@@ -602,13 +602,14 @@ function secaoPares(e) {
   const duplas = DUPLAS_PARES.map((d) => ({ ...d, medidas: d.medidas.filter(([m]) => pares.medidas[m]) })).filter((d) => d.medidas.length);
   if (!duplas.length) return null;
   const outras = pares.empresas.filter((x) => x.id !== e.id).flatMap((x, i) => [i ? " · " : "", el("a", { href: `#/${x.ticker}` }, x.nome)]);
-  const corpo = (d) => [el("div", { class: "medidas" }, ...d.medidas.map((m) => barrasPares(pares, e.id, m))), el("p", { class: "sec" }, d.como)];
+  const corpo = (d) => [el("div", { class: "medidas" }, ...d.medidas.map((m) => barrasPares(pares, e.id, m))), el("p", { class: "sec" }, (e.tipo === "banco" && d.comoBanco) || d.como)];
   const misturados = pares.medidas.precoLucro && new Set(pares.empresas.map((x) => x.balanco)).size > 1;
   return secao("pares", pares.titulo, respostaPares(pares, e.id), [
-    el("p", { class: "sec" }, "A ordem é sempre a mesma e não é um ranking.", misturados ? " P/L e P/VP usam o último balanço de cada um, e no momento eles são de trimestres diferentes." : null),
+    el("p", { class: "sec" }, "A ordem é sempre a mesma e não é um ranking.", misturados ? " P/L e P/VP usam o último balanço de cada empresa, e no momento eles são de trimestres diferentes." : null),
+    pares.nota ? el("p", { class: "sec" }, pares.nota) : null,
     el("div", { class: "carta dupla" }, el("h3", {}, duplas[0].titulo), ...corpo(duplas[0])),
     listaAberta(duplas.slice(1).map((d) => ({ id: `pares ${d.titulo}`, nome: d.titulo, conclusao: resumoDupla(pares, e.id, d.medidas), corpo: corpo(d) }))),
-    el("p", { class: "outras" }, "A comparação mostra a diferença, não o motivo dela. Veja a página de cada um: ", ...outras, "."),
+    el("p", { class: "outras" }, "A comparação mostra a diferença, não o motivo dela. Veja também: ", ...outras, "."),
   ]);
 }
 

@@ -7,6 +7,7 @@ import { baixarDia, lerPregao } from "./cotacoes.mjs";
 
 const ARQUIVO = fileURLToPath(new URL("volumes.json", import.meta.url));
 const antes = existsSync(ARQUIVO) ? JSON.parse(readFileSync(ARQUIVO, "utf8")) : { tickers: {} };
+const trocas = JSON.parse(readFileSync(new URL("codigos-antigos.json", import.meta.url), "utf8"));
 const tickers = [...new Set([...Object.keys(antes.tickers), ...process.argv.slice(2)])].sort();
 if (!tickers.length) throw new Error("Informe os códigos: node scripts/gerar-volumes.mjs BBAS3");
 
@@ -20,7 +21,10 @@ await Promise.all(Array.from({ length: 12 }, async () => {
     const texto = await baixarDia(new Date(d));
     if (!texto) continue;
     const mapa = lerPregao(texto);
-    pregoes.push([new Date(d).toISOString().slice(0, 10), tickers.map((t) => (mapa.has(t) ? Math.round(mapa.get(t).volume / 1000) : null))]);
+    pregoes.push([new Date(d).toISOString().slice(0, 10), tickers.map((t) => {
+      const c = mapa.get(t) ?? mapa.get(trocas[t]);
+      return c ? Math.round(c.volume / 1000) : null;
+    })]);
     if (pregoes.length % 250 === 0) console.log(`${pregoes.length} pregões`);
   }
 }));
