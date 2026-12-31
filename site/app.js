@@ -299,7 +299,7 @@ function precos(e) {
 const PRINCIPAIS = 2; // gráficos abertos na evolução; os outros abrem ao tocar
 
 /** Um gráfico por medida, com a conclusão no título, para os últimos `n` trimestres ou anos. Os primeiros de cada lista são os principais. */
-function graficosLeigos(d, n, anual) {
+function graficosLeigos(d, n, anual, notas) {
   const fim = (sujeito, s, porcento = false) => concluir(sujeito, s, d.datas, { porcento, n, anual });
   const quando = anual ? ` no fim de ${periodo(d.datas.at(-1), true)}` : "";
   const v = d.valores, r = d.razoes, i = d.datas.length - 1;
@@ -327,8 +327,15 @@ function graficosLeigos(d, n, anual) {
     const j = g.tipo || g.series.length > 1 ? null : inicioComparado(g.series[0][1], d.datas, n, anual);
     return j == null || j < d.datas.length - rotulos.length ? null : j - (d.datas.length - rotulos.length);
   };
-  const desenhar = (g, fechado) => grafico({ comparada: comparada(g), tipo: "barra", largura: fechado ? larguraInteira() : 340, fechado, ...g, rotulos,
-    rotulo: comTermo(fechado ? "O que é?" : g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) });
+  const visiveis = d.datas.slice(-n);
+  const desenhar = (g, fechado) => {
+    const minhas = notas.filter((x) => x.medida === g.termo && !!x.anual === anual && visiveis.includes(x.periodo)).sort((a, b) => (a.periodo < b.periodo ? -1 : 1)).slice(-2);
+    const carta = grafico({ comparada: comparada(g), tipo: "barra", largura: fechado ? larguraInteira() : 340, fechado, ...g, rotulos,
+      notas: minhas.map((x) => ({ i: visiveis.indexOf(x.periodo), texto: x.texto })),
+      rotulo: comTermo(fechado ? "O que é?" : g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) });
+    if (minhas.length) carta.append(el("p", { class: "sec" }, minhas.length > 1 ? "Fontes das notas: " : "Fonte da nota: ", ...minhas.flatMap((x, k) => [k ? " · " : null, linkFonte(x.link, x.fonte)])));
+    return carta;
+  };
   return [el("div", { class: "cartas" }, ...comDado.slice(0, PRINCIPAIS).map((g) => desenhar(g, false))),
     listaAberta(comDado.slice(PRINCIPAIS).map((g) => ({ id: `evolucao ${g.termo}`, nome: g.titulo, conclusao: g.cabeca, corpo: [desenhar(g, true)] })))];
 }
@@ -351,14 +358,14 @@ function comPeriodos(rotulo, opcoes, chaveEstado, desenhar) {
   return [el("div", { class: "periodos", role: "group", "aria-label": rotulo }, ...botoes.map(([, b]) => b)), area];
 }
 
-function evolucao(e) {
+function evolucao(e, ficha) {
   return comPeriodos("Período dos resultados", janelasResultado(e), "resultado", ([, , base, n]) => {
     const anual = base === "anual";
     const d = { ...e[base], tipo: e.tipo };
     const resposta = respostaEvolucao(d, n, anual);
     return [resposta ? el("p", { class: "resposta", role: "status" }, resposta) : null,
       anual ? el("p", { class: "sec" }, `Um ponto por ano completo, até ${periodo(d.datas.at(-1), true)}. Os valores não descontam a inflação.`) : null,
-      ...graficosLeigos(d, n, anual)];
+      ...graficosLeigos(d, n, anual, ficha?.notas ?? [])];
   });
 }
 
@@ -693,7 +700,7 @@ function paginaEmpresa(e, ficha) {
       [regularidade ? el("p", {}, regularidade) : null, el("div", { class: "blocos" }, ...blocos(numeros(d, e.anual), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
     e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
       [...precos(e), ...graficosValor(e, ficha)], caminho)],
-    ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
+    ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e, ficha), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
     ["pares", "Comparação", comparacao],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, { entregue: e.entregue, trimestre: e.trimestral.datas.at(-1) })],
     ["fundo", "Balanço", secao("fundo", "Balanço completo", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [

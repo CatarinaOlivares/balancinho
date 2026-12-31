@@ -25,6 +25,8 @@ Atualize a ficha de {TICKER}. Última consulta: {DATA}.
 
 Se a ficha tiver `dividendos` ("Origem dos dividendos"), confira também cada ponto: o que mudou desde {DATA} na regra de distribuição, nos ganhos que não se repetem, nos investimentos e nas concessões ou contratos.
 
+Se um trimestre ou ano novo fugir do padrão e a fonte disser por quê, acrescente uma nota curta em `notas` (as regras estão no `CLAUDE.md`).
+
 Depois:
 
 1. Junte os itens novos em `site/fontes/{TICKER}.json`, atualize `consultadoEm` e volte `revisadoEm` para `null`.

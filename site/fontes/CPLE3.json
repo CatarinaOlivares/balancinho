@@ -47,6 +47,15 @@
       }
     ]
   },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-09-30",
+      "texto": "Distribuidora lucrou mais que o dobro",
+      "fonte": "CNN Brasil",
+      "link": "https://www.cnnbrasil.com.br/infra/lucro-da-copel-cresce-797-no-3o-trimestre-para-r-6884-milhoes/"
+    }
+  ],
   "itens": [
     {
       "tipo": "fato",

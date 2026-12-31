@@ -38,12 +38,16 @@ test("dado ausente some da frase, nunca vira zero", () => {
   assert.ok(!numeros(banco([1e6, 1e6, 1e6, 1e6, 1e6])).some(([nome]) => nome === "Perdas com crédito"));
 });
 
-test("resposta da evolução conta altas e prejuízos, por trimestre ou por ano", () => {
-  assert.match(respostaEvolucao(banco([11306, 11907, 11636, 11979, 12227]), 5), /subiu em 3 dos últimos 4 trimestres/);
-  assert.equal(respostaEvolucao(banco([1, 2, 3, 4, 5]), 5), "O lucro subiu a cada trimestre.");
+test("resposta da evolução usa a mesma comparação do título dos gráficos", () => {
+  // CPFL no 3T26: a frase dizia "subiu em 2 dos últimos 4 trimestres", e o título, "caiu 7,6% em um ano".
+  const cpfl = { tipo: "geral", datas: DATAS, razoes: {}, valores: { receita: [11.33, 11.83, 11.34, 11.11, 10.87], lucro: [1.31, 1.5, 1.83, 1.37, 1.21] } };
+  assert.equal(respostaEvolucao(cpfl, 5), "A receita e o lucro caíram em um ano.");
+  assert.equal(respostaEvolucao({ ...cpfl, valores: { ...cpfl.valores, receita: [10, 1, 1, 1, 10.1] } }, 5), "A receita ficou estável, e o lucro caiu em um ano.");
+  assert.equal(respostaEvolucao({ ...cpfl, valores: { ...cpfl.valores, receita: vazio } }, 5), "O lucro caiu em um ano.");
+  assert.equal(respostaEvolucao(banco([1, 2, 3, 4, 5]), 5), "O lucro e o retorno subiram em um ano.");
+  assert.equal(respostaEvolucao({ ...cpfl, datas: ["2021", "2022", "2023", "2024", "2025"].map((a) => `${a}-12-31`) }, 5, true), "A receita e o lucro caíram de 2021 a 2025.");
   assert.equal(respostaEvolucao(banco([1, -2, 3, 4, 5]), 5), "Houve prejuízo em 1 dos 5 trimestres.");
-  assert.equal(respostaEvolucao(banco([1, 2, 3, 2, 5]), 5, true), "O lucro subiu em 3 dos últimos 4 anos, sempre comparando com o ano anterior.");
-  assert.equal(respostaEvolucao(banco([1, null, 3, 4, 5]), 5), null);
+  assert.equal(respostaEvolucao(banco([1, null, 3, 4, null]), 5), null);
 });
 
 test("conclusão do gráfico em valores e em porcentagem", () => {

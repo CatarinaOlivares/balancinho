@@ -39,6 +39,15 @@ export function problemas(ficha, hoje) {
   const dataOk = (d) => /^\d{4}-\d\d-\d\d$/.test(d ?? "") && !Number.isNaN(Date.parse(d)) && d <= hoje;
   if (!dataOk(ficha.consultadoEm)) erros.push("consultadoEm inválida");
   if (ficha.revisadoEm !== null && !dataOk(ficha.revisadoEm)) erros.push("revisadoEm inválida");
+  const notas = ficha.notas ?? [];
+  for (const x of notas) {
+    const erro = (m) => erros.push(`nota (${x.texto}): ${m}`);
+    if (!["receita", "lucro-liquido"].includes(x.medida)) erro("medida desconhecida");
+    if (!dataOk(x.periodo) || (x.anual && !x.periodo.endsWith("-12-31"))) erro("período inválido");
+    if (!x.texto?.trim() || x.texto.length > 40) erro("texto vazio ou com mais de 40 caracteres");
+    if (!x.fonte?.trim() || !/^https:\/\//.test(x.link ?? "")) erro("falta a fonte ou o link");
+    if (notas.some((y) => y !== x && y.medida === x.medida && y.periodo === x.periodo && !!y.anual === !!x.anual)) erro("repetida");
+  }
   const d = ficha.dividendos;
   if (d) {
     if (!d.conclusao?.trim() || d.conclusao.length > 100) erros.push("dividendos: conclusão vazia ou longa");

@@ -203,17 +203,33 @@ export function janelasResultado(e) {
   return JANELAS_RESULTADO.filter(([id, , base]) => ({ "1a": true, "2a": tem(base) > 5, "5a": tem(base) >= 3, "10a": tem(base) > 5 })[id]);
 }
 
-/** Primeira frase da evolução: em quantos períodos o lucro subiu. */
+/** Primeira frase da evolução: resume os dois gráficos principais, com a mesma comparação do título deles. */
 export function respostaEvolucao(d, n, anual = false) {
-  const s = d.valores.lucro.slice(-n);
-  const [nome, artigo, plural] = anual ? ["ano", "o ano", "anos"] : ["trimestre", "o trimestre", "trimestres"];
-  if (s.length < 2 || s.some((v) => v == null)) return null;
-  const perdas = s.filter((v) => v < 0).length;
-  if (perdas) return perdas === s.length ? "Houve prejuízo em todo o período." : `Houve prejuízo em ${perdas} dos ${s.length} ${plural}.`;
-  const altas = s.slice(1).filter((v, k) => v > s[k]).length;
-  const total = s.length - 1;
-  return altas === 0 ? `O lucro caiu a cada ${nome}.` : altas === total ? `O lucro subiu a cada ${nome}.`
-    : `O lucro subiu em ${altas} dos últimos ${total} ${plural}, sempre comparando com ${artigo} anterior.`;
+  const lucro = d.valores.lucro, janela = lucro.slice(-n);
+  if (janela.every((v) => v != null)) {
+    const perdas = janela.filter((v) => v < 0).length;
+    if (perdas) return perdas === janela.length ? "Houve prejuízo em todo o período." : `Houve prejuízo em ${perdas} dos ${janela.length} ${anual ? "anos" : "trimestres"}.`;
+  }
+  const base = inicioComparado(lucro, d.datas, n, anual);
+  const medir = (sujeito, s, porcento) => {
+    // Só junta medidas com o mesmo começo. Número negativo não tem "subiu" nem "caiu" em porcentagem.
+    if (base == null || inicioComparado(s, d.datas, n, anual) !== base || (!porcento && !(s[base] > 0 && s.at(-1) >= 0))) return null;
+    const dif = porcento ? s.at(-1) - s[base] : s.at(-1) / s[base] - 1;
+    return { sujeito, sentido: Math.abs(dif) < (porcento ? ESTAVEL_PP : ESTAVEL) ? 0 : Math.sign(dif) };
+  };
+  const doLucro = medir("o lucro", lucro, false);
+  if (!doLucro) return null;
+  const par = (d.tipo === "banco" ? [doLucro, medir("o retorno", d.razoes.roe, true)] : [medir("a receita", d.valores.receita, false), doLucro]).filter(Boolean);
+  const verbo = { 1: ["subiu", "subiram"], "-1": ["caiu", "caíram"], 0: ["ficou estável", "ficaram estáveis"] };
+  const frase = par.length === 2 && par[0].sentido === par[1].sentido ? `${par[0].sujeito} e ${par[1].sujeito} ${verbo[par[0].sentido][1]}`
+    : par.map((x) => `${x.sujeito} ${verbo[x.sentido][0]}`).join(", e ");
+  return `${frase[0].toUpperCase()}${frase.slice(1)} ${quandoComparado(d.datas, base, n, anual)}.`;
+}
+
+/** "em um ano", "em 2 anos" ou "de 2016 a 2025": o intervalo entre o período `j` e o último. */
+function quandoComparado(datas, j, n, anual) {
+  if (!anual && j === posicaoAntes(datas, (n - 1) * 3)) return n === 5 ? "em um ano" : `em ${(n - 1) / 4} anos`;
+  return `de ${periodo(datas[j], anual)} a ${periodo(datas.at(-1), anual)}`;
 }
 
 /** Posição do período com que a conclusão compara o último; null se não houver. Sem dado no começo da janela, vale o mais antigo que houver nela. */
@@ -237,7 +253,7 @@ export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = f
   const inteiro = !anual && j === posicaoAntes(datas, (n - 1) * 3);
   if (j == null) return `${sujeito}: ${f(a)} em ${nome(i)}`;
   const b = s[j];
-  const quando = inteiro ? (n === 5 ? "em um ano" : `em ${(n - 1) / 4} anos`) : `de ${nome(j)} a ${nome(i)}`;
+  const quando = quandoComparado(datas, j, n, anual);
   if (porcento) return Math.abs(a - b) < estavel ? `${sujeito} ficou estável ${quando}: ${pct(a)}`
     : inteiro ? `${sujeito} ${a > b ? "subiu" : "caiu"} de ${pct(b)} para ${pct(a)} ${quando}` : `${sujeito} foi de ${pct(b)} em ${nome(j)} para ${pct(a)} em ${nome(i)}`;
   if (b <= 0 || a < 0) return inteiro ? `${sujeito} foi de ${abreviado(b)} para ${abreviado(a)} ${quando}` : `${sujeito} foi de ${abreviado(b)} em ${nome(j)} para ${abreviado(a)} em ${nome(i)}`;

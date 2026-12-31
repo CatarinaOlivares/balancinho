@@ -53,6 +53,30 @@
       }
     ]
   },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2024-09-30",
+      "texto": "Ganhos com a Aliança e a transmissão",
+      "fonte": "BP Money",
+      "link": "https://bpmoney.com.br/negocios/empresas-na-bolsa/cemig-cmig4-tem-alta-de-165-no-3tri24-e-lucra-r-328-bi/"
+    },
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2024-12-31",
+      "anual": true,
+      "texto": "Ganhos com a Aliança e a transmissão",
+      "fonte": "BP Money",
+      "link": "https://bpmoney.com.br/negocios/empresas-na-bolsa/cemig-cmig4-tem-alta-de-165-no-3tri24-e-lucra-r-328-bi/"
+    },
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-09-30",
+      "texto": "R$ 774,6 mi de uma revisão contábil",
+      "fonte": "Melhor Investimento",
+      "link": "https://melhorinvestimento.net/noticias/lucro-cemig-cmig4-3t26"
+    }
+  ],
   "itens": [
     {
       "tipo": "fato",

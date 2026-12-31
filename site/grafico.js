@@ -42,13 +42,14 @@ export function minigrafico(valores) {
  * `comparada`: posição da barra com que a conclusão compara a última. As duas ficam em cor e com o valor; as outras, em cinza.
  * `cinzas` e `escritos`: posições das barras em cinza e das que levam o valor, quando a escolha vem de fora.
  * `grupos` = [{ de, texto, forte }]: nome de cada trecho das barras, escrito acima dele, no lugar de uma legenda.
+ * `notas` = [{ i, texto }], em ordem: o que explica a barra `i`, escrito no alto, com um fio até ela.
  * `fechado`: o gráfico abre dentro de uma lista que já mostra a conclusão, então ela não se repete.
  * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
-export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, comparada = null, cinzas = [], escritos = null, grupos = null, volume = null, fechado = false }) {
+export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, comparada = null, cinzas = [], escritos = null, grupos = null, notas = [], volume = null, fechado = false }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const alto = volume ? A + FAIXA_VOLUME : A;
-  const topoGrafico = M.t + (grupos ? 22 : 0);
+  const topoGrafico = M.t + (grupos ? 22 : 0) + (notas.length ? 18 * notas.length + 4 : 0);
   const [min, max] = [marcas[0], marcas.at(-1)];
   const y = (v) => topoGrafico + (1 - (v - min) / (max - min || 1)) * (A - topoGrafico - M.b);
   const faixa = (L - M.e - M.d) / rotulos.length;
@@ -56,7 +57,7 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
   const ult = rotulos.length - 1;
 
   const svg = el("svg", { viewBox: `0 0 ${L} ${alto}`, role: "img", tabindex: "0",
-    "aria-label": `${titulo}. ${[...series, ...(volume ? [volume] : [])].map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : (s.f ?? f)(s.valores[i])}`).join(", ")}`).join(". ")}` });
+    "aria-label": `${titulo}. ${[...series, ...(volume ? [volume] : [])].map((s) => `${s.nome}: ${rotulos.map((r, i) => `${r} ${s.valores[i] == null ? "sem dado" : (s.f ?? f)(s.valores[i])}`).join(", ")}`).join(". ")}${notas.map((x) => `. Nota de ${rotulos[x.i]}: ${x.texto}`).join("")}` });
   for (const m of marcas) {
     svg.append(el("line", { x1: M.e, x2: L - M.d, y1: y(m), y2: y(m), stroke: m === 0 ? "var(--eixo)" : "var(--grade)" }),
       el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
@@ -89,6 +90,12 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
       if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: cinza(i) ? (destaque ? "var(--outros)" : "var(--contexto)") : s.cor, ...(i === comparada && { "fill-opacity": .6 }) }));
     }));
     if (destaque) series[0].valores.forEach((v, i) => i < ult && svg.append(el("text", { x: cx(i), y: v > 0 ? y(v) - 6 : y(0) - 6, "text-anchor": "middle" }, v == null ? "–" : f(v))));
+    // Uma linha de texto por nota, acima de todas as barras, para nenhuma ficar por cima de um número.
+    for (const x of notas) svg.append(el("line", { x1: cx(x.i), x2: cx(x.i), y1: 18 + 18 * notas.indexOf(x), y2: y(Math.max(0, series[0].valores[x.i] ?? 0)) - ((escritos ?? [ult, comparada]).includes(x.i) ? 20 : 4), stroke: "var(--tinta2)" }));
+    notas.forEach((x, k) => {
+      const meia = x.texto.length * 3.2; // metade da largura estimada do texto
+      svg.append(el("text", { class: "nota", x: Math.max(meia + 2, Math.min(cx(x.i), L - meia - 2)), y: 13 + 18 * k, "text-anchor": "middle" }, x.texto));
+    });
     grupos?.forEach((g, k) => {
       if (k) svg.append(el("line", { x1: M.e + faixa * g.de, x2: M.e + faixa * g.de, y1: 6, y2: A - M.b, stroke: "var(--eixo)", "stroke-dasharray": "2 3" }));
       svg.append(el("text", { ...(g.forte && { class: "forte" }), x: k ? L - M.d : M.e, y: 14, "text-anchor": k ? "end" : "start" }, g.texto));

@@ -51,6 +51,17 @@ test("validação da origem dos dividendos: pontos curtos, poucos e com fonte", 
   assert.equal(com({}, { conclusao: "" }), 1);
 });
 
+test("validação das notas dos gráficos: curtas, com fonte e uma por barra", () => {
+  const nota = { medida: "lucro-liquido", periodo: "2025-12-31", texto: "T", fonte: "F", link: "https://a.b" };
+  const com = (...notas) => problemas({ consultadoEm: "2026-01-02", revisadoEm: null, itens: [], notas }, "2026-01-03").length;
+  assert.equal(com(nota, { ...nota, anual: true }), 0);
+  assert.equal(com({ ...nota, medida: "roe" }), 1);
+  assert.equal(com({ ...nota, texto: "x".repeat(41) }), 1);
+  assert.equal(com({ ...nota, link: null }), 1);
+  assert.equal(com({ ...nota, periodo: "2025-09-30", anual: true }), 1);
+  assert.equal(com(nota, { ...nota }), 2);
+});
+
 test("ficha sem revisão só aparece no computador de quem edita", () => {
   assert.equal(visivel({ revisadoEm: null }, false), false);
   assert.equal(visivel({ revisadoEm: null }, true), true);

@@ -4,6 +4,15 @@
   "consultadoEm": "2026-12-28",
   "revisadoEm": "2026-12-29",
   "sintese": "As casas consultadas estão cautelosas: três têm posição neutra e uma, negativa. A dúvida em comum é quando os atrasos no agronegócio vão parar de pesar no lucro.",
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-09-30",
+      "texto": "Positivo só por crédito tributário",
+      "fonte": "NeoFeed",
+      "link": "https://neofeed.com.br/negocios/a-tempestade-no-banco-do-brasil-com-queda-no-lucro-e-roe-no-chao-e-o-agro-ou-ma-gestao/"
+    }
+  ],
   "itens": [
     {
       "tipo": "fato",

@@ -47,6 +47,15 @@
       }
     ]
   },
+  "notas": [
+    {
+      "medida": "lucro-liquido",
+      "periodo": "2026-09-30",
+      "texto": "Reduzido por efeito contábil",
+      "fonte": "InfoMoney",
+      "link": "https://www.infomoney.com.br/mercados/cpfl-cpfe3-resultados-terceiro-trimestre-2026/"
+    }
+  ],
   "itens": [
     {
       "tipo": "fato",

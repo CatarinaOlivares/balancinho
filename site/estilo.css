@@ -73,6 +73,7 @@ thead button:focus-visible { outline: 2px solid var(--s1); }
 .carta text { fill: var(--tinta2); font-size: 12px; font-variant-numeric: tabular-nums; }
 /* O contorno na cor do fundo mantém o valor legível sobre barras e linhas vizinhas. */
 .carta text.forte { fill: var(--tinta); font-weight: 600; paint-order: stroke; stroke: var(--sup); stroke-width: 4px; stroke-linejoin: round; }
+.carta text.nota { fill: var(--tinta); paint-order: stroke; stroke: var(--sup); stroke-width: 4px; stroke-linejoin: round; }
 .legenda { display: flex; gap: 16px; font-size: .85rem; color: var(--tinta2); margin-top: 6px; }
 .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .legenda i.linha { height: 3px; vertical-align: 4px; }
