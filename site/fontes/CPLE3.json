@@ -1,0 +1,172 @@
+{
+  "ticker": "CPLE3",
+  "cvm": "14311",
+  "consultadoEm": "2026-12-31",
+  "revisadoEm": null,
+  "sintese": "Todas as casas consultadas recomendam compra, e parte delas destaca o perfil defensivo da empresa. As ressalvas são dividendos limitados por obras e juros altos, e energia mais barata em 2027.",
+  "dividendos": {
+    "conclusao": "A política prevê ao menos 75% do lucro; um pagamento grande saiu da conta de 12 meses",
+    "motivos": [
+      {
+        "titulo": "Mínimo de 75%",
+        "texto": "A política da empresa prevê distribuir ao menos 75% do lucro, em dois ou mais pagamentos por ano.",
+        "fonte": "Seu Dinheiro",
+        "link": "https://www.seudinheiro.com/2026/empresas/copel-cple3-mexe-nas-regras-do-jogo-altera-parametros-financeiros-e-estica-prazos-o-que-acontece-com-os-dividendos-ccgg/"
+      },
+      {
+        "titulo": "Janela de 12 meses",
+        "texto": "Cerca de R$ 0,82 por ação, com pagamento em 2026, tinha data de corte em 30/12/2025. Por isso, já não entra no yield, que conta pela data de corte.",
+        "fonte": "Investidor10",
+        "link": "https://investidor10.com.br/noticias/copel-cple3-vai-pagar-r-1-35-bilhao-em-dividendos-veja-como-garantir-117317/"
+      },
+      {
+        "titulo": "Uso de JCP",
+        "texto": "Os proventos dos 12 meses até 30/12/2026 são todos JCP, segundo a B3. O valor por ação é bruto: o acionista recebe com 17,5% de imposto já descontado.",
+        "fonte": "Portal Contábeis, sobre o imposto",
+        "link": "https://www.contabeis.com.br/artigos/78742/jcp-2026-entenda-as-novas-regras-e-impactos-para-empresas/"
+      }
+    ],
+    "atencao": [
+      {
+        "titulo": "Investimentos",
+        "texto": "O plano prevê R$ 21,1 bi de 2027 a 2030. Obras e dividendos disputam o mesmo caixa.",
+        "fonte": "Copel, fato relevante",
+        "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1591309&numSequencia=1116015&numVersao=1"
+      },
+      {
+        "titulo": "Meta de dívida",
+        "texto": "A política também segue uma meta: dívida líquida de 2,9 vezes o EBITDA, entre 2,6 e 3,2. O prazo para chegar ao centro da meta subiu de 24 para 48 meses.",
+        "fonte": "Seu Dinheiro",
+        "link": "https://www.seudinheiro.com/2026/empresas/copel-cple3-mexe-nas-regras-do-jogo-altera-parametros-financeiros-e-estica-prazos-o-que-acontece-com-os-dividendos-ccgg/"
+      },
+      {
+        "titulo": "Parcela sem data",
+        "texto": "Dos R$ 871 mi em JCP anunciados em novembro, R$ 371 mi ainda não têm dia de pagamento. A assembleia de abril de 2027 vai definir.",
+        "fonte": "Investidor10",
+        "link": "https://investidor10.com.br/noticias/copel-cple3-anuncia-r-871-milhoes-em-jcp-veja-como-garantir-123984/"
+      }
+    ]
+  },
+  "itens": [
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-19",
+      "autor": "Copel",
+      "titulo": "Plano de R$ 21,1 bilhões",
+      "resumo": "É quanto a empresa prevê investir de 2027 a 2030, com 67% na distribuição de energia e 24% na geração. Em 2027 serão cerca de R$ 5,5 bi, incluindo a ampliação das usinas Foz do Areia e Segredo.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1591309&numSequencia=1116015&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-19",
+      "autor": "Investidor10",
+      "valeAte": "2027-04-30",
+      "titulo": "JCP de R$ 871 milhões",
+      "resumo": "São cerca de R$ 0,29 por ação, antes do imposto, para quem tinha ações em 30/11/2026. A primeira parte, de R$ 500 mi, tinha pagamento marcado para 23/12/2026. A outra depende da assembleia de abril de 2027.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://investidor10.com.br/noticias/copel-cple3-anuncia-r-871-milhoes-em-jcp-veja-como-garantir-123984/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "imprensa",
+      "data": "2026-11-12",
+      "autor": "CNN Brasil",
+      "titulo": "Lucro subiu com a distribuição",
+      "resumo": "O lucro do 3T26 foi de R$ 688,4 mi, alta de 79,7%. A tarifa da distribuidora foi revista em junho, e a energia faturada pelo uso da rede cresceu 5,8%. Na geração eólica houve queda de 10,4%, com mais cortes na produção.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.cnnbrasil.com.br/infra/lucro-da-copel-cresce-797-no-3o-trimestre-para-r-6884-milhoes/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "fato",
+      "origem": "oficial",
+      "data": "2026-11-03",
+      "autor": "Copel",
+      "destaque": false,
+      "titulo": "Saída da bolsa de Madri",
+      "resumo": "As ações deixaram de ser negociadas no Latibex, mercado da Espanha para empresas da América Latina. Continuam na B3 e na bolsa de Nova York.",
+      "argumento": null,
+      "precoAlvo": null,
+      "prazo": null,
+      "link": "https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&descTipo=IPE&CodigoInstituicao=1&numProtocolo=1582937&numSequencia=1107643&numVersao=1",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-12-30",
+      "autor": "XP",
+      "titulo": "Compra, com equilíbrio",
+      "resumo": "A XP vê equilíbrio entre dividendos e crescimento e elogia a gestão. Para 2027, espera menos novidades capazes de mover a ação.",
+      "argumento": "A distribuidora tem um longo ciclo de investimentos, com bom retorno. Energia mais barata e piora na distribuição são os riscos citados.",
+      "precoAlvo": 18.5,
+      "prazo": "fim de 2027",
+      "link": "https://conteudos.xpi.com.br/acoes/cple3/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-22",
+      "autor": "Bradesco BBI, citado pelo BPMoney",
+      "titulo": "Compra, por previsibilidade",
+      "resumo": "O BBI elevou o preço-alvo de R$ 19 para R$ 20, mas cortou em 6% a previsão de EBITDA para 2027, por custos maiores na distribuidora e energia mais barata.",
+      "argumento": "Os resultados são previsíveis: a revisão da tarifa já foi concluída e pouca energia segue sem contrato para 2027.",
+      "precoAlvo": 20,
+      "prazo": "fim de 2027",
+      "link": "https://bpmoney.com.br/mercado/acoes/copel-cple3-bbi-preco-alvo-r-20-2027-acao-defensiva/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-12-02",
+      "autor": "Morgan Stanley, citado pelo InfoMoney",
+      "titulo": "Compra, com perfil defensivo",
+      "resumo": "O banco elevou o preço-alvo de R$ 18,50 para R$ 19,50, mesmo prevendo energia mais barata em 2027 para todo o setor.",
+      "argumento": "O plano de investimentos sustenta a previsão de EBITDA crescendo 17% ao ano até 2031.",
+      "precoAlvo": 19.5,
+      "prazo": null,
+      "link": "https://www.infomoney.com.br/mercados/morgan-mantem-recomendacao-de-compra-para-axia-e-copel-e-eleva-engie-para-neutra/",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "casa",
+      "data": "2026-11-13",
+      "autor": "BTG Pactual",
+      "trimestre": "2026-09-30",
+      "titulo": "Compra, após o 3T26",
+      "resumo": "O BTG considerou o trimestre sólido e manteve a recomendação.",
+      "argumento": "O EBITDA ajustado foi de R$ 1,81 bi, 3% acima do que o banco esperava e 35% maior que um ano antes.",
+      "precoAlvo": 20.3,
+      "prazo": null,
+      "link": "https://content.btgpactual.com/research/ativo/CPLE3",
+      "consultadoEm": "2026-12-31"
+    },
+    {
+      "tipo": "opiniao",
+      "origem": "imprensa",
+      "data": "2026-07-16",
+      "autor": "JPMorgan, citado pelo BPMoney",
+      "titulo": "Compra, com cautela nos dividendos",
+      "resumo": "O banco manteve a compra (overweight), mas previu dividendos moderados, com yield médio perto de 5% de 2026 a 2028.",
+      "argumento": "Cerca de R$ 1 bi em reajustes de tarifa foi adiado. As obras nas usinas e os juros altos também limitam os pagamentos.",
+      "precoAlvo": 18,
+      "prazo": null,
+      "link": "https://bpmoney.com.br/mercado/copel-cple3-cai-apos-mudar-meta-de-divida-jpmorgan-mantem-compra/",
+      "consultadoEm": "2026-12-31"
+    }
+  ]
+}
