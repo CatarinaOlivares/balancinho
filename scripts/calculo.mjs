@@ -60,6 +60,24 @@ export function dividir(a, b) {
 }
 
 /**
+ * Receita sem os períodos em que a empresa a entregou já descontada de despesas ou custos (contas negativas dentro de 3.01).
+ * Nesses períodos o número não é a receita, então fica sem dado. `filhas`: lista de [nome da conta, Map período -> valor].
+ */
+export function receitaSemDescontos(receita, filhas) {
+  const limpa = new Map(receita);
+  for (const [nome, periodos] of filhas) if (/^(Despesas?|Custos?)\b/i.test(nome)) for (const [q, v] of periodos) if (v < 0) limpa.delete(q);
+  return limpa;
+}
+
+const SETORES = { "Máqs., Equip., Veíc. e Peças": "Máquinas, Equipamentos, Veículos e Peças", "Const. Civil, Mat. Const. e Decoração": "Construção Civil, Mat. Constr. e Decoração" };
+
+/** Setor do cadastro da CVM. Holdings vêm com um prefixo e, às vezes, com o setor abreviado de outro jeito. */
+export function nomeSetor(texto) {
+  const setor = texto.replace(/^Emp\. Adm\. Part\. - /, "").trim() || "Outros";
+  return SETORES[setor] ?? setor;
+}
+
+/**
  * Empresa sem controladas publica só o balanço individual, que nesse caso equivale ao consolidado.
  * Completa os anos em que o consolidado não existe; nunca mistura os dois no mesmo ano.
  */

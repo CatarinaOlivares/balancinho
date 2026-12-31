@@ -500,6 +500,7 @@ const NOTAS = [
   "A inadimplência subiu também por uma mudança de regra: desde 2025, os bancos podem manter dívidas atrasadas na conta por mais tempo. O Banco Central estima que, sem isso, a taxa de todo o sistema seria 0,78 ponto percentual menor em junho de 2026.",
   "Na comparação entre bancos, ROE, inadimplência e Basileia são sempre do mesmo trimestre para todos. P/L, P/VP e dividend yield usam o último preço.",
   "Bancos e seguradoras não têm EBITDA nem dívida líquida, porque essas medidas não fazem sentido para eles.",
+  "Algumas empresas entregam a receita de certos trimestres já com despesas ou custos descontados. Nesses períodos, a receita e a margem ficam em branco.",
   "O traço (–) indica que a empresa não informou o dado ou que a conta não se aplica.",
 ];
 
@@ -609,9 +610,10 @@ function paginaEmpresa(e, ficha) {
   const comparacao = secaoPares(e);
   const regularidade = respostaRegularidade(e.anual);
   const curadas = ficha && secaoNoticias(ficha, e.fatos);
+  const depoisDoResumo = curadas ? "A seguir, as notícias recentes." : e.fatos.length ? "A seguir, os fatos relevantes." : "A seguir, os números por trás desse resumo.";
   const secoes = [
     ["resumo", "Resumo", secao("resumo", "Último trimestre", abertura,
-      [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], "A seguir, os números por trás desse resumo.")],
+      [frases.length ? el("ul", { class: "frases" }, ...frases.map((f) => el("li", {}, f))) : null], depoisDoResumo)],
     curadas ? ["noticias", "Notícias", curadas] : ["noticias", "Fatos", secaoFatos(e.fatos)],
     ["numeros", "Dados", secao("numeros", "Dados financeiros", respostaNumeros(d),
       [regularidade ? el("p", {}, regularidade) : null, el("div", { class: "blocos" }, ...blocos(numeros(d, e.anual), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],

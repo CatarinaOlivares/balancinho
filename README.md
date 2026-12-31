@@ -33,6 +33,8 @@ O GitHub pausa agendamentos em repositórios públicos após 60 dias sem commits
 
 Vem do IF.data, do Banco Central. Para incluir um banco, registre em `scripts/conglomerados.json` o código CVM e o código do conglomerado prudencial (`CodConglomeradoPrudencial`, na consulta `IfDataCadastro`).
 
+Os trimestres já baixados ficam em `scripts/banco-central.json`, para o site não perder o dado quando o serviço sai do ar. Uma vez por ano, depois de `npm run atualizar`, rode `node scripts/guardar-banco-central.mjs` e envie o arquivo.
+
 ## Comparação entre empresas
 
 Os grupos ficam em `scripts/pares.json`: título da seção, nome dos membros e a lista de empresas, com código CVM e nome curto, na ordem em que aparecem na página.
@@ -43,4 +45,4 @@ A B3 publica o preço do dia, sem ajuste. Para o histórico de uma empresa apare
 
 ## Código de negociação errado ou ausente
 
-Algumas empresas preenchem o código errado no cadastro da CVM. A correção fica em `scripts/tickers-corrigidos.json`, pelo código CVM da empresa.
+Algumas empresas preenchem o código errado no cadastro da CVM. A correção fica em `scripts/tickers-corrigidos.json`, pelo código CVM da empresa, e vale mais que o cadastro.

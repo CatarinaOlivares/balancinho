@@ -1,5 +1,6 @@
 // Índice de Basileia e inadimplência dos bancos, do IF.data (Banco Central). O balanço da CVM não traz esses números.
 // conglomerados.json liga o código CVM ao conglomerado prudencial; banco fora do arquivo fica sem o dado.
+// banco-central.json guarda os trimestres já baixados: valem para o passado e para quando o serviço falha.
 
 const BASE = "https://olinda.bcb.gov.br/olinda/servico/IFDATA/versao/v1/odata/IfDataValores(AnoMes=@AnoMes,TipoInstituicao=@T,Relatorio=@R)";
 
@@ -40,19 +41,33 @@ export function lerInadimplencia(linhas) {
   return r;
 }
 
-export const baixarBasileia = (conglomerados, anoInicial, hoje) =>
-  baixarSerie(conglomerados, anoInicial, { relatorio: 5, colunas: "startswith(NomeColuna,'Índice de Basileia')", ler: lerIndices }, hoje);
+export const baixarBasileia = (conglomerados, anoInicial, opcoes) =>
+  baixarSerie(conglomerados, anoInicial, { relatorio: 5, colunas: "startswith(NomeColuna,'Índice de Basileia')", ler: lerIndices }, opcoes);
 
 /** O relatório por carteiras começa em março de 2025. */
-export const baixarInadimplencia = (conglomerados, hoje) =>
-  baixarSerie(conglomerados, 2025, { relatorio: 16, colunas: "(startswith(NomeColuna,'Inadimplência') or startswith(NomeColuna,'Total Geral'))", ler: lerInadimplencia }, hoje);
+export const baixarInadimplencia = (conglomerados, opcoes) =>
+  baixarSerie(conglomerados, 2025, { relatorio: 16, colunas: "(startswith(NomeColuna,'Inadimplência') or startswith(NomeColuna,'Total Geral'))", ler: lerInadimplencia }, opcoes);
 
-/** Map código CVM -> { "2026-09-30": 0.1545 }. */
-async function baixarSerie(conglomerados, anoInicial, { relatorio, colunas, ler }, hoje = new Date()) {
-  const saida = new Map(Object.keys(conglomerados).map((cvm) => [cvm, {}]));
+const RECENTES = 4; // trimestres pedidos sempre, porque o Banco Central ainda pode corrigi-los
+const fimDoTrimestre = (am) => new Date(Date.UTC(Math.floor(am / 100), am % 100, 0)).toISOString().slice(0, 10);
+
+/** Trimestres a pedir: os recentes e os que não estão guardados. Banco sem nada guardado pede todos. */
+export function aPedir(todos, conglomerados, salvos) {
+  const bancos = Object.keys(conglomerados);
+  if (bancos.some((cvm) => !salvos[cvm])) return todos;
+  return todos.filter((am, k) => k >= todos.length - RECENTES || !bancos.some((cvm) => salvos[cvm][fimDoTrimestre(am)] != null));
+}
+
+/**
+ * { serie: Map código CVM -> { "2026-09-30": 0.1545 }, falhas: ["202609: HTTP 500"] }.
+ * Trimestre que falha fica com o valor guardado ou, se não houver, sem dado. Os outros não são afetados.
+ */
+async function baixarSerie(conglomerados, anoInicial, { relatorio, colunas, ler }, { hoje = new Date(), salvos = {}, pedir = fetch, espera = 2000 } = {}) {
+  const serie = new Map(Object.keys(conglomerados).map((cvm) => [cvm, { ...salvos[cvm] }]));
+  const falhas = [];
   const codigos = Object.values(conglomerados).map((c) => `CodInst eq '${c}'`).join(" or ");
   const filtro = encodeURIComponent(`(${codigos}) and ${colunas}`);
-  const fila = trimestres(anoInicial, hoje);
+  const fila = aPedir(trimestres(anoInicial, hoje), conglomerados, salvos);
   let proximo = 0;
   await Promise.all(Array.from({ length: 6 }, async () => {
     while (proximo < fila.length) {
@@ -60,18 +75,17 @@ async function baixarSerie(conglomerados, anoInicial, { relatorio, colunas, ler 
       const url = `${BASE}?@AnoMes=${am}&@T=1&@R='${relatorio}'&$format=json&$select=CodInst,NomeColuna,Saldo&$filter=${filtro}`;
       for (let tentativa = 1; ; tentativa++) {
         try {
-          const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
+          const r = await pedir(url, { signal: AbortSignal.timeout(30000) });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const indices = ler((await r.json()).value);
-          const data = new Date(Date.UTC(Math.floor(am / 100), am % 100, 0)).toISOString().slice(0, 10);
-          for (const [cvm, c] of Object.entries(conglomerados)) if (indices.get(c) != null) saida.get(cvm)[data] = indices.get(c);
+          for (const [cvm, c] of Object.entries(conglomerados)) if (indices.get(c) != null) serie.get(cvm)[fimDoTrimestre(am)] = indices.get(c);
           break;
         } catch (e) {
-          if (tentativa >= 3) throw new Error(`IF.data ${am}: ${e.message}`);
-          await new Promise((ok) => setTimeout(ok, tentativa * 2000));
+          if (tentativa >= 3) { falhas.push(`${am}: ${e.message}`); break; }
+          await new Promise((ok) => setTimeout(ok, tentativa * espera));
         }
       }
     }
   }));
-  return saida;
+  return { serie, falhas };
 }

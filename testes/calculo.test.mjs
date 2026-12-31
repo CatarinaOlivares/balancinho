@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "../scripts/calculo.mjs";
+import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, nomeSetor, receitaSemDescontos, valorAno, valorTrimestre } from "../scripts/calculo.mjs";
 
 test("fim do mês atravessa o ano e respeita fevereiro", () => {
   assert.equal(fimDoMes("2026-03-31", -3), "2025-12-31");
@@ -33,6 +33,25 @@ test("doze meses exige quatro trimestres seguidos", () => {
   assert.equal(dozeMeses(d, [1, 2, 3, 4], 3), 10);
   assert.equal(dozeMeses(d, [1, null, 3, 4], 3), null);
   assert.equal(dozeMeses(["2024-12-31", "2025-06-30", "2025-09-30", "2025-12-31"], [1, 2, 3, 4], 3), null);
+});
+
+test("receita entregue já com despesas descontadas fica sem dado só naquele período", () => {
+  const q1 = "2026-01-01|2026-03-31", q3 = "2026-07-01|2026-09-30";
+  const receita = new Map([[q1, 1391], [q3, 8317]]);
+  const limpa = (nome, valor) => [...receitaSemDescontos(receita, [["Receita de seguros", new Map([[q1, 7912]])], [nome, new Map([[q1, valor]])]]).keys()];
+  assert.deepEqual(limpa("Despesa de seguros", -6684), [q3]);
+  assert.deepEqual(limpa("Custos dos serviços prestados", -10), [q3]);
+  // Impostos, devoluções e estornos fazem parte da receita líquida.
+  for (const n of ["Deduções da receita bruta", "Reversão de Provisões e Recuperação de Despesas"]) assert.deepEqual(limpa(n, -10), [q1, q3], n);
+  assert.deepEqual(limpa("Despesa de seguros", 0), [q1, q3]);
+  assert.equal(receita.size, 2);
+});
+
+test("setor: tira o prefixo de holding e junta as duas grafias", () => {
+  assert.equal(nomeSetor("Emp. Adm. Part. - Máqs., Equip., Veíc. e Peças"), "Máquinas, Equipamentos, Veículos e Peças");
+  assert.equal(nomeSetor("Emp. Adm. Part. - Const. Civil, Mat. Const. e Decoração"), nomeSetor("Construção Civil, Mat. Constr. e Decoração"));
+  assert.equal(nomeSetor("Bancos"), "Bancos");
+  assert.equal(nomeSetor(""), "Outros");
 });
 
 test("divisão por base zero ou negativa não gera índice", () => {

@@ -25,7 +25,7 @@ const CONHECIDOS = {
   80233: ["JBS", "Friboi Seara"],
   4170: ["Vale"],
   24295: ["Vibra Energia", "BR Distribuidora"],
-  20788: ["Marfrig", "MBRF"],
+  20788: ["Marfrig", "MBRF MRFG3"],
   18465: ["Ultrapar", "Ipiranga Ultragaz"],
   23264: ["Ambev"],
   25372: ["Assaí"],

@@ -25,14 +25,14 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - `scripts/historico.mjs`: preços de até 10 anos (por dia, semana ou mês, conforme a idade), ajustados por desdobramentos e bonificações.
 - `scripts/desdobramentos.json`: esses eventos, pelas quatro letras do código. Lista vazia quer dizer "conferida, sem eventos"; empresa ausente fica sem histórico.
 - `scripts/fatos.mjs`: 3 últimos fatos relevantes de cada empresa em 12 meses (CVM, conjunto IPE, baixado a cada execução).
-- `scripts/capital.mjs`: Índice de Basileia e inadimplência (IF.data do Banco Central, relatórios 5 e 16). A inadimplência começa em março de 2025 e difere da que cada banco divulga. `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial.
+- `scripts/capital.mjs`: Índice de Basileia e inadimplência (IF.data do Banco Central, relatórios 5 e 16). A inadimplência começa em março de 2025 e difere da que cada banco divulga. `scripts/conglomerados.json` liga o código CVM ao conglomerado prudencial. `banco-central.json` guarda os trimestres já baixados: só os 4 últimos e os que faltam são pedidos de novo, e o valor guardado entra se o serviço falhar. Para atualizar o arquivo, rode `node scripts/guardar-banco-central.mjs` depois de `atualizar`.
 - `scripts/dividendos.mjs`: dividendos e JCP por ação em 12 meses (B3), pela data de corte. É a base do dividend yield.
 - `scripts/volumes.mjs`: volume por dia, semana e mês. `volumes.json` guarda o passado; para incluir uma empresa, rode `node scripts/gerar-volumes.mjs CÓDIGO` (alguns minutos).
 - `scripts/multiplos.mjs`: P/L e P/VP de cada fim de ano desde 2020, só para empresas com histórico de preço conferido.
 - `scripts/pares.mjs`: comparação entre empresas dos grupos de `pares.json`, gravada em `pares` no JSON de cada uma.
 - `scripts/proventos.mjs`: reconhece as contas de dividendos e JCP pagos no fluxo de caixa.
 - `scripts/zip.mjs`: leitor de ZIP próprio.
-- `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM, para empresas sem código válido no cadastro.
+- `scripts/tickers-corrigidos.json`: códigos de negociação, por código CVM. Valem mais que o cadastro da CVM: retire a empresa daqui quando o cadastro estiver certo.
 - `site/leitura.js`: frases e conclusões em português a partir dos números; funções puras, testáveis no Node.
 - `site/fontes/`: notícias e opiniões por ticker, revisadas à mão; `indice.json` liga o código CVM ao arquivo e `estudos.json` vale para todos. O prompt de atualização está em `prompts/atualizar-ficha.md`.
 - `site/nomes.js`: nome conhecido das empresas, pelo código CVM, e a busca. Empresa nova aparece com o nome da CVM até entrar em `CONHECIDOS`. A razão social continua na página, e "em recuperação judicial" é acrescentado ao nome sempre que a CVM o traz.
@@ -44,6 +44,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Sem dependências: só Node 22+ e JavaScript puro no navegador, sem etapa de build.
 - Valores das demonstrações são guardados em milhares de reais.
 - Dado que falta vira `null`, nunca zero nem estimativa. Exemplo: sem depreciação informada, o EBITDA fica em branco em vez de sair igual ao EBIT.
+- Receita entregue com despesas ou custos já descontados (contas negativas dentro de 3.01) fica `null` naquele período, menos em bancos. A demonstração completa continua como a empresa entregou.
 - Consolidado tem preferência; o individual entra se não houver consolidado ou se ele estiver defasado. Os dois nunca se misturam no mesmo ano.
 - O 4º trimestre é o ano menos os nove meses. Valores de 12 meses exigem quatro trimestres seguidos.
 - Lucro e patrimônio dos indicadores são a parte dos acionistas da controladora.
@@ -63,7 +64,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Médias de vários anos (ROE em 5, lucro em 3) só usam anos fechados e somem se faltar um deles. Os limites de Graham (P/L até 15, P/VP até 1,5) não entram no site: seriam uma nota.
 - P/L e P/VP antigos usam preço, quantidade de ações e balanço da mesma data, sem ajuste por desdobramento. Antes de 2020 a CVM não traz a quantidade de ações: não estime.
 - Só o gráfico de preço tem eixo fora do zero (`ajustado`), e a página avisa. Gráfico de barras sempre começa no zero.
-- Proventos por ação, IPE e IF.data podem falhar sem derrubar a publicação: o log avisa e o dado some.
+- Proventos por ação e IPE podem falhar sem derrubar a publicação: o log avisa e o dado some. No IF.data, valem os números guardados.
 - Se a B3 falhar, o site sai sem preços. Se forem geradas menos de 200 empresas, o script falha e nada é publicado.
 - Os títulos da lista inicial acompanham a rolagem por meio de uma cópia do cabeçalho (`comTitulosFixos`): `sticky` direto não funciona dentro de `.rola`, que rola para o lado.
 - Logos vêm de `icons.brapi.dev` direto para o navegador do visitante, sem cópia no repositório: a brapi não publica licença para copiar os arquivos. Sem logo, ou com a brapi fora do ar, fica a inicial do nome (`inicial`).

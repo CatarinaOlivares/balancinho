@@ -13,7 +13,7 @@ import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
 import { volumesDe } from "./volumes.mjs";
 import { multiplosPorAno } from "./multiplos.mjs";
 import { compararPares } from "./pares.mjs";
-import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, valorAno, valorTrimestre } from "./calculo.mjs";
+import { completarComIndividual, dividir, dozeMeses, fimDoMes, mesesEntre, nomeSetor, receitaSemDescontos, valorAno, valorTrimestre } from "./calculo.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = join(RAIZ, ".cache");
@@ -82,7 +82,7 @@ for (const ano of ANOS) {
       versao, cnpj, ano,
       nome: c[h.Nome_Empresarial].trim(),
       cvm: String(+c[h.Codigo_CVM]),
-      setor: c[h.Setor_Atividade].replace(/^Emp\. Adm\. Part\. - /, "").trim() || "Outros",
+      setor: nomeSetor(c[h.Setor_Atividade]),
       ativo: c[h.Situacao_Registro_CVM] === "Ativo",
       naBolsa: false,
       tickers: new Set(),
@@ -101,9 +101,9 @@ for (const ano of ANOS) {
     empresas.set(cnpj, e);
   }
 }
-// Empresas que preencheram o código errado (ou nenhum) no cadastro da CVM.
+// Empresas que preencheram o código errado (ou nenhum) no cadastro da CVM. A correção vale mesmo que o cadastro traga um código.
 const correcoes = JSON.parse(readFileSync(join(RAIZ, "scripts", "tickers-corrigidos.json"), "utf8"));
-for (const e of empresas.values()) if (!e.tickers.size && correcoes[e.cvm]) e.tickers = new Set(correcoes[e.cvm].tickers);
+for (const e of empresas.values()) if (correcoes[e.cvm]) e.tickers = new Set(correcoes[e.cvm].tickers);
 for (const [cnpj, e] of empresas) if (!e.ativo || !e.naBolsa || e.ano < ANO - 1) empresas.delete(cnpj);
 console.log(`${empresas.size} empresas com ações na bolsa`);
 
@@ -237,7 +237,10 @@ function montar(e, v, anual) {
   const minoritarios = serie((c, d) => c[0] === "2" && /Não Controladores/i.test(d));
   const plControl = pl.map((x, i) => (x == null ? null : x - (minoritarios[i] ?? 0)));
   // Holdings informam receita zero: o resultado vem das participações, então não há receita a mostrar.
-  const receita = porCodigo("3.01").map((x) => x || null);
+  const receitaPeriodos = juntar((c) => c === "3.01");
+  const filhas = [...v.fluxo].filter(([k]) => /^3\.01\.\d\d$/.test(cod(k))).map(([k, p]) => [nomes.get(k), p]);
+  // Em bancos, a despesa de juros faz parte da intermediação e fica.
+  const receita = emSerie(tipo === "banco" ? receitaPeriodos : receitaSemDescontos(receitaPeriodos, filhas)).map((x) => x || null);
   const brutoRes = porCodigo("3.03");
 
   const s = { receita, resultadoBruto: brutoRes, lucro, ativo: porCodigo("1"), pl, plControl,
@@ -313,14 +316,13 @@ try {
 }
 
 const conglomerados = JSON.parse(readFileSync(join(RAIZ, "scripts", "conglomerados.json"), "utf8"));
-const doBancoCentral = {}; // cada série pode falhar sem derrubar a outra
-await Promise.all([["basileia", () => baixarBasileia(conglomerados, ANOS[0])], ["inadimplencia", () => baixarInadimplencia(conglomerados)]].map(async ([nome, baixarSerie]) => {
-  try {
-    doBancoCentral[nome] = await baixarSerie();
-    console.log(`Banco Central: ${nome} ok`);
-  } catch (e) {
-    console.warn(`::warning::Banco Central, ${nome} indisponível: ${e.message}`);
-  }
+const guardados = JSON.parse(readFileSync(join(RAIZ, "scripts", "banco-central.json"), "utf8"));
+const doBancoCentral = {};
+await Promise.all([["basileia", (o) => baixarBasileia(conglomerados, ANOS[0], o)], ["inadimplencia", (o) => baixarInadimplencia(conglomerados, o)]].map(async ([nome, baixarSerie]) => {
+  const { serie, falhas } = await baixarSerie({ salvos: guardados[nome] });
+  doBancoCentral[nome] = serie;
+  if (falhas.length) console.warn(`::warning::Banco Central, ${nome}: ${falhas.join("; ")}. Valem os números guardados, se houver.`);
+  else console.log(`Banco Central: ${nome} ok`);
 }));
 
 let fatos = new Map();

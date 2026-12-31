@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lerInadimplencia, lerIndices, trimestres } from "../scripts/capital.mjs";
+import { aPedir, baixarBasileia, lerInadimplencia, lerIndices, trimestres } from "../scripts/capital.mjs";
 import { lerFatos, titulo } from "../scripts/fatos.mjs";
 import { contaDeProventos } from "../scripts/proventos.mjs";
 import { concluirProventos } from "../site/leitura.js";
@@ -22,6 +22,32 @@ test("inadimplência: divide pela carteira total e recusa dado ausente ou em con
 test("Basileia: só pede trimestres já encerrados", () => {
   assert.deepEqual(trimestres(2026, new Date("2026-09-30T00:00:00Z")), [202603, 202606]);
   assert.equal(trimestres(2026, new Date("2026-10-01T00:00:00Z")).at(-1), 202609);
+});
+
+const BANCO = { 1: "C1" };
+const responder = (saldo) => async () => ({ ok: true, json: async () => ({ value: [{ CodInst: "C1", Saldo: saldo }] }) });
+const HOJE = new Date("2026-10-01T00:00:00Z");
+
+test("Banco Central fora do ar: valem os números guardados, e o aviso diz o trimestre", async () => {
+  const pedir = async () => ({ ok: false, status: 500 });
+  const { serie, falhas } = await baixarBasileia(BANCO, 2026, { hoje: HOJE, espera: 0, pedir, salvos: { 1: { "2026-03-31": 0.15, "2026-06-30": 0.16 } } });
+  assert.deepEqual(serie.get("1"), { "2026-03-31": 0.15, "2026-06-30": 0.16 });
+  assert.deepEqual(falhas.sort(), ["202603: HTTP 500", "202606: HTTP 500", "202609: HTTP 500"]);
+});
+
+test("Banco Central: a resposta nova vale mais que o número guardado", async () => {
+  const salvos = { 1: { "2026-06-30": 0.16 } };
+  const { serie, falhas } = await baixarBasileia(BANCO, 2026, { hoje: HOJE, pedir: responder("0.14"), salvos });
+  assert.deepEqual(serie.get("1"), { "2026-03-31": 0.14, "2026-06-30": 0.14, "2026-09-30": 0.14 });
+  assert.deepEqual(falhas, []);
+  assert.deepEqual(salvos, { 1: { "2026-06-30": 0.16 } });
+});
+
+test("Banco Central: pede os 4 últimos trimestres e os que faltam; banco novo pede todos", () => {
+  const todos = [202503, 202506, 202509, 202512, 202603, 202606];
+  assert.deepEqual(aPedir(todos, BANCO, { 1: { "2025-03-31": 0.1 } }), todos.slice(1));
+  assert.deepEqual(aPedir(todos, BANCO, { 1: { "2025-03-31": 0.1, "2025-06-30": 0.1 } }), todos.slice(2));
+  assert.deepEqual(aPedir(todos, { ...BANCO, 2: "C2" }, { 1: { "2025-03-31": 0.1 } }), todos);
 });
 
 test("fatos: filtra categoria e data, fica com a última versão e no máximo 3", () => {
