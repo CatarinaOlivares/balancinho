@@ -13,6 +13,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 
 - `npm run atualizar`: baixa os dados e recria `site/dados/` do zero. Os arquivos da CVM ficam em `.cache/` por 24 h (mude com `CACHE_HORAS`); as cotações são sempre baixadas de novo.
 - `npm run teste`: `testes/dados.test.mjs` lê `site/dados/`, então rode `atualizar` antes. Os outros testes não dependem dos dados.
+- `npm run conferir`: lê o site publicado e lista o que se atualizou sozinho e o que depende de uma pessoa (fichas, desdobramentos, pausa do GitHub). Não muda arquivos.
 - `npm run servir`: http://localhost:4173 (mude com `PORT`).
 
 `.cache/` e `site/dados/` não vão para o git.

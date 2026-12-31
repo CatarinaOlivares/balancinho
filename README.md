@@ -7,7 +7,7 @@ Balanços das empresas da bolsa brasileira, fáceis de ler. Os balanços vêm da
 1. `scripts/atualizar.mjs` baixa os balanços trimestrais (ITR) e anuais (DFP) dos últimos anos e gera arquivos JSON em `site/dados/`.
 2. O site em `site/` é estático e lê esses arquivos.
 3. `scripts/cotacoes.mjs` busca o último fechamento de cada ação e calcula valor de mercado, P/L e P/VP.
-4. O GitHub Actions publica no GitHub Pages depois de cada pregão. Os balanços são baixados de novo uma vez por semana.
+4. O GitHub Actions publica no GitHub Pages depois de cada pregão. A CVM renova os balanços uma vez por semana, em geral aos domingos.
 
 Os verbetes do glossário ficam em `site/termos.js`.
 
@@ -22,6 +22,18 @@ npm run servir
 ```
 
 Depois abra http://localhost:4173.
+
+## Manter atualizado
+
+| O quê | Quando | Quem faz |
+|---|---|---|
+| Preço, dividendos, P/L e P/VP | De terça a sábado, depois de cada pregão | O site, sozinho |
+| Balanços e fatos relevantes | Na primeira atualização depois que a CVM renova os arquivos | O site, sozinho |
+| Basileia e inadimplência | Quando o Banco Central publica o trimestre | O site, sozinho |
+| Notícias e opiniões | A cada balanço, ou quando o aviso de antiga aparecer | Você, com `prompts/atualizar-ficha.md` |
+| Desdobramentos e bonificações | Quando acontecem | Você, em `scripts/desdobramentos.json` |
+
+Para saber o que depende de você, rode `npm run conferir`. Para atualizar na hora, abra *Actions → Atualizar dados e publicar → Run workflow* no GitHub.
 
 ## Publicar
 

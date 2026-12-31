@@ -26,7 +26,8 @@ const COLUNAS_TABELA = 6; // as demonstrações completas guardam só os último
 
 mkdirSync(CACHE, { recursive: true });
 
-async function baixar(doc, ano, horas = CACHE_HORAS) {
+// A CVM renova os arquivos toda semana. Os dos dois últimos anos trazem os balanços novos, então são baixados todo dia.
+async function baixar(doc, ano, horas = ano >= ANO - 1 ? Math.min(CACHE_HORAS, 20) : CACHE_HORAS) {
   const nome = `${doc.toLowerCase()}_cia_aberta_${ano}.zip`;
   const local = join(CACHE, nome);
   if (existsSync(local) && Date.now() - statSync(local).mtimeMs < horas * 36e5) return readFileSync(local);

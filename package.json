@@ -5,6 +5,7 @@
   "scripts": {
     "atualizar": "node scripts/atualizar.mjs",
     "teste": "node --test testes/*.test.mjs",
+    "conferir": "node scripts/conferir.mjs",
     "servir": "node scripts/servir.mjs"
   }
 }
