@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 30/12/2026: etapas 1 a 4 publicadas, menos a inflação no gráfico de preço (etapa 2). Os quatro bancos têm notícias e opiniões revisadas. Na etapa 5, a parte técnica da energia elétrica está pronta, à espera de aprovação; faltam as fichas e o saneamento.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 30/12/2026: etapas 1 a 4 publicadas, menos a inflação no gráfico de preço (etapa 2). Os quatro bancos têm notícias e opiniões revisadas. Na etapa 5, a parte técnica da energia elétrica foi aprovada em 31/12/2026; faltam as fichas e o saneamento.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
@@ -146,7 +146,7 @@ Ordem definida em 28/12/2026 pela dona do repositório: primeiro os bancos, depo
 
 **Situação em 28/12/2026, antes desse trabalho.** O site tem 29 empresas de energia elétrica e 9 do setor "Saneamento, Serv. Água e Gás" da CVM. Resumo, dados financeiros, evolução e balanço já funcionam nelas. Faltam o preço em 10 anos, o volume, o P/L e o P/VP por ano, a comparação e as fichas.
 
-**Grupos propostos, a confirmar.** Empresas do mesmo setor podem ter negócios diferentes, e a comparação só vale entre parecidas. A divisão abaixo ainda precisa ser conferida no formulário de referência de cada empresa.
+**Grupos.** Os quatro de energia foram confirmados em 31/12/2026; o de saneamento ainda não. Empresas do mesmo setor podem ter negócios diferentes, e a comparação só vale entre parecidas. A divisão abaixo ainda precisa ser conferida no formulário de referência de cada empresa.
 
 | Ordem | Grupo | Empresas |
 |---|---|---|
@@ -195,5 +195,5 @@ No saneamento, Comgás, Compass e CEG são de gás, e a Orizon é de resíduos: 
 
 ## Decisões pendentes
 
-1. Confirmar os quatro grupos de energia e, depois, o de saneamento.
+1. Confirmar o grupo de saneamento.
 2. Decidir quando entra a inflação no gráfico de preço (etapa 2).
