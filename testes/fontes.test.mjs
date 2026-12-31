@@ -82,6 +82,8 @@ test("a lista mostra 4 itens e guarda os outros no +", () => {
   assert.deepEqual(dividir(n(6)), { aVista: [1, 2, 3, 4], resto: [5, 6] });
   assert.deepEqual(dividir(n(4)).resto, [], "com 4 itens não há +");
   assert.deepEqual(dividir(n(2)).aVista, [1, 2]);
+  const datas = ["2026-12-16", "2026-11-03", "2026-10-26", "2026-11-30", "2026-08-17"].map((data) => ({ data }));
+  assert.deepEqual(dividir(datas).aVista.map((x) => x.data), ["2026-12-16", "2026-11-30", "2026-11-03", "2026-10-26"], "à vista, do mais novo ao mais antigo");
 });
 
 test("avisa quando a opinião é antiga ou anterior ao balanço", () => {

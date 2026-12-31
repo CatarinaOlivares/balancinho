@@ -8,15 +8,17 @@ export const visivel = (ficha, local) => !!ficha && (!!ficha.revisadoEm || local
 
 /** Separa e ordena do mais novo ao mais antigo. Fato com `destaque: false` vem depois dos 3 principais. */
 export function separar(ficha) {
-  const ordenados = [...ficha.itens].sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+  const ordenados = maisNovos(ficha.itens);
   const fatos = ordenados.filter((x) => x.tipo === "fato");
   const principais = fatos.filter((x) => x.destaque !== false).slice(0, 3);
   return { principais, outros: fatos.filter((x) => !principais.includes(x)), opinioes: ordenados.filter((x) => x.tipo === "opiniao") };
 }
 
-/** Itens à vista e itens que ficam atrás do "+", para a lista não alongar a página. */
+/** Itens à vista e itens que ficam atrás do "+", para a lista não alongar a página. A ordem recebida decide quem fica à vista;
+ * depois, cada parte vai do mais novo ao mais antigo, porque a data aparece em coluna. */
 export const A_VISTA = 4;
-export const dividir = (itens) => ({ aVista: itens.slice(0, A_VISTA), resto: itens.slice(A_VISTA) });
+const maisNovos = (itens) => [...itens].sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : 0));
+export const dividir = (itens) => ({ aVista: maisNovos(itens.slice(0, A_VISTA)), resto: maisNovos(itens.slice(A_VISTA)) });
 
 /** Aviso de opinião antiga; null se ainda for recente. `balanco` é o último entregue à CVM: { entregue, trimestre }.
  * Se a opinião já analisa esse trimestre, não é anterior a ele: o banco pode divulgar o resultado dias antes de entregá-lo à CVM. */

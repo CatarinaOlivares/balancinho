@@ -263,7 +263,10 @@ a.botao { display: inline-block; text-decoration: none; }
 .item[open] summary::after { top: 22px; transform: rotate(-135deg); }
 .item summary:hover { background: var(--lavado); }
 .item .titulo { font-weight: 600; }
-.item .antiga { justify-self: start; }
+/* Data à esquerda, na mesma coluna em toda a lista: dá para ver a idade de cada item sem ler a linha */
+.item summary.datado, .fatos .datado { display: grid; grid-template-columns: 3.4em 1fr; column-gap: 12px; }
+.datado .quando { grid-row: 1 / span 2; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.datado .quando span { display: block; color: var(--tinta2); font-size: .8125rem; font-weight: 400; }
 .item .corpo { display: grid; gap: 8px; max-width: 72ch; padding: 0 16px 16px; }
 /* Do 5º item em diante: um "+" com a quantidade, que abre uma caixa menor */
 .mais summary { width: fit-content; min-width: 44px; min-height: 44px; margin: -4px auto 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--tinta2); font-weight: 600; cursor: pointer; list-style: none; }

@@ -1,6 +1,6 @@
 import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, inicial, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
-import { avisoIdade, avisoNoticia, SELOS, separar, visivel, dividir } from "./fichas.js";
+import { SELOS, separar, visivel, dividir } from "./fichas.js";
 import { calendarioProventos, concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, faixaMultiplo, inicioComparado, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, resumoDupla, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 import { buscar, identificar, semAcento, termosDeBusca } from "./nomes.js";
@@ -578,22 +578,22 @@ const NOTAS = [
 const dia = (x) => x.split("-").reverse().join("/");
 const linkFonte = (link, texto) => (/^https:\/\//.test(link) ? el("a", { href: link, target: "_blank", rel: "noopener" }, texto) : null);
 
-/** Notícia ou opinião em uma linha. À vista: título, selo, autor, data, preço-alvo e aviso de idade. Ao tocar: resumo, argumento e link. */
-function itemFonte(x, balanco) {
-  const hoje = new Date().toISOString().slice(0, 10);
-  const aviso = x.tipo === "opiniao" ? avisoIdade(x, hoje, balanco) : avisoNoticia(x, hoje);
+/** Data em uma coluna própria: dia e mês em cima, ano embaixo. */
+const quando = (data) => el("time", { class: "quando", datetime: data }, `${+data.slice(8)} ${mesAno(data).slice(0, 3)} `, el("span", {}, data.slice(0, 4)));
+
+/** Notícia ou opinião em uma linha. À vista: data, título, selo, autor e preço-alvo. Ao tocar: resumo, argumento e link. */
+function itemFonte(x) {
   const alvo = x.precoAlvo != null ? ` · Preço-alvo ${reais(x.precoAlvo)}${x.prazo ? ` (${x.prazo})` : ""}` : "";
   return el("li", {}, el("details", { class: "item" },
-    el("summary", {}, el("span", { class: "titulo" }, x.titulo),
-      el("span", { class: "sec" }, el("span", { class: `selo ${x.origem}` }, SELOS[x.origem]), ` ${x.autor} · ${dia(x.data)}${alvo}`),
-      aviso ? el("span", { class: "antiga" }, aviso) : null),
+    el("summary", { class: "datado" }, quando(x.data), el("span", { class: "titulo" }, x.titulo),
+      el("span", { class: "sec" }, el("span", { class: `selo ${x.origem}` }, SELOS[x.origem]), ` ${x.autor}${alvo}`)),
     el("div", { class: "corpo" }, el("p", {}, x.resumo),
       x.argumento ? el("p", {}, el("b", {}, "Por quê: "), x.argumento) : null,
       linkFonte(x.link, x.tipo === "opiniao" ? "Ler a fonte" : "Ler a notícia"))));
 }
 /** Lista com até 4 itens à vista. Os outros abrem no "+", em uma caixa menor. `nomes` é o singular e o plural do que a lista traz. */
-function listaFontes(itens, nomes, balanco) {
-  const lista = (xs) => el("ul", { class: "itens" }, ...xs.map((x) => itemFonte(x, balanco)));
+function listaFontes(itens, nomes) {
+  const lista = (xs) => el("ul", { class: "itens" }, ...xs.map(itemFonte));
   const { aVista, resto } = dividir(itens);
   if (!resto.length) return lista(aVista);
   return el("div", {}, lista(aVista), el("details", { class: "mais" },
@@ -602,7 +602,7 @@ function listaFontes(itens, nomes, balanco) {
 
 /** Fatos relevantes da CVM: título escrito pela empresa, sem resumo nosso. */
 function listaFatos(fatos) {
-  return el("ul", { class: "fatos" }, ...fatos.map((x) => el("li", {}, el("span", { class: "sec" }, dia(x.data)), linkFonte(x.link, x.titulo))));
+  return el("ul", { class: "fatos" }, ...fatos.map((x) => el("li", { class: "datado" }, quando(x.data), linkFonte(x.link, x.titulo))));
 }
 
 /** Sem ficha, a seção mostra só o que a empresa entregou à CVM. */
@@ -624,13 +624,13 @@ function secaoNoticias(ficha, fatos) {
   ], "A seguir, os dados financeiros.");
 }
 
-function secaoOpinioes(ficha, balanco) {
+function secaoOpinioes(ficha) {
   const { opinioes } = separar(ficha);
   if (!opinioes.length) return null;
   return secao("opinioes", "Opiniões de analistas", ficha.sintese, [
     el("p", { class: "sec" }, `São opiniões de terceiros, consultadas em ${dia(ficha.consultadoEm)}. O Balancinho não recomenda compra nem venda, e as casas podem ter negócios com a empresa. O `,
       comTermo("preço-alvo", termo("preco-alvo")), " é a estimativa de cada casa, não uma promessa. Toque em uma opinião para ler o argumento."),
-    listaFontes(opinioes, ["opinião", "opiniões"], balanco),
+    listaFontes(opinioes, ["opinião", "opiniões"]),
     ficha.estudos.length ? el("details", { class: "dobra" }, el("summary", {}, "Estudos sobre previsões"),
       el("div", { class: "fontes" }, ...ficha.estudos.map((x) => el("article", { class: "carta fonte" }, el("p", { class: "sec" }, `${x.autor} · ${x.ano}`), el("h3", {}, x.titulo), el("p", {}, x.resumo), linkFonte(x.link, "Ler o estudo"))))) : null,
   ]);
@@ -702,7 +702,7 @@ function paginaEmpresa(e, ficha) {
       [...precos(e), ...graficosValor(e, ficha)], caminho)],
     ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e, ficha), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
     ["pares", "Comparação", comparacao],
-    ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, { entregue: e.entregue, trimestre: e.trimestral.datas.at(-1) })],
+    ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha)],
     ["fundo", "Balanço", secao("fundo", "Balanço completo", "Aqui ficam o balanço inteiro, as séries longas e o documento oficial.", [
       el("details", { class: "dobra" }, el("summary", {}, "Balanço e demonstrações"), aprofundamento(e)),
       el("details", { class: "dobra" }, el("summary", {}, "Como os números são calculados"), el("ul", { class: "notas" }, ...NOTAS.map((n) => el("li", {}, n)))),
