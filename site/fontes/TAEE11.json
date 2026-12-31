@@ -2,7 +2,7 @@
   "ticker": "TAEE11",
   "cvm": "20257",
   "consultadoEm": "2026-12-31",
-  "revisadoEm": null,
+  "revisadoEm": "2026-12-31",
   "sintese": "Duas das três casas consultadas são neutras e uma recomenda venda. Todas reconhecem os dividendos, mas veem pouco espaço no preço ou dívida alta.",
   "dividendos": {
     "conclusao": "Vem de pagamentos trimestrais que chegam a 100% do lucro regulatório",

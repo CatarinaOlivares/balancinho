@@ -42,7 +42,7 @@ Depois abra http://localhost:4173.
 | Preço, dividendos, P/L e P/VP | De terça a sábado, depois de cada pregão | O site, sozinho |
 | Balanços e fatos relevantes | Na primeira atualização depois que a CVM renova os arquivos | O site, sozinho |
 | Basileia e inadimplência | Quando o Banco Central publica o trimestre | O site, sozinho |
-| Notícias e opiniões | A cada balanço, ou quando o aviso de antiga aparecer | Você, com `prompts/atualizar-ficha.md` |
+| Notícias e opiniões | A cada balanço, ou quando o `npm run conferir` apontar itens antigos | Você, com `prompts/atualizar-ficha.md` |
 | Origem dos dividendos | Junto com as notícias e opiniões | Você, no campo `dividendos` da ficha |
 | Desdobramentos e bonificações | Quando acontecem | Você, em `scripts/desdobramentos.json` |
 
