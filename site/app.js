@@ -1,7 +1,7 @@
 import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, inicial, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
-import { avisoIdade, SELOS, separar, visivel } from "./fichas.js";
-import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, volumeDosPontos } from "./leitura.js";
+import { avisoIdade, avisoNoticia, SELOS, separar, visivel } from "./fichas.js";
+import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, resumoDupla, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 import { buscar, identificar, semAcento, termosDeBusca } from "./nomes.js";
 
@@ -225,7 +225,18 @@ function inicio(todas) {
 }
 
 // ---------- Página da empresa ----------
-const estado = { visao: "trimestral", tabela: "dre", resultado: "1a", preco: "5a" };
+const estado = { visao: "trimestral", tabela: "dre", resultado: "1a", preco: "5a", abertos: new Set() };
+
+/** Lista do que abre ao tocar: nome e conclusão ficam à vista. Item: { id, nome, conclusao, corpo }. O que está aberto continua aberto ao trocar o período ou a empresa. */
+function listaAberta(itens) {
+  return itens.length ? el("ul", { class: "itens" }, ...itens.map(({ id, nome, conclusao, corpo }) => {
+    const item = el("details", { class: "item" }, el("summary", {}, el("span", { class: "titulo" }, nome), el("span", { class: "sec" }, conclusao)), el("div", { class: "corpo largo" }, ...corpo));
+    item.open = estado.abertos.has(id);
+    item.addEventListener("toggle", () => (item.open ? estado.abertos.add(id) : estado.abertos.delete(id)));
+    return el("li", {}, item);
+  })) : null;
+}
+const larguraInteira = () => (innerWidth < 600 ? 340 : 720);
 
 /** Cartões com valor, variação e como ler. Item: [nome, formato, série, como ler, subir é bom, verbete]. */
 function blocos(lista, i, j, per) {
@@ -278,7 +289,9 @@ function precos(e) {
     outras ? el("p", { class: "sec outras" }, `Outros códigos da mesma empresa: ${outras}`) : null];
 }
 
-/** Um gráfico por medida, com a conclusão no título, para os últimos `n` trimestres ou anos. */
+const PRINCIPAIS = 2; // gráficos abertos na evolução; os outros abrem ao tocar
+
+/** Um gráfico por medida, com a conclusão no título, para os últimos `n` trimestres ou anos. Os primeiros de cada lista são os principais. */
 function graficosLeigos(d, n, anual) {
   const fim = (sujeito, s, porcento = false) => concluir(sujeito, s, d.datas, { porcento, n, anual });
   const quando = anual ? ` no fim de ${periodo(d.datas.at(-1), true)}` : "";
@@ -292,7 +305,7 @@ function graficosLeigos(d, n, anual) {
   const patrimonio = { cabeca: fim("O patrimônio", v.plControl), titulo: "Patrimônio dos sócios", termo: "patrimonio-liquido", f: abreviado, series: [["Patrimônio dos sócios", v.plControl]] };
   const dl = v.dividaLiquida?.[i];
   const itens = {
-    banco: [lucro, { cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, inadimplencia, roe, basileia, patrimonio],
+    banco: [lucro, roe, { cabeca: fim("A reserva para perdas", v.perdasCredito), titulo: "Perdas com crédito", termo: "perdas-credito", f: abreviado, series: [["Perdas com crédito", v.perdasCredito]] }, inadimplencia, basileia, patrimonio],
     seguradora: [receita, lucro, roe, patrimonio],
     geral: [receita, lucro,
       { cabeca: fim("A margem líquida", r.margemLiquida, true), titulo: "Margem líquida", termo: "margem", tipo: "linha", f: pct, series: [["Margem líquida", r.margemLiquida]] },
@@ -301,8 +314,11 @@ function graficosLeigos(d, n, anual) {
       roe],
   }[d.tipo];
   const rotulos = d.datas.slice(-n).map((x) => periodo(x, anual));
-  return itens.filter((g) => g && g.series.some(([, s]) => s?.[i] != null)).map((g) => grafico({ tipo: "barra", largura: 340, ...g, rotulos,
-    rotulo: comTermo(g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) }));
+  const comDado = itens.filter((g) => g && g.series.some(([, s]) => s?.[i] != null));
+  const desenhar = (g, fechado) => grafico({ tipo: "barra", largura: fechado ? larguraInteira() : 340, fechado, ...g, rotulos,
+    rotulo: comTermo(fechado ? "O que é?" : g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) });
+  return [el("div", { class: "cartas" }, ...comDado.slice(0, PRINCIPAIS).map((g) => desenhar(g, false))),
+    listaAberta(comDado.slice(PRINCIPAIS).map((g) => ({ id: `evolucao ${g.termo}`, nome: g.titulo, conclusao: g.cabeca, corpo: [desenhar(g, true)] })))];
 }
 
 /** Botões de período: guardam a escolha e redesenham só a própria área. */
@@ -330,17 +346,26 @@ function evolucao(e) {
     const resposta = respostaEvolucao(d, n, anual);
     return [resposta ? el("p", { class: "resposta", role: "status" }, resposta) : null,
       anual ? el("p", { class: "sec" }, `Um ponto por ano completo, até ${periodo(d.datas.at(-1), true)}. Os valores não descontam a inflação.`) : null,
-      el("div", { class: "cartas" }, ...graficosLeigos(d, n, anual))];
+      ...graficosLeigos(d, n, anual)];
   });
 }
 
-/** Proventos pagos por ano, em até 10 anos. */
-function graficoProventos(e) {
+/** Proventos pagos por ano, em até 10 anos. Fechado só quando há gráfico de preço: sem ele, este é o principal da seção. */
+function graficoProventos(e, fechado) {
   const cabeca = e.anual && concluirProventos(e.anual);
   if (!cabeca) return el("p", { class: "sec outras" }, comTermo("Proventos", termo("proventos")), ": o balanço anual mais recente não detalha quanto foi pago aos acionistas.");
-  return grafico({ rotulo: comTermo("Proventos por ano", termo("proventos")), cabeca, sub: el("span", {}, "Total pago em cada ano fechado, por data de pagamento.", e.cotacao?.dividendos ? " O dividend yield usa os últimos 12 meses." : null), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
-    largura: innerWidth < 600 ? 340 : 720, rotulos: e.anual.datas.slice(-10).map((x) => periodo(x, true)),
+  const desenho = grafico({ fechado, rotulo: comTermo(fechado ? "O que é?" : "Proventos por ano", termo("proventos")), cabeca, sub: el("span", {}, "Total pago em cada ano fechado, por data de pagamento.", e.cotacao?.dividendos ? " O dividend yield usa os últimos 12 meses." : null), titulo: "Proventos pagos", tipo: "barra", f: abreviado,
+    largura: larguraInteira(), rotulos: e.anual.datas.slice(-10).map((x) => periodo(x, true)),
     series: [{ nome: "Proventos pagos", valores: e.anual.valores.proventos.slice(-10), cor: "var(--s1)" }] });
+  return fechado ? { id: "preco proventos", nome: "Proventos por ano", conclusao: cabeca, corpo: [desenho] } : desenho;
+}
+
+/** Gráfico de preço à vista; múltiplos e proventos por ano abrem ao tocar. */
+function graficosValor(e) {
+  const fechado = !!e.cotacao.historico;
+  const proventos = graficoProventos(e, fechado);
+  const naLista = fechado && !!proventos.corpo;
+  return [...graficoPreco(e.cotacao), listaAberta([...graficosMultiplos(e), ...(naLista ? [proventos] : [])]), naLista ? null : proventos];
 }
 
 function graficoPreco(c) {
@@ -351,7 +376,7 @@ function graficoPreco(c) {
     const unidade = por === "mes" ? "mês" : por;
     const volume = volumeDosPontos(pontos, c.volumes, id);
     const notas = (c.notas ?? []).filter((x) => x.data > datas[0]);
-    return [grafico({ rotulo: "Preço da ação", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: innerWidth < 600 ? 340 : 720,
+    return [grafico({ rotulo: "Preço da ação", cabeca: concluirPreco(pontos, nome), titulo: `Preço de ${c.principal}`, tipo: "linha", f: reais, largura: larguraInteira(),
       sub: el("span", {}, `Fechamento de cada ${unidade}, ajustado por desdobramentos e bonificações, sem dividendos nem inflação. O eixo acompanha o período e não começa no zero.`,
         volume ? " Barras: " : null, volume ? comTermo("volume negociado", termo("volume")) : null, volume ? ` em cada ${unidade}.` : null),
       ajustado: true, volume: volume && { nome: "Volume", valores: volume, f: abreviado },
@@ -364,14 +389,16 @@ function graficoPreco(c) {
 /** P/L e P/VP de hoje ao lado dos de cada fim de ano. Só para quem tem histórico de preço conferido. */
 function graficosMultiplos(e) {
   const c = e.cotacao, ultimo = periodo(e.trimestral.datas.at(-1));
-  const itens = [["P/L", "precoLucro", "pl", "lucro do ano", `lucro dos 12 meses até o ${ultimo}`], ["P/VP", "precoVp", "pvp", "patrimônio no fim do ano", `patrimônio do ${ultimo}`]]
-    .map(([nome, medida, verbete, base, baseAtual]) => {
+  return [["P/L", "precoLucro", "pl", "lucro do ano", `lucro dos 12 meses até o ${ultimo}`, "O P/L sobe quando o preço sobe ou quando o lucro cai."], ["P/VP", "precoVp", "pvp", "patrimônio no fim do ano", `patrimônio do ${ultimo}`, "O P/VP costuma acompanhar o ROE."]]
+    .map(([nome, medida, verbete, base, baseAtual, como]) => {
       const serie = multiploNoTempo(c, medida);
-      return serie && grafico({ titulo: `${nome} por ano`, rotulo: comTermo(`${nome} por ano`, termo(verbete)), cabeca: concluirMultiplo(nome, serie), tipo: "barra", destaque: true, f: multiplo, largura: 340,
-        sub: `Anos: preço do último pregão e ${base}. Atual: preço de ${dia(c.data)} e ${baseAtual}.`, rotulos: serie.rotulos, series: [{ nome, valores: serie.valores, cor: "var(--s1)" }] });
+      if (!serie) return null;
+      const titulo = `${nome} por ano`;
+      return { id: `preco ${verbete}`, nome: titulo, conclusao: concluirMultiplo(nome, serie), corpo: [
+        grafico({ titulo, fechado: true, rotulo: comTermo("O que é?", termo(verbete)), tipo: "barra", destaque: true, f: multiplo, largura: larguraInteira(),
+          sub: `Anos: preço do último pregão e ${base}. Atual: preço de ${dia(c.data)} e ${baseAtual}.`, rotulos: serie.rotulos, series: [{ nome, valores: serie.valores, cor: "var(--s1)" }] }),
+        el("p", { class: "sec" }, `${como} Juros do país e mudanças no negócio também pesam, então estar longe do passado não diz, sozinho, se o preço é alto ou baixo.`)] };
     }).filter(Boolean);
-  return itens.length ? [el("div", { class: "cartas" }, ...itens),
-    el("p", { class: "sec outras" }, "O P/L sobe quando o preço sobe ou quando o lucro cai. O P/VP costuma acompanhar o ROE. Juros do país e mudanças no negócio também pesam, então estar longe do passado não diz, sozinho, se o preço é alto ou baixo.")] : [];
 }
 
 function graficos(d, n, anual) {
@@ -510,7 +537,7 @@ const linkFonte = (link, texto) => (/^https:\/\//.test(link) ? el("a", { href: l
 /** Notícia ou opinião em uma linha. À vista: título, selo, autor, data, preço-alvo e aviso de idade. Ao tocar: resumo, argumento e link. */
 function itemFonte(x, balanco) {
   const hoje = new Date().toISOString().slice(0, 10);
-  const aviso = x.tipo === "opiniao" ? avisoIdade(x, hoje, balanco) : null;
+  const aviso = x.tipo === "opiniao" ? avisoIdade(x, hoje, balanco) : avisoNoticia(x, hoje);
   const alvo = x.precoAlvo != null ? ` · Preço-alvo ${reais(x.precoAlvo)}${x.prazo ? ` (${x.prazo})` : ""}` : "";
   return el("li", {}, el("details", { class: "item" },
     el("summary", {}, el("span", { class: "titulo" }, x.titulo),
@@ -575,10 +602,12 @@ function secaoPares(e) {
   const duplas = DUPLAS_PARES.map((d) => ({ ...d, medidas: d.medidas.filter(([m]) => pares.medidas[m]) })).filter((d) => d.medidas.length);
   if (!duplas.length) return null;
   const outras = pares.empresas.filter((x) => x.id !== e.id).flatMap((x, i) => [i ? " · " : "", el("a", { href: `#/${x.ticker}` }, x.nome)]);
+  const corpo = (d) => [el("div", { class: "medidas" }, ...d.medidas.map((m) => barrasPares(pares, e.id, m))), el("p", { class: "sec" }, d.como)];
   const misturados = pares.medidas.precoLucro && new Set(pares.empresas.map((x) => x.balanco)).size > 1;
   return secao("pares", pares.titulo, respostaPares(pares, e.id), [
     el("p", { class: "sec" }, "A ordem é sempre a mesma e não é um ranking.", misturados ? " P/L e P/VP usam o último balanço de cada um, e no momento eles são de trimestres diferentes." : null),
-    ...duplas.map((d) => el("div", { class: "carta dupla" }, el("h3", {}, d.titulo), el("div", { class: "medidas" }, ...d.medidas.map((m) => barrasPares(pares, e.id, m))), el("p", { class: "sec" }, d.como))),
+    el("div", { class: "carta dupla" }, el("h3", {}, duplas[0].titulo), ...corpo(duplas[0])),
+    listaAberta(duplas.slice(1).map((d) => ({ id: `pares ${d.titulo}`, nome: d.titulo, conclusao: resumoDupla(pares, e.id, d.medidas), corpo: corpo(d) }))),
     el("p", { class: "outras" }, "A comparação mostra a diferença, não o motivo dela. Veja a página de cada um: ", ...outras, "."),
   ]);
 }
@@ -618,7 +647,7 @@ function paginaEmpresa(e, ficha) {
     ["numeros", "Dados", secao("numeros", "Dados financeiros", respostaNumeros(d),
       [regularidade ? el("p", {}, regularidade) : null, el("div", { class: "blocos" }, ...blocos(numeros(d, e.anual), i, j, j < 0 ? "" : periodo(d.datas[j])))], e.cotacao ? "A seguir, o preço e os dividendos." : caminho)],
     e.cotacao && ["preco", "Preço", secao("preco", "Preço e dividendos", respostaValor(e.cotacao),
-      [...precos(e), ...graficoPreco(e.cotacao), ...graficosMultiplos(e), graficoProventos(e)], caminho)],
+      [...precos(e), ...graficosValor(e)], caminho)],
     ["trimestres", "Evolução", secao("trimestres", "Evolução dos resultados", null, evolucao(e), comparacao ? "A seguir, a comparação com outras empresas do mesmo tipo." : null)],
     ["pares", "Comparação", comparacao],
     ficha && ["opinioes", "Opiniões", secaoOpinioes(ficha, { entregue: e.entregue, trimestre: e.trimestral.datas.at(-1) })],

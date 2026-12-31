@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compararPares } from "../scripts/pares.mjs";
-import { DUPLAS_PARES, posicaoEntrePares, respostaPares } from "../site/leitura.js";
+import { DUPLAS_PARES, posicaoEntrePares, respostaPares, resumoDupla } from "../site/leitura.js";
 import { multiplo, pct } from "../site/formato.js";
 
 const grupo = { titulo: "Comparação entre bancos", membros: "bancos", empresas: [["1", "Azul"], ["2", "Verde"], ["3", "Rosa"]] };
@@ -38,6 +38,8 @@ test("a resposta diz a posição, sem recomendar nem julgar", () => {
   assert.equal(respostaPares(pares, "1"), "Entre 3 bancos, Azul tem ROE de 30,0%, o maior, e P/VP de 2,00, o maior.");
   pares.medidas.precoVp.valores[0] = null;
   assert.equal(respostaPares(pares, "2"), "Entre 3 bancos, Verde tem ROE de 20,0%, o 2º maior, e P/VP de 1,00, o maior dos 2 com dado.");
-  const textos = [respostaPares(pares, "3"), ...DUPLAS_PARES.flatMap((d) => [d.titulo, d.como])].join(" ");
+  assert.equal(resumoDupla(pares, "2", DUPLAS_PARES[0].medidas), "ROE de 20,0%, o 2º maior · P/VP de 1,00, o maior dos 2 com dado");
+  assert.equal(resumoDupla(pares, "1", DUPLAS_PARES[0].medidas), "ROE de 30,0%, o maior", "medida sem dado fica de fora");
+  const textos = [respostaPares(pares, "3"), resumoDupla(pares, "3", DUPLAS_PARES[1].medidas), ...DUPLAS_PARES.flatMap((d) => [d.titulo, d.como])].join(" ");
   assert.doesNotMatch(textos, /melhor|pior|compr[ae]|vend[ae]|barat|car[ao]\b|recomend/i);
 });

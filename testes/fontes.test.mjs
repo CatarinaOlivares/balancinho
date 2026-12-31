@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { avisoIdade, problemas, separar, visivel } from "../site/fichas.js";
+import { avisoIdade, avisoNoticia, problemas, separar, visivel } from "../site/fichas.js";
 
 const pasta = new URL("../site/fontes/", import.meta.url);
 const ler = (n) => JSON.parse(readFileSync(new URL(n, pasta), "utf8"));
@@ -57,6 +57,23 @@ test("avisa quando a opinião é antiga ou anterior ao balanço", () => {
   assert.equal(avisoIdade({ data: "2026-11-04" }, "2026-12-28", { entregue: "2026-11-03", trimestre: "2026-09-30" }), null);
   assert.match(avisoIdade({ data: "2026-11-02" }, "2026-12-28", { entregue: "2026-11-03", trimestre: "2026-09-30" }), /último balanço/);
   assert.match(avisoIdade({ data: "2026-11-04" }, "2027-02-20", { entregue: "2026-11-03", trimestre: "2026-09-30" }), /108 dias/);
+});
+
+test("avisa quando a notícia é antiga ou o prazo citado passou", () => {
+  assert.equal(avisoNoticia({ data: "2026-10-01" }, "2026-12-30"), null, "90 dias ainda não é antiga");
+  assert.match(avisoNoticia({ data: "2026-08-17" }, "2026-12-30"), /135 dias/);
+  const leilao = { data: "2026-12-23", valeAte: "2027-01-28" };
+  assert.equal(avisoNoticia(leilao, "2027-01-28"), null);
+  assert.match(avisoNoticia(leilao, "2027-01-29"), /prazo citado já passou/);
+});
+
+test("validação aceita prazo futuro em notícia e recusa prazo errado", () => {
+  const com = (extra) => problemas({ consultadoEm: "2026-01-02", revisadoEm: null, itens: [{ tipo: "fato", origem: "oficial", data: "2026-01-02", consultadoEm: "2026-01-02", autor: "A", titulo: "T", resumo: "R", argumento: null, precoAlvo: null, link: "https://a.b", ...extra }] }, "2026-01-03").length;
+  assert.equal(com({ valeAte: "2027-01-28" }), 0);
+  assert.equal(com({ valeAte: "2025-12-31" }), 1);
+  assert.equal(com({ valeAte: "2027-13-01" }), 1);
+  assert.equal(com({ valeAte: "28/01/2027" }), 1);
+  assert.equal(com({ valeAte: "2027-01-28", tipo: "opiniao", argumento: "X" }), 1);
 });
 
 test("opinião sobre o último balanço não é anterior a ele, mesmo publicada antes da entrega à CVM", () => {

@@ -171,15 +171,23 @@ export function posicaoEntrePares(valores, i, artigo, f) {
   return `${artigo} ${acima + 1}${artigo === "a" ? "ª" : "º"} maior${empate}`;
 }
 
-/** Primeira frase da comparação: onde a empresa está em ROE e P/VP. Descreve a posição, sem dizer qual é melhor. */
-export function respostaPares(pares, id) {
-  const i = pares.empresas.findIndex((e) => e.id === id);
-  const partes = DUPLAS_PARES[0].medidas.map(([m, , artigo, f]) => {
+/** "ROE de 5,9%, o menor" para cada medida da dupla em que a empresa tem dado. */
+function posicoes(pares, i, medidas) {
+  return medidas.map(([m, nome, artigo, f]) => {
     const valores = pares.medidas[m]?.valores;
     const posicao = valores && posicaoEntrePares(valores, i, artigo, f);
     const comDado = valores?.filter((v) => v != null).length;
-    return posicao && `${m === "roe" ? "ROE" : "P/VP"} de ${f(valores[i])}, ${posicao}${comDado < valores.length ? ` dos ${comDado} com dado` : ""}`;
+    return posicao && `${nome.replace(" (12 meses)", "")} de ${f(valores[i])}, ${posicao}${comDado < valores.length ? ` ${artigo === "a" ? "das" : "dos"} ${comDado} com dado` : ""}`;
   }).filter(Boolean);
+}
+
+/** Resumo de uma dupla fechada: a posição da empresa em cada medida. */
+export const resumoDupla = (pares, id, medidas) => posicoes(pares, pares.empresas.findIndex((e) => e.id === id), medidas).join(" · ");
+
+/** Primeira frase da comparação: onde a empresa está em ROE e P/VP. Descreve a posição, sem dizer qual é melhor. */
+export function respostaPares(pares, id) {
+  const i = pares.empresas.findIndex((e) => e.id === id);
+  const partes = posicoes(pares, i, DUPLAS_PARES[0].medidas);
   return partes.length ? `Entre ${pares.empresas.length} ${pares.membros}, ${pares.empresas[i].nome} tem ${partes.join(", e ")}.` : null;
 }
 

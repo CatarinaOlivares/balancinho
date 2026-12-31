@@ -256,4 +256,9 @@ a.botao { display: inline-block; text-decoration: none; }
 .item .titulo { font-weight: 600; }
 .item .antiga { justify-self: start; }
 .item .corpo { display: grid; gap: 8px; max-width: 72ch; padding: 0 16px 16px; }
+/* O mesmo item, com gráfico ou comparação dentro: sem moldura dupla */
+.item .corpo.largo { max-width: none; }
+.item .solta { padding: 0; background: none; border: 0; }
+.item .largo .medidas { margin: 4px 0; }
+.cartas + .itens, .carta + .itens { margin-top: 12px; }
 @media print { .indice, #progresso { display: none; } }

@@ -22,6 +22,13 @@ export function avisoIdade({ data, trimestre }, hoje, balanco) {
   return dias > DIAS_ANTIGA ? `Opinião de ${dias} dias atrás: pode estar desatualizada.` : null;
 }
 
+/** Aviso de notícia que já pode ter mudado; null se ainda valer. `valeAte` é o último dia em que o texto continua certo, como a data de um leilão. */
+export function avisoNoticia({ data, valeAte }, hoje) {
+  if (valeAte && hoje > valeAte) return "O prazo citado já passou: pode estar desatualizada.";
+  const dias = Math.floor((Date.parse(hoje) - Date.parse(data)) / 864e5);
+  return dias > DIAS_ANTIGA ? `Notícia de ${dias} dias atrás: pode estar desatualizada.` : null;
+}
+
 /** Lista de problemas da ficha; vazia quando está tudo certo. */
 export function problemas(ficha, hoje) {
   const erros = [];
@@ -40,6 +47,8 @@ export function problemas(ficha, hoje) {
     if (x.tipo === "opiniao" && !x.argumento) erro("opinião sem argumento");
     if (x.tipo === "fato" && (x.argumento != null || x.precoAlvo != null)) erro("fato não tem argumento nem preço-alvo");
     if (x.precoAlvo != null && !(x.precoAlvo > 0)) erro("preço-alvo inválido");
+    // `valeAte` pode estar no futuro, então aqui a data de comparação é ela mesma.
+    if (x.valeAte != null && !(x.tipo === "fato" && x.valeAte >= x.data && /^\d{4}-\d\d-\d\d$/.test(x.valeAte) && !Number.isNaN(Date.parse(x.valeAte)))) erro("valeAte inválido");
     if (x.trimestre != null && !dataOk(x.trimestre)) erro("trimestre inválido");
   });
   return erros;

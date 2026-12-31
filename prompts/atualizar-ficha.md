@@ -18,6 +18,8 @@ Atualize a ficha de {TICKER}. Última consulta: {DATA}.
    data, autor, titulo, resumo, argumento, precoAlvo, prazo, link, consultadoEm.
    Em opinião sobre um balanço, inclua também trimestre, com o último dia dele
    (exemplo: "2026-09-30").
+   Em fato que cita um prazo futuro, inclua valeAte, com o último dia em que o texto
+   continua certo (exemplo: "2027-01-28").
    Em fato, argumento e precoAlvo são null. Sem novidade, responda [].
 ```
 

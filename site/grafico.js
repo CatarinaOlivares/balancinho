@@ -39,8 +39,9 @@ export function minigrafico(valores) {
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo.
  * `ajustado`: o eixo acompanha os valores em vez de começar no zero. Só para linhas: em barras, distorceria.
  * `destaque`: só para barras de uma série. A última fica em cor, as outras em cinza, e todas trazem o valor escrito.
+ * `fechado`: o gráfico abre dentro de uma lista que já mostra a conclusão, então ela não se repete.
  * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
-export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, volume = null }) {
+export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, volume = null, fechado = false }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const alto = volume ? A + FAIXA_VOLUME : A;
@@ -127,7 +128,7 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
     if (passo) { ev.preventDefault(); apontar((atual < 0 ? ult : atual) + passo); }
   });
 
-  return el("div", { class: "carta" }, rotulo ? el("p", { class: "rotulo" }, rotulo) : null, el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
+  return el("div", { class: fechado ? "carta solta" : "carta" }, rotulo ? el("p", { class: "rotulo" }, rotulo) : null, fechado ? null : el("h3", {}, cabeca ?? titulo), sub ? el("p", { class: "sec" }, sub) : null,
     series.length > 1 ? el("div", { class: "legenda" }, ...series.map((s) => el("span", {}, el("i", { class: tipo === "linha" ? "linha" : "", style: `background:${s.cor}` }), s.nome))) : null,
     svg);
 }
