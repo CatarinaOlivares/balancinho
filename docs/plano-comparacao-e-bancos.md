@@ -1,6 +1,6 @@
 # Plano: comparar, replicar e facilitar a leitura
 
-Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 30/12/2026: etapas 1 a 4 publicadas, menos a inflação no gráfico de preço (etapa 2). Os quatro bancos têm notícias e opiniões revisadas. Na etapa 5, a parte técnica da energia elétrica foi aprovada em 31/12/2026; faltam as fichas e o saneamento.
+Continua o [plano da página do ticker](plano-pagina-ticker.md). Situação em 30/12/2026: etapas 1 a 4 publicadas, menos a inflação no gráfico de preço (etapa 2). Os quatro bancos têm notícias e opiniões revisadas. Na etapa 5, a parte técnica da energia elétrica foi aprovada em 31/12/2026; a ficha da Cemig está publicada; faltam as outras 11 e o saneamento.
 
 **Objetivo:** o investidor médio entender se um número é alto ou baixo, e cada novo banco exigir só curadoria, sem código novo.
 
