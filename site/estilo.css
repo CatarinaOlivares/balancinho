@@ -256,6 +256,18 @@ a.botao { display: inline-block; text-decoration: none; }
 .item .titulo { font-weight: 600; }
 .item .antiga { justify-self: start; }
 .item .corpo { display: grid; gap: 8px; max-width: 72ch; padding: 0 16px 16px; }
+/* Do 5º item em diante: um "+" com a quantidade, que abre uma caixa menor */
+.mais summary { width: fit-content; min-width: 44px; min-height: 44px; margin: -4px auto 0; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--tinta2); font-weight: 600; cursor: pointer; list-style: none; }
+.mais summary::-webkit-details-marker { display: none; }
+.mais > summary::before { content: "+"; }
+.mais[open] > summary { font-size: 0; }
+.mais[open] > summary::before { content: "−"; font-size: 1.1rem; }
+.mais > summary:hover { color: var(--tinta); }
+.mais .itens { margin: 0 12px 12px; font-size: .875rem; }
+.mais .item summary { display: grid; align-items: normal; justify-content: normal; width: auto; min-width: 0; margin: 0; padding: 8px 40px 8px 12px; color: inherit; font-weight: inherit; }
+.mais .item summary::after { top: 14px; right: 16px; }
+.mais .item[open] summary::after { top: 18px; }
+.mais .item .corpo { gap: 6px; padding: 0 12px 12px; }
 /* O mesmo item, com gráfico ou comparação dentro: sem moldura dupla */
 .item .corpo.largo { max-width: none; }
 .item .corpo > h4 { margin: 4px 0 0; }

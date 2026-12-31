@@ -14,6 +14,10 @@ export function separar(ficha) {
   return { principais, outros: fatos.filter((x) => !principais.includes(x)), opinioes: ordenados.filter((x) => x.tipo === "opiniao") };
 }
 
+/** Itens à vista e itens que ficam atrás do "+", para a lista não alongar a página. */
+export const A_VISTA = 4;
+export const dividir = (itens) => ({ aVista: itens.slice(0, A_VISTA), resto: itens.slice(A_VISTA) });
+
 /** Aviso de opinião antiga; null se ainda for recente. `balanco` é o último entregue à CVM: { entregue, trimestre }.
  * Se a opinião já analisa esse trimestre, não é anterior a ele: o banco pode divulgar o resultado dias antes de entregá-lo à CVM. */
 export function avisoIdade({ data, trimestre }, hoje, balanco) {

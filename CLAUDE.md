@@ -55,7 +55,7 @@ Site estático que mostra os balanços das empresas da bolsa brasileira para lei
 - Algumas empresas informam a quantidade de ações em milhares, outras em unidades. `escalaAcoes` decide; na dúvida, não há valor de mercado.
 - BDR mostra só o preço, porque a CVM não informa a proporção em relação às ações.
 - O preço antigo é ajustado só por desdobramentos e bonificações, nunca por proventos. Se a B3 marcar um evento (EB ou EG) que não está em `desdobramentos.json`, o histórico some e o log avisa.
-- Notícias e opiniões ficam em lista compacta: título, selo, autor, data, preço-alvo e aviso de idade sempre à vista (mais de 90 dias, opinião anterior ao balanço ou notícia com `valeAte` vencido); resumo, argumento e link abrem ao tocar.
+- Notícias e opiniões ficam em lista compacta: título, selo, autor, data, preço-alvo e aviso de idade sempre à vista (mais de 90 dias, opinião anterior ao balanço ou notícia com `valeAte` vencido); resumo, argumento e link abrem ao tocar. Cada lista mostra até 4 itens (`A_VISTA` em `site/fichas.js`); os outros abrem no "+", em uma caixa menor.
 - Ficha com `revisadoEm: null` é rascunho: aparece só em localhost. Nunca preencha essa data sem a revisão do dono do repositório. Resumos têm palavras próprias, e todo item tem autor, data e link.
 - São 11 anos de arquivos da CVM. As demonstrações completas (`linhas`) guardam só os últimos 6 períodos, para o JSON ficar leve; os indicadores guardam todos.
 - Períodos à escolha ficam em `JANELAS_RESULTADO` e `JANELAS_PRECO` (`site/leitura.js`). De 5 anos em diante, os resultados são anuais.

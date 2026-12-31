@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { avisoIdade, avisoNoticia, problemas, separar, visivel } from "../site/fichas.js";
+import { avisoIdade, avisoNoticia, problemas, separar, visivel, dividir } from "../site/fichas.js";
 
 const pasta = new URL("../site/fontes/", import.meta.url);
 const ler = (n) => JSON.parse(readFileSync(new URL(n, pasta), "utf8"));
@@ -64,6 +64,13 @@ test("no máximo 3 fatos em destaque, do mais novo ao mais antigo", () => {
   assert.deepEqual(r.principais.map((x) => x.data), ["2026-04-01", "2026-03-01", "2026-02-01"]);
   assert.deepEqual(r.outros.map((x) => x.data), ["2026-05-01", "2026-01-01"]);
   assert.equal(r.opinioes.length, 1);
+});
+
+test("a lista mostra 4 itens e guarda os outros no +", () => {
+  const n = (q) => Array.from({ length: q }, (_, k) => k + 1);
+  assert.deepEqual(dividir(n(6)), { aVista: [1, 2, 3, 4], resto: [5, 6] });
+  assert.deepEqual(dividir(n(4)).resto, [], "com 4 itens não há +");
+  assert.deepEqual(dividir(n(2)).aVista, [1, 2]);
 });
 
 test("avisa quando a opinião é antiga ou anterior ao balanço", () => {
