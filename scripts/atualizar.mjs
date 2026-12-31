@@ -9,7 +9,7 @@ import { baixarFechamentos, historicoDe, juntarCodigos } from "./historico.mjs";
 import { baixarBasileia, baixarInadimplencia } from "./capital.mjs";
 import { lerFatos } from "./fatos.mjs";
 import { contaDeProventos } from "./proventos.mjs";
-import { baixarProventos, proventosPorAcao } from "./dividendos.mjs";
+import { baixarHistorico, baixarProventos, proventosPorAcao, proventosPorMes } from "./dividendos.mjs";
 import { volumesDe } from "./volumes.mjs";
 import { multiplosPorAno } from "./multiplos.mjs";
 import { compararPares } from "./pares.mjs";
@@ -308,11 +308,13 @@ try {
   console.warn(`::warning::Histórico de preços indisponível: ${e.message}`);
 }
 
-let proventos = new Map();
+let proventos = new Map(), historicoProventos = new Map();
 const negociados = new Set([...cotacoes.values()].map((c) => c.isin));
 try {
   if (cotacoes.size) proventos = await baixarProventos([...empresas].filter(([cnpj]) => base.has(cnpj)).flatMap(([, e]) => [...e.tickers].map((t) => t.slice(0, 4))));
   console.log(`Proventos por ação de ${proventos.size} empresas`);
+  // Só para quem tem os desdobramentos conferidos: sem eles, não dá para comparar um ano com o outro.
+  historicoProventos = await baixarHistorico(Object.keys(eventos).filter((r) => proventos.get(r)?.pregao).map((r) => [r, proventos.get(r).pregao]));
 } catch (e) {
   console.warn(`::warning::Proventos por ação indisponíveis: ${e.message}`);
 }
@@ -371,8 +373,11 @@ for (const [cnpj, e] of empresas) {
     cotacao.volumes = cotacao.historico && volumesDe(cotacao.principal, volumes, fechamentos);
     cotacao.multiplos = cotacao.historico && multiplosPorAno({ ticker: cotacao.principal, anual, acoes: capital.get(cnpj), fechamentos, eventos: eventos[raiz] });
     const bdr = /3[1-9]$/.test(cotacao.principal);
-    const porAcao = bdr ? null : proventosPorAcao(proventos.get(raiz), cotacoes.get(cotacao.principal).isin, negociados, new Date().toISOString().slice(0, 10));
-    cotacao.dividendos = porAcao == null ? null : { porAcao, rendimento: Math.round((porAcao / cotacao.preco) * 1e4) / 1e4 };
+    const hoje = new Date().toISOString().slice(0, 10);
+    const porAcao = bdr ? null : proventosPorAcao(proventos.get(raiz), cotacoes.get(cotacao.principal).isin, negociados, hoje);
+    const meses = proventosPorMes(historicoProventos.get(raiz), cotacao.principal, eventos[raiz], porAcao, hoje);
+    if (historicoProventos.has(raiz) && porAcao != null && !meses) console.warn(`::warning::${cotacao.principal}: proventos por mês não batem com o dividend yield`);
+    cotacao.dividendos = porAcao == null ? null : { porAcao, rendimento: Math.round((porAcao / cotacao.preco) * 1e4) / 1e4, ...(meses && { ate: hoje, meses }) };
     cotacao.notas = (eventos[raiz] ?? []).filter((x) => x.nota).map((x) => ({ data: x.ex, texto: x.nota }));
     if (fechamentos.length && eventos[raiz] && !cotacao.historico) console.warn(`::warning::${cotacao.principal} sem histórico: confira desdobramentos.json`);
   }

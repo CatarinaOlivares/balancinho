@@ -216,6 +216,15 @@ export function respostaEvolucao(d, n, anual = false) {
     : `O lucro subiu em ${altas} dos últimos ${total} ${plural}, sempre comparando com ${artigo} anterior.`;
 }
 
+/** Posição do período com que a conclusão compara o último; null se não houver. Sem dado no começo da janela, vale o mais antigo que houver nela. */
+export function inicioComparado(s, datas, n = 5, anual = false) {
+  const i = datas.length - 1;
+  if (s?.[i] == null) return null;
+  let j = anual ? Math.max(0, datas.length - n) : posicaoAntes(datas, (n - 1) * 3);
+  if (s[j] == null) j = s.findIndex((v, k) => v != null && k > i - n);
+  return j < 0 || j >= i ? null : j;
+}
+
 /** Conclusão que vira título do gráfico: compara o fim com o começo do período de `n` pontos. */
 export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = false, estavel = ESTAVEL_PP } = {}) {
   const i = datas.length - 1;
@@ -223,11 +232,10 @@ export function concluir(sujeito, s, datas, { porcento = false, n = 5, anual = f
   const f = porcento ? pct : abreviado;
   const a = s?.[i];
   if (a == null) return `${sujeito}: sem dado em ${nome(i)}`;
-  let j = anual ? Math.max(0, datas.length - n) : posicaoAntes(datas, (n - 1) * 3);
-  const inteiro = !anual && s[j] != null;
+  const j = inicioComparado(s, datas, n, anual);
   // Sem dado no começo do período, compara com o mais antigo que houver e diz qual é.
-  if (s[j] == null) j = s.findIndex((v, k) => v != null && k > i - n);
-  if (j < 0 || j >= i) return `${sujeito}: ${f(a)} em ${nome(i)}`;
+  const inteiro = !anual && j === posicaoAntes(datas, (n - 1) * 3);
+  if (j == null) return `${sujeito}: ${f(a)} em ${nome(i)}`;
   const b = s[j];
   const quando = inteiro ? (n === 5 ? "em um ano" : `em ${(n - 1) / 4} anos`) : `de ${nome(j)} a ${nome(i)}`;
   if (porcento) return Math.abs(a - b) < estavel ? `${sujeito} ficou estável ${quando}: ${pct(a)}`
@@ -270,6 +278,38 @@ export function concluirMultiplo(nome, { rotulos, valores }) {
   const [lado, n] = acima >= abaixo ? ["acima", acima] : ["abaixo", abaixo];
   const quantos = n === antes.length ? `de todos os ${n}` : `de ${n} dos ${antes.length}`;
   return `${nome} atual de ${multiplo(atual)}, ${n ? `${lado} ${quantos}` : `igual aos ${antes.length}`} fins de ano${antes.length < valores.length - 1 ? " com dado" : ""} desde ${desde}`;
+}
+
+/** Menor e maior P/L ou P/VP dos fins de ano, para situar o atual. `frase` diz os limites, sem dizer se é bom. */
+export function faixaMultiplo(c, medida) {
+  const serie = multiploNoTempo(c, medida);
+  if (!serie) return null;
+  const antes = serie.valores.slice(0, -1), anos = antes.filter((v) => v != null);
+  const [min, max] = [Math.min(...anos), Math.max(...anos)];
+  return { min, max, anos, atual: serie.valores.at(-1), frase: `De ${multiplo(min)} a ${multiplo(max)} nos fins de ano${anos.length < antes.length ? " com dado" : ""} desde ${serie.rotulos[antes.findIndex((v) => v != null)]}` };
+}
+
+/** Proventos por mês da data de corte: um ponto por mês dos 24 até `ate`, com null nos vazios. `cinzas` são os que ficam fora do dividend yield. */
+export function calendarioProventos(d) {
+  if (!d?.meses?.length) return null;
+  const [a, m] = d.ate.split("-").map(Number);
+  const pontos = [];
+  for (let k = 24; k >= 0; k--) {
+    const mes = new Date(Date.UTC(a, m - 1 - k, 1)).toISOString().slice(0, 7);
+    const dele = d.meses.filter((x) => x.mes === mes);
+    pontos.push(...(dele.length ? dele : [{ mes, valor: null, conta: k < 12 }]));
+  }
+  // Escreve os maiores valores primeiro. Pula os miúdos e os que ficariam em cima de um já escrito: perto e quase na mesma altura.
+  const escritos = [], maior = Math.max(...pontos.map((x) => x.valor ?? 0));
+  const lugar = (i) => Math.min(Math.max(i, 2), pontos.length - 3); // nas pontas, o rótulo é puxado para dentro
+  const encoberto = (i) => pontos.some((x, j) => j !== i && Math.abs(i - j) < 3 && x.valor > pontos[i].valor * 1.03); // cairia sobre a barra vizinha, mais alta
+  const cabe = (i) => !encoberto(i) && escritos.every((j) => {
+    const longe = Math.abs(lugar(i) - lugar(j));
+    return longe >= 6 || (longe >= 4 && Math.abs(pontos[i].valor - pontos[j].valor) > maior * 0.12);
+  });
+  for (const [i] of [...pontos.entries()].filter(([, x]) => x.valor >= maior * 0.15 && x.valor).sort(([, x], [, y]) => y.valor - x.valor)) if (cabe(i)) escritos.push(i);
+  const soma = (conta) => d.meses.filter((x) => x.conta === conta).reduce((s, x) => s + x.valor, 0);
+  return { datas: pontos.map((x) => x.mes), valores: pontos.map((x) => x.valor), cinzas: pontos.flatMap((x, i) => (x.conta ? [] : [i])), escritos, dentro: soma(true), antes: soma(false) };
 }
 
 /** Períodos à escolha no preço: [id, nome, meses, um ponto por]. */

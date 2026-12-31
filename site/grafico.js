@@ -39,14 +39,18 @@ export function minigrafico(valores) {
  * `largura` é a do desenho: perto da largura na tela, os textos saem no tamanho certo.
  * `ajustado`: o eixo acompanha os valores em vez de começar no zero. Só para linhas: em barras, distorceria.
  * `destaque`: só para barras de uma série. A última fica em cor, as outras em cinza, e todas trazem o valor escrito.
+ * `comparada`: posição da barra com que a conclusão compara a última. As duas ficam em cor e com o valor; as outras, em cinza.
+ * `cinzas` e `escritos`: posições das barras em cinza e das que levam o valor, quando a escolha vem de fora.
+ * `grupos` = [{ de, texto, forte }]: nome de cada trecho das barras, escrito acima dele, no lugar de uma legenda.
  * `fechado`: o gráfico abre dentro de uma lista que já mostra a conclusão, então ela não se repete.
  * `volume` = { nome, valores, f }: barras claras numa faixa própria, abaixo da linha. */
-export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, volume = null, fechado = false }) {
+export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = rotulos, series, largura: L = 520, ajustado = false, destaque = false, comparada = null, cinzas = [], escritos = null, grupos = null, volume = null, fechado = false }) {
   const todos = series.flatMap((s) => s.valores).filter((v) => v != null);
   const marcas = ajustado ? escala(Math.min(...todos), Math.max(...todos)) : escala(Math.min(0, ...todos), Math.max(0, ...todos));
   const alto = volume ? A + FAIXA_VOLUME : A;
+  const topoGrafico = M.t + (grupos ? 22 : 0);
   const [min, max] = [marcas[0], marcas.at(-1)];
-  const y = (v) => M.t + (1 - (v - min) / (max - min || 1)) * (A - M.t - M.b);
+  const y = (v) => topoGrafico + (1 - (v - min) / (max - min || 1)) * (A - topoGrafico - M.b);
   const faixa = (L - M.e - M.d) / rotulos.length;
   const cx = (i) => M.e + faixa * (i + 0.5);
   const ult = rotulos.length - 1;
@@ -58,11 +62,13 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
       el("text", { x: M.e - 8, y: y(m) + 4, "text-anchor": "end" }, f(m).replace(/,0+(?=\D|$)/, "")));
   }
   const pula = destaque ? 1 : Math.ceil(rotulos.length / 6);
-  eixo.forEach((r, i) => (ult - i) % pula === 0 && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: alto - 6, "text-anchor": "middle" }, r)));
+  // O período comparado sempre aparece no eixo, porque a conclusão o cita; os vizinhos dão lugar a ele.
+  const noEixo = (i) => i === comparada || ((ult - i) % pula === 0 && !(comparada != null && Math.abs(i - comparada) < pula));
+  eixo.forEach((r, i) => noEixo(i) && svg.append(el("text", { x: Math.min(cx(i), L - 3.2 * r.length), y: alto - 6, "text-anchor": "middle" }, r)));
 
   const realce = tipo === "linha"
     ? el("line", { y1: M.t, y2: alto - M.b, stroke: "var(--eixo)", visibility: "hidden" })
-    : el("rect", { y: M.t, height: A - M.t - M.b, width: faixa, fill: "var(--lavado)", visibility: "hidden" });
+    : el("rect", { y: topoGrafico, height: A - topoGrafico - M.b, width: faixa, fill: "var(--lavado)", visibility: "hidden" });
   svg.append(realce);
 
   if (volume) {
@@ -78,13 +84,20 @@ export function grafico({ titulo, rotulo, cabeca, sub, tipo, f, rotulos, eixo = 
   if (tipo === "barra") {
     const larg = Math.min(24, (faixa * 0.7 - 2 * (series.length - 1)) / series.length);
     const conjunto = larg * series.length + 2 * (series.length - 1);
+    const cinza = (i) => (destaque ? i < ult : comparada != null ? i !== comparada && i !== ult : cinzas.includes(i));
     series.forEach((s, k) => s.valores.forEach((v, i) => {
-      if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: destaque && i < ult ? "var(--outros)" : s.cor }));
+      if (v) svg.append(el("path", { d: coluna(cx(i) - conjunto / 2 + k * (larg + 2), larg, y(0), y(v)), fill: cinza(i) ? (destaque ? "var(--outros)" : "var(--contexto)") : s.cor, ...(i === comparada && { "fill-opacity": .6 }) }));
     }));
     if (destaque) series[0].valores.forEach((v, i) => i < ult && svg.append(el("text", { x: cx(i), y: v > 0 ? y(v) - 6 : y(0) - 6, "text-anchor": "middle" }, v == null ? "–" : f(v))));
-    const v = series[0].valores[ult];
-    if (series.length === 1 && v != null) {
-      svg.append(el("text", { class: "forte", x: destaque ? cx(ult) : Math.min(cx(ult), L - M.d - 28), y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle" }, f(v)));
+    grupos?.forEach((g, k) => {
+      if (k) svg.append(el("line", { x1: M.e + faixa * g.de, x2: M.e + faixa * g.de, y1: 6, y2: A - M.b, stroke: "var(--eixo)", "stroke-dasharray": "2 3" }));
+      svg.append(el("text", { ...(g.forte && { class: "forte" }), x: k ? L - M.d : M.e, y: 14, "text-anchor": k ? "end" : "start" }, g.texto));
+    });
+    // Com barras estreitas, o "R$" sai do rótulo para ele não cobrir a barra vizinha: o eixo já traz a unidade.
+    const curto = comparada != null && rotulos.length > 6, folga = curto ? 18 : 28;
+    if (series.length === 1) for (const i of escritos ?? [ult, ...(comparada != null ? [comparada] : [])]) {
+      const v = series[0].valores[i];
+      if (v != null) svg.append(el("text", { class: "forte", x: destaque ? cx(i) : Math.max(M.e + (curto ? 12 : folga), Math.min(cx(i), L - M.d - folga)), y: v >= 0 ? y(v) - 6 : y(v) + 14, "text-anchor": "middle" }, curto ? f(v).replace(/R\$\s/, "") : f(v)));
     }
   } else {
     for (const s of series) {

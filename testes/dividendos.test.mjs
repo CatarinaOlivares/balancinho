@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baixarProventos, lerSuplemento, proventosPorAcao } from "../scripts/dividendos.mjs";
+import { baixarHistorico, baixarProventos, lerHistorico, lerSuplemento, proventosPorAcao, proventosPorMes } from "../scripts/dividendos.mjs";
 import { volumesDe } from "../scripts/volumes.mjs";
 import { escala } from "../site/formato.js";
-import { recortarPreco, volumeDosPontos } from "../site/leitura.js";
+import { calendarioProventos, recortarPreco, volumeDosPontos } from "../site/leitura.js";
 
 const PN = "BRXXXXACNPR1", ON = "BRXXXXACNOR4", HOJE = "2026-12-28";
 const paga = (valor, corte, isinCode = PN, label = "DIVIDENDO") => ({ isinCode, rate: valor, label, lastDatePrior: corte });
@@ -39,6 +39,61 @@ test("resgate de ações deixa os proventos em branco; resgate de recibo de subs
   assert.equal(com("BRXXXXA04PC4"), null);
   assert.equal(com("BRXXXXR02OR9"), 1);
   assert.equal(com("BRXXXXA04PC4", "17/08/2025"), 1); // fora dos 12 meses
+});
+
+const linha = (corte, valueCash, typeStock = "ON", corporateAction = "DIVIDENDO") => ({ typeStock, corporateAction, valueCash, lastDatePriorEx: corte });
+
+test("Copel: o pagamento com corte em 30/12/2025 sai dos 12 meses e aparece no ano anterior", () => {
+  const h = lerHistorico({ results: [linha("30/11/2026", "0,16834337873"), linha("30/11/2026", "0,12491078702"), linha("29/04/2026", "0,23770345099"), linha("30/12/2025", "0,37036160091"), linha("30/12/2025", "0,45453469202"),
+    linha("24/04/2025", "0,39850301"), linha("11/12/2024", "9"), linha("29/04/2026", "9", "PNB"), linha("29/04/2026", "9", "ON", "REST CAP DIN")] });
+  const meses = proventosPorMes(h, "CPLE3", [], 0.531, "2026-12-30");
+  assert.deepEqual(meses, [{ mes: "2025-04", valor: 0.3985, conta: false }, { mes: "2025-12", valor: 0.8249, conta: false }, { mes: "2026-04", valor: 0.2377, conta: true }, { mes: "2026-11", valor: 0.2933, conta: true }]);
+  assert.equal(proventosPorMes(h, "CPLE3", [], 0.9, "2026-12-30"), null, "não bate com o yield: some em vez de mostrar número errado");
+  assert.equal(proventosPorMes(h, "CPLE3", undefined, 0.531, "2026-12-30"), null, "sem desdobramentos conferidos");
+  const c = calendarioProventos({ ate: "2026-12-30", meses });
+  assert.equal(c.datas.length, 25);
+  assert.deepEqual([c.datas[0], c.datas.at(-1)], ["2024-12", "2026-12"]);
+  assert.deepEqual(c.escritos.map((i) => c.datas[i]), ["2025-12", "2025-04", "2026-11", "2026-04"]);
+  assert.ok(c.cinzas.includes(c.datas.indexOf("2025-12")) && !c.cinzas.includes(c.datas.indexOf("2026-04")));
+  assert.equal(calendarioProventos({ ate: "2026-12-30", meses: [] }), null);
+});
+
+test("proventos por mês: corte recente que falta no serviço do yield não derruba o gráfico", () => {
+  const h = lerHistorico({ results: [linha("30/12/2026", "0,08", "ON"), linha("03/12/2026", "0,23", "ON")] });
+  assert.deepEqual(proventosPorMes(h, "EQTL3", [], 0.23, "2026-12-31"), [{ mes: "2026-12", valor: 0.23, conta: true }]);
+  assert.equal(proventosPorMes(h, "EQTL3", [], 0.31, "2026-12-31")[0].valor, 0.31);
+  assert.equal(proventosPorMes(h, "EQTL3", [], 0.23, "2027-01-20"), null, "diferença antiga não é atraso");
+});
+
+test("rótulos do calendário: um só quando dois valores parecidos ficam perto, e nenhum para centavos", () => {
+  const meses = [["2025-12", 0.41, false], ["2026-01", 0.02, true], ["2026-07", 0.37, true], ["2026-10", 0.37, true], ["2026-12", 0.38, true]].map(([mes, valor, conta]) => ({ mes, valor, conta }));
+  const c = calendarioProventos({ ate: "2026-12-31", meses });
+  assert.deepEqual(c.escritos.map((i) => c.datas[i]), ["2025-12", "2026-12"]);
+  const vizinhas = calendarioProventos({ ate: "2026-12-31", meses: [{ mes: "2026-04", valor: 0.91, conta: true }, { mes: "2026-05", valor: 0.56, conta: true }] });
+  assert.deepEqual(vizinhas.escritos.map((i) => vizinhas.datas[i]), ["2026-04"], "o rótulo da menor cairia sobre a maior");
+});
+
+test("proventos por mês: ajusta desdobramento e separa o mês do limite", () => {
+  const h = lerHistorico({ results: [linha("10/06/2025", "1,00", "PN"), linha("20/06/2025", "2,00", "PN")] });
+  const meses = proventosPorMes(h, "XXXX4", [{ ex: "2026-01-05", fator: 2 }], 1, "2026-06-15");
+  assert.deepEqual(meses, [{ mes: "2025-06", valor: 0.5, conta: false }, { mes: "2025-06", valor: 1, conta: true }]);
+  const c = calendarioProventos({ ate: "2026-06-15", meses });
+  assert.equal(c.datas.filter((d) => d === "2025-06").length, 2);
+});
+
+test("histórico de proventos lê todas as páginas, repete quem falha e avisa", async (t) => {
+  const avisos = []; let quedas = 0;
+  t.mock.method(console, "warn", (x) => avisos.push(x));
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const { tradingName, pageNumber } = JSON.parse(Buffer.from(url.split("/").at(-1), "base64"));
+    if (tradingName === "RUIM") return { ok: true, json: async () => ({}) };
+    if (pageNumber === 2 && quedas++ === 0) throw new Error("timeout");
+    return { ok: true, json: async () => ({ page: { totalPages: 2 }, results: [linha("10/06/2025", String(pageNumber), pageNumber === 1 ? "ON" : "PN")] }) };
+  });
+  const m = await baixarHistorico([["AAAA", "BOA"], ["BBBB", "RUIM"]], { pausa: 1 });
+  assert.deepEqual(m.get("AAAA").map((x) => x.tipo), ["ON", "PN"]);
+  assert.equal(m.has("BBBB"), false);
+  assert.match(avisos.join(), /BBBB \(resposta sem páginas\)/);
 });
 
 test("volume soma a semana e o mês inteiros e segue depois de volumes.json", () => {

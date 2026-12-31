@@ -2,14 +2,14 @@
   color-scheme: light;
   --plano: #f9f9f9; --sup: #ffffff; --tinta: #191919; --tinta2: #666666;
   --grade: #e7e7e7; --eixo: #c2c2c2; --borda: rgba(11,11,11,.10); --lavado: rgba(11,11,11,.04);
-  --s1: #257de0; --s2: #f47230; --outros: #949494; --bom: #006c10; --ruim: #b42a2b; --link: #1b64be;
+  --s1: #257de0; --s2: #f47230; --outros: #949494; --contexto: #c6c6c6; --bom: #006c10; --ruim: #b42a2b; --link: #1b64be;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --plano: #0b0b0b; --sup: #191919; --tinta: #efefef; --tinta2: #9c9c9c;
     --grade: #303030; --eixo: #474747; --borda: rgba(255,255,255,.10); --lavado: rgba(255,255,255,.05);
-    --s1: #338ced; --s2: #e76624; --outros: #6e6e6e; --bom: #53c556; --ruim: #f08080; --link: #6aabf1;
+    --s1: #338ced; --s2: #e76624; --outros: #6e6e6e; --contexto: #4c4c4c; --bom: #53c556; --ruim: #f08080; --link: #6aabf1;
   }
 }
 * { box-sizing: border-box; }
@@ -244,6 +244,14 @@ a.botao { display: inline-block; text-decoration: none; }
 .identidade > div { min-width: 0; }
 .identidade .logo { width: 56px; height: 56px; border-radius: 14px; font-size: 1.5rem; }
 @media (max-width: 560px) { .identidade { gap: 12px; align-items: flex-start; } .identidade .logo { width: 48px; height: 48px; } }
+
+/* Múltiplo de hoje (ponto) entre o menor e o maior fim de ano (faixa), com um traço por ano. Começa no zero */
+.regua { position: relative; height: 12px; margin: 8px 8px 0; }
+.regua::before { content: ""; position: absolute; inset: 5px -8px auto; height: 2px; background: var(--grade); }
+.regua > * { position: absolute; }
+.regua i { top: 1px; height: 10px; border-radius: 5px; background: var(--eixo); }
+.regua s { top: 2px; width: 2px; height: 8px; margin-left: -1px; background: var(--tinta2); }
+.regua b { top: -1px; width: 14px; height: 14px; margin-left: -7px; border: 2px solid var(--sup); border-radius: 50%; background: var(--s1); }
 
 /* Notícias e opiniões: uma lista. Título, fonte e data à vista; o resto ao tocar */
 .itens { list-style: none; margin: 12px 0; padding: 0; background: var(--sup); border: 1px solid var(--borda); border-radius: 12px; }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { comparar, concluir, concluirPreco, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, resumir } from "../site/leitura.js";
+import { comparar, concluir, concluirPreco, inicioComparado, janelasPreco, janelasResultado, numeros, posicaoAntes, recortarPreco, respostaEvolucao, resumir } from "../site/leitura.js";
 
 const DATAS = ["2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"];
 const vazio = Array(5).fill(null);
@@ -98,4 +98,13 @@ test("inadimplência entra nos números do banco; atrasada, diz de qual trimestr
   assert.equal(achar(com([null, 0.02, 0.021, 0.0233, null]))[0], "Inadimplência (2T26)");
   assert.equal(achar(com(undefined)), undefined);
   assert.ok(!com([null, 0.02, 0.021, 0.0233, 0.0235]).some(([n]) => n === "Resultado da intermediação"));
+});
+
+test("a barra realçada é a mesma com que a conclusão compara", () => {
+  const datas = ["2025-06-30", "2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"];
+  assert.equal(inicioComparado([1, 2, 3, 4, 5, 6], datas, 5), 1, "um ano antes");
+  assert.equal(inicioComparado([1, null, 3, 4, 5, 6], datas, 5), 2, "o mais antigo com dado");
+  assert.equal(inicioComparado([1, 2, 3, 4, 5, null], datas, 5), null);
+  assert.equal(inicioComparado([null, null, null, null, null, 6], datas, 5), null);
+  assert.equal(inicioComparado([1, 2, 3], ["2023-12-31", "2024-12-31", "2025-12-31"], 2, true), 1);
 });

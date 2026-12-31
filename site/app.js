@@ -1,7 +1,7 @@
 import { grafico, minigrafico } from "./grafico.js";
 import { abreviado, el, inicial, mesAno, multiplo, pct, pct2, reais, periodo, variacao, vezes } from "./formato.js";
 import { avisoIdade, avisoNoticia, SELOS, separar, visivel, dividir } from "./fichas.js";
-import { concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, resumoDupla, volumeDosPontos } from "./leitura.js";
+import { calendarioProventos, concluir, concluirMultiplo, concluirPreco, concluirProventos, DUPLAS_PARES, faixaMultiplo, inicioComparado, janelasPreco, janelasResultado, multiploNoTempo, numeros, posicaoAntes, precoLucroMedio, recortarPreco, respostaEvolucao, respostaNumeros, respostaPares, respostaRegularidade, respostaValor, resumir, resumoDupla, volumeDosPontos } from "./leitura.js";
 import { TERMOS, termo, termoDaConta } from "./termos.js";
 import { buscar, identificar, semAcento, termosDeBusca } from "./nomes.js";
 
@@ -267,11 +267,18 @@ function outrosNumeros(d) {
   ].filter(([, , s]) => s?.some((x) => x != null));
 }
 
+/** Onde o múltiplo de hoje está entre o menor e o maior fim de ano. A frase repete os limites, então o desenho é só apoio visual. */
+function reguaMultiplo(x) {
+  const lado = (v) => `${(v / (Math.max(x.max, x.atual) * 1.05)) * 100}%`;
+  return [el("div", { class: "regua", "aria-hidden": "true" }, el("i", { style: `left:${lado(x.min)};width:${lado(x.max - x.min)}` }),
+    ...x.anos.map((v) => el("s", { style: `left:${lado(v)}` })), el("b", { style: `left:${lado(x.atual)}` })), el("p", { class: "sec" }, x.frase)];
+}
+
 /** Quanto a bolsa paga pela empresa e quanto a ação distribui. */
 function precos(e) {
   const c = e.cotacao;
   const bdr = /3[1-9]$/.test(c.principal);
-  const cartao = (nome, id, valor, frase) => el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(id))), el("div", { class: "valor" }, valor), el("p", { class: "sec" }, frase));
+  const cartao = (nome, id, valor, frase, faixa) => el("div", { class: "bloco" }, el("div", { class: "sec" }, comTermo(nome, termo(id))), el("div", { class: "valor" }, valor), ...(faixa ? reguaMultiplo(faixa) : []), el("p", { class: "sec" }, frase));
   const y = c.dividendos;
   const rendimento = bdr ? null : cartao("Dividend yield (12 meses)", "dividend-yield", y ? pct2(y.rendimento) : "–",
     !y ? "Sem dados suficientes na B3" : y.porAcao ? `Distribuiu ${reais(y.porAcao)} por ação, antes de impostos` : "Não distribuiu dividendos nem JCP em 12 meses");
@@ -280,8 +287,8 @@ function precos(e) {
   const sobreMedia = medio ? `. Sobre o lucro médio de ${medio.anos}: ${multiplo(medio.valor)}` : "";
   const semLucro = e.trimestral.valores.lucro12.at(-1) <= 0;
   const cartoes = c.valorMercado == null ? [rendimento] : [
-    cartao("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), (c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : semLucro ? "Não existe: houve prejuízo em 12 meses" : "Sem dados suficientes para calcular") + sobreMedia),
-    cartao("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : "Não existe: o patrimônio está negativo"),
+    cartao("P/L", "pl", c.precoLucro == null ? "–" : multiplo(c.precoLucro), (c.precoLucro != null ? "Anos de lucro atual equivalentes ao preço" : semLucro ? "Não existe: houve prejuízo em 12 meses" : "Sem dados suficientes para calcular") + sobreMedia, faixaMultiplo(c, "precoLucro")),
+    cartao("P/VP", "pvp", c.precoVp == null ? "–" : multiplo(c.precoVp), c.precoVp != null ? `Para cada R$ 1 de patrimônio, a bolsa paga ${reais(c.precoVp)}` : "Não existe: o patrimônio está negativo", faixaMultiplo(c, "precoVp")),
     rendimento,
     cartao("Valor de mercado", "valor-mercado", abreviado(c.valorMercado), "Quanto a bolsa avalia que a empresa toda vale")];
   return [cartoes.some(Boolean) ? el("div", { class: "blocos valores" }, ...cartoes) : null,
@@ -315,7 +322,12 @@ function graficosLeigos(d, n, anual) {
   }[d.tipo];
   const rotulos = d.datas.slice(-n).map((x) => periodo(x, anual));
   const comDado = itens.filter((g) => g && g.series.some(([, s]) => s?.[i] != null));
-  const desenhar = (g, fechado) => grafico({ tipo: "barra", largura: fechado ? larguraInteira() : 340, fechado, ...g, rotulos,
+  // Em barras, só os dois períodos da conclusão ficam em cor.
+  const comparada = (g) => {
+    const j = g.tipo || g.series.length > 1 ? null : inicioComparado(g.series[0][1], d.datas, n, anual);
+    return j == null || j < d.datas.length - rotulos.length ? null : j - (d.datas.length - rotulos.length);
+  };
+  const desenhar = (g, fechado) => grafico({ comparada: comparada(g), tipo: "barra", largura: fechado ? larguraInteira() : 340, fechado, ...g, rotulos,
     rotulo: comTermo(fechado ? "O que é?" : g.titulo, termo(g.termo)), series: g.series.map(([nome, s], k) => ({ nome, valores: s.slice(-n), cor: `var(--s${k + 1})` })) });
   return [el("div", { class: "cartas" }, ...comDado.slice(0, PRINCIPAIS).map((g) => desenhar(g, false))),
     listaAberta(comDado.slice(PRINCIPAIS).map((g) => ({ id: `evolucao ${g.termo}`, nome: g.titulo, conclusao: g.cabeca, corpo: [desenhar(g, true)] })))];
@@ -360,10 +372,25 @@ function graficoProventos(e, fechado) {
   return fechado ? { id: "preco proventos", nome: "Proventos por ano", conclusao: cabeca, corpo: [desenho] } : desenho;
 }
 
-/** De onde vêm os dividendos e o que pode mudar, escrito à mão na ficha. */
-function origemDividendos({ dividendos: d, revisadoEm, consultadoEm }) {
+/** O que entra e o que já saiu dos 12 meses do dividend yield. */
+function graficoCortes(cotacao) {
+  const x = calendarioProventos(cotacao.dividendos);
+  if (!x) return null;
+  const rotulos = x.datas.map(mesAno);
+  return grafico({ titulo: "Proventos por data de corte", fechado: true, tipo: "barra", f: reais, largura: larguraInteira(), rotulos, cinzas: x.cinzas, escritos: x.escritos,
+    grupos: [{ de: 0, texto: `Antes: ${reais(x.antes)}` }, { de: x.cinzas.length, texto: `No yield: ${reais(x.dentro)}`, forte: true }],
+    sub: "Por ação, antes de impostos, no mês da data de corte: o último dia para ter direito. Só os últimos 12 meses entram no dividend yield.",
+    series: [{ nome: "Por ação", valores: x.valores, cor: "var(--s1)" }] });
+}
+
+/** De onde vêm os dividendos e o que pode mudar: gráfico pelos dados da B3 e, se houver ficha, os pontos escritos à mão. */
+function origemDividendos(ficha, cotacao) {
+  const cortes = graficoCortes(cotacao);
+  if (!ficha?.dividendos) return cortes && { id: "preco origem", nome: "Origem dos dividendos", conclusao: cotacao.dividendos.porAcao ? `O dividend yield soma ${reais(cotacao.dividendos.porAcao)} por ação em 12 meses` : "Sem proventos com data de corte nos últimos 12 meses", corpo: [cortes] };
+  const { dividendos: d, revisadoEm, consultadoEm } = ficha;
   const lista = (nome, pontos) => [el("h4", {}, nome), el("ul", { class: "pontos" }, ...pontos.map((x) => el("li", {}, el("b", {}, `${x.titulo}. `), x.texto, x.link ? " " : null, x.link ? linkFonte(x.link, x.fonte) : null)))];
   return { id: "preco origem", nome: "Origem dos dividendos", conclusao: d.conclusao, corpo: [
+    cortes,
     revisadoEm ? null : el("p", { class: "antiga" }, "Rascunho: ainda sem revisão. Só aparece neste computador."),
     ...lista("O que explica", d.motivos), ...lista("Pontos de atenção", d.atencao),
     el("p", { class: "sec" }, `Consultado em ${dia(consultadoEm)}. O passado não garante os próximos pagamentos.`)].filter(Boolean) };
@@ -374,7 +401,8 @@ function graficosValor(e, ficha) {
   const fechado = !!e.cotacao.historico;
   const proventos = graficoProventos(e, fechado);
   const naLista = fechado && !!proventos.corpo;
-  return [...graficoPreco(e.cotacao), listaAberta([...graficosMultiplos(e), ...(naLista ? [proventos] : []), ...(ficha?.dividendos ? [origemDividendos(ficha)] : [])]), naLista ? null : proventos];
+  const origem = origemDividendos(ficha, e.cotacao);
+  return [...graficoPreco(e.cotacao), listaAberta([...graficosMultiplos(e), ...(naLista ? [proventos] : []), ...(origem ? [origem] : [])]), naLista ? null : proventos];
 }
 
 function graficoPreco(c) {

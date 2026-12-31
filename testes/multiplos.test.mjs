@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { multiplosPorAno } from "../scripts/multiplos.mjs";
-import { concluirMultiplo, multiploNoTempo } from "../site/leitura.js";
+import { concluirMultiplo, faixaMultiplo, multiploNoTempo } from "../site/leitura.js";
 
 // Ações em milhares, como informam vários bancos; valores do balanço em milhares de reais.
 const datas = ["2019-12-31", "2020-12-31", "2021-12-31", "2022-12-31"];
@@ -63,4 +63,12 @@ test("a conclusão descreve a posição, sem recomendar nem julgar", () => {
     "P/L atual de 4,00, acima de 2 dos 3 fins de ano com dado desde 2021",
   ]);
   assert.doesNotMatch(frases.join(" "), /barat|car[ao]\b|melhor|pior|compr|vend/i);
+});
+
+test("faixa histórica: limites dos fins de ano, sem o valor atual", () => {
+  const f = faixaMultiplo(c([10.29, 6.51, 7.5, 8.03, 6.67, 11.2], 8.34), "precoLucro");
+  assert.deepEqual([f.min, f.max, f.atual], [6.51, 11.2, 8.34]);
+  assert.match(f.frase, /^De 6,51 a 11,20 nos fins de ano desde 20\d\d$/);
+  assert.match(faixaMultiplo(c([null, 6, 7, 8], 9), "precoLucro").frase, /com dado desde/);
+  assert.equal(faixaMultiplo(c([6, 7], 8), "precoLucro"), null, "menos de 3 anos não faz faixa");
 });
